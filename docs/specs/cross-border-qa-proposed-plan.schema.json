@@ -1,0 +1,427 @@
+{
+  "$defs": {
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "applies_to": {
+          "items": {
+            "maxLength": 16,
+            "minLength": 1,
+            "pattern": "^t[1-9][0-9]*$",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "title": "Applies To",
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "raw_text": {
+          "maxLength": 1000,
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "maxItems": 8,
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "explicit",
+            "inherited",
+            "candidate",
+            "unknown",
+            "conflicting"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "raw_text",
+        "status",
+        "source_refs",
+        "applies_to"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "Constraint": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "entity",
+            "identifier",
+            "number",
+            "negation",
+            "time",
+            "source_scope",
+            "target"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "text": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "source_refs"
+      ],
+      "title": "Constraint",
+      "type": "object"
+    },
+    "EvidenceRequirement": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_source_refs": {
+          "items": {
+            "maxLength": 32,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "maxItems": 120,
+          "title": "Allowed Source Refs",
+          "type": "array"
+        },
+        "basis": {
+          "enum": [
+            "none",
+            "input_bound",
+            "required"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "coverage": {
+          "enum": [
+            "focused",
+            "named_sections",
+            "full_document",
+            "comparison_dimensions",
+            "exhaustive_set"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
+        "dimensions": {
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Dimensions",
+          "type": "array"
+        },
+        "freshness": {
+          "enum": [
+            "unspecified",
+            "source_as_of",
+            "at_date",
+            "latest_in_scope",
+            "current_verified",
+            "live"
+          ],
+          "title": "Freshness",
+          "type": "string"
+        },
+        "sections": {
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Sections",
+          "type": "array"
+        }
+      },
+      "required": [
+        "basis",
+        "allowed_source_refs",
+        "coverage",
+        "freshness",
+        "sections",
+        "dimensions"
+      ],
+      "title": "EvidenceRequirement",
+      "type": "object"
+    },
+    "Output": {
+      "additionalProperties": false,
+      "properties": {
+        "concise": {
+          "title": "Concise",
+          "type": "boolean"
+        },
+        "format": {
+          "enum": [
+            "prose",
+            "bullets",
+            "table",
+            "json"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "language": {
+          "maxLength": 64,
+          "title": "Language",
+          "type": "string"
+        }
+      },
+      "required": [
+        "format",
+        "language",
+        "concise"
+      ],
+      "title": "Output",
+      "type": "object"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "quote": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "ref_id": {
+          "maxLength": 32,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Ref Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref_id",
+        "quote"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "Task": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "converse",
+            "explain",
+            "lookup",
+            "extract",
+            "transform",
+            "summarize",
+            "compare",
+            "calculate",
+            "diagnose",
+            "recommend",
+            "memory_manage",
+            "external_action"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "maxItems": 24,
+          "title": "Conditions",
+          "type": "array"
+        },
+        "constraints": {
+          "items": {
+            "$ref": "#/$defs/Constraint"
+          },
+          "maxItems": 32,
+          "title": "Constraints",
+          "type": "array"
+        },
+        "depends_on": {
+          "items": {
+            "maxLength": 16,
+            "minLength": 1,
+            "pattern": "^t[1-9][0-9]*$",
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Depends On",
+          "type": "array"
+        },
+        "domains": {
+          "items": {
+            "enum": [
+              "platform_rules",
+              "internal_sop",
+              "product_listing",
+              "advertising",
+              "procurement_supply",
+              "warehouse_logistics",
+              "after_sales",
+              "compliance",
+              "business_data",
+              "language_content",
+              "other",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Domains",
+          "type": "array"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceRequirement"
+        },
+        "input_refs": {
+          "items": {
+            "maxLength": 32,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "maxItems": 120,
+          "title": "Input Refs",
+          "type": "array"
+        },
+        "output": {
+          "$ref": "#/$defs/Output"
+        },
+        "required_capabilities": {
+          "items": {
+            "enum": [
+              "text_generation",
+              "kb_retrieval",
+              "attachment_read",
+              "full_document_read",
+              "dimension_compare",
+              "verified_calculation",
+              "evidence_reasoning",
+              "long_document_aggregation",
+              "exhaustive_read",
+              "official_web",
+              "business_connector",
+              "memory_write",
+              "external_write"
+            ],
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Required Capabilities",
+          "type": "array"
+        },
+        "standalone_question": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Standalone Question",
+          "type": "string"
+        },
+        "target": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Target",
+          "type": "string"
+        },
+        "task_id": {
+          "maxLength": 16,
+          "minLength": 1,
+          "pattern": "^t[1-9][0-9]*$",
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "action",
+        "domains",
+        "target",
+        "standalone_question",
+        "constraints",
+        "input_refs",
+        "depends_on",
+        "conditions",
+        "evidence",
+        "required_capabilities",
+        "output"
+      ],
+      "title": "Task",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/Task"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Tasks",
+      "type": "array"
+    },
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "tasks"
+  ],
+  "title": "ProposedPlan",
+  "type": "object"
+}

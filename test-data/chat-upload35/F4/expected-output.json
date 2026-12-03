@@ -1,0 +1,859 @@
+{
+  "ordered-chapters.epub": {
+    "outcome": "succeeded",
+    "markdown": "Chapter One: 起运港上海 00123\n\nNext chapter\n\n![Route map](f4-derived/images/f9dafb8cbe817f6a799599ce.png)\n\n# Chapter Two\n\nArrival Rotterdam 2514.00\n\n<table><tr><th>Port</th><th>Cost</th></tr><tr><td>Shanghai</td><td>2514.00</td></tr></table>",
+    "units": [
+      {
+        "text": "Chapter One: 起运港上海 00123",
+        "locator": {
+          "kind": "block",
+          "block_index": 0,
+          "block_kind": "paragraph"
+        },
+        "source_id": "OEBPS/chapter-1.xhtml"
+      },
+      {
+        "text": "Next chapter",
+        "locator": {
+          "kind": "block",
+          "block_index": 1,
+          "block_kind": "paragraph"
+        },
+        "source_id": "OEBPS/chapter-1.xhtml"
+      },
+      {
+        "text": "Route map",
+        "locator": {
+          "kind": "block",
+          "block_index": 2,
+          "block_kind": "paragraph"
+        },
+        "source_id": "OEBPS/chapter-1.xhtml"
+      },
+      {
+        "text": "Chapter Two",
+        "locator": {
+          "kind": "block",
+          "block_index": 3,
+          "block_kind": "paragraph"
+        },
+        "source_id": "OEBPS/chapter-2.xhtml"
+      },
+      {
+        "text": "Arrival Rotterdam 2514.00",
+        "locator": {
+          "kind": "block",
+          "block_index": 4,
+          "block_kind": "paragraph"
+        },
+        "source_id": "OEBPS/chapter-2.xhtml"
+      },
+      {
+        "text": "Port Cost Shanghai 2514.00",
+        "locator": {
+          "kind": "block",
+          "block_index": 5,
+          "block_kind": "table"
+        },
+        "source_id": "OEBPS/chapter-2.xhtml"
+      }
+    ],
+    "segments": [
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 0,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 1,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "image",
+          "resource": "f4-derived/images/f9dafb8cbe817f6a799599ce.png"
+        },
+        "status": "empty"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 2,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 3,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 4,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 5,
+          "block_kind": "table"
+        },
+        "status": "ok"
+      }
+    ],
+    "diagnostics": [],
+    "files": {
+      "OEBPS/chapter-1.xhtml": "02dc8d4e09d9ffa6169837e68c82402d68effbb8280fd1300e06ede0f81eeac0",
+      "OEBPS/images/map.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8",
+      "OEBPS/chapter-2.xhtml": "05d8a0f87cb04e469ab9069ab310a6f7a624c7588f52a3498558f2acc6d1549b",
+      "f4-derived/container.json": "d92d49a788bfbd1b9d7904172e612f10fa4ebea90554e9b3c1ae5efe7496eb97",
+      "source-manifest.json": "c2d0d7648963170336f1762800d8dc4665f1a812b88a30937851b37069f0ae34",
+      "f4-derived/images/f9dafb8cbe817f6a799599ce.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8"
+    },
+    "source_manifest_sha256": "c2d0d7648963170336f1762800d8dc4665f1a812b88a30937851b37069f0ae34"
+  },
+  "mime-inline.mhtml": {
+    "outcome": "succeeded",
+    "markdown": "# MHTML 运输\n\n始发上海 00123\n\nArrival 2514.00\n\n![Route map](f4-derived/images/5b7a1040c837542b40f324b4.png)\n\n![Same route](f4-derived/images/5b7a1040c837542b40f324b4.png)",
+    "units": [
+      {
+        "text": "MHTML 运输",
+        "locator": {
+          "kind": "block",
+          "block_index": 0,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      },
+      {
+        "text": "始发上海 00123",
+        "locator": {
+          "kind": "block",
+          "block_index": 1,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      },
+      {
+        "text": "Arrival 2514.00",
+        "locator": {
+          "kind": "block",
+          "block_index": 2,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      },
+      {
+        "text": "Route map",
+        "locator": {
+          "kind": "block",
+          "block_index": 3,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      },
+      {
+        "text": "Same route",
+        "locator": {
+          "kind": "block",
+          "block_index": 4,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      }
+    ],
+    "segments": [
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 0,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 1,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 2,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "image",
+          "resource": "f4-derived/images/5b7a1040c837542b40f324b4.png"
+        },
+        "status": "empty"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 3,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 4,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "coverage_limited",
+        "message": "Only the MIME-selected main HTML body is extracted; other HTML parts are retained",
+        "severity": "warning",
+        "details": {}
+      }
+    ],
+    "files": {
+      "mime/part-0002.html": "7761565c20f98bc257cee76bc77164afd9aa2867164d950ef87e9a543386034f",
+      "mime/part-0001.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8",
+      "mime/part-0003.html": "04804d7d98fd5fbb9ba9845244dda36ab542fd77d14a8acb79d22257ab63e226",
+      "f4-derived/container.json": "355e880c9d3c53a08df1f65d5cca89e7035b80d5b44275e9c24cf3f2fb098254",
+      "source-manifest.json": "49f782743ee8643c83585bfdb81fe48e642deac9e9879953ced0c5b63e35e8b8",
+      "f4-derived/images/5b7a1040c837542b40f324b4.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8"
+    },
+    "source_manifest_sha256": "49f782743ee8643c83585bfdb81fe48e642deac9e9879953ced0c5b63e35e8b8"
+  },
+  "modern-two-sheets.xmind": {
+    "outcome": "succeeded",
+    "markdown": "# Shipment Sheet\n\n- Root Logistics\n\n  - Origin Shanghai\n\n    00123\n\n    Pickup 08:30\n\n    - Grandchild warehouse\n\n  - Arrival Rotterdam 2514.00\n\n![Topic image](f4-derived/images/19d0b3755ec78c336986f884.png)\n\n  - Detached Risk\n\n# Second Sheet\n\n- Root Second",
+    "units": [
+      {
+        "text": "Shipment Sheet",
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].title"
+        },
+        "source_id": "content.json"
+      },
+      {
+        "text": "Root Logistics",
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic"
+        },
+        "source_id": "content.json"
+      },
+      {
+        "text": "Origin Shanghai",
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.attached[0]"
+        },
+        "source_id": "content.json"
+      },
+      {
+        "text": "00123",
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.attached[0].labels"
+        },
+        "source_id": "content.json"
+      },
+      {
+        "text": "Pickup 08:30",
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.attached[0].notes.plain.content"
+        },
+        "source_id": "content.json"
+      },
+      {
+        "text": "Grandchild warehouse",
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.attached[0].children.attached[0]"
+        },
+        "source_id": "content.json"
+      },
+      {
+        "text": "Arrival Rotterdam 2514.00",
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.attached[1]"
+        },
+        "source_id": "content.json"
+      },
+      {
+        "text": "Detached Risk",
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.detached[0]"
+        },
+        "source_id": "content.json"
+      },
+      {
+        "text": "Second Sheet",
+        "locator": {
+          "kind": "json_path",
+          "path": "$[1].title"
+        },
+        "source_id": "content.json"
+      },
+      {
+        "text": "Root Second",
+        "locator": {
+          "kind": "json_path",
+          "path": "$[1].rootTopic"
+        },
+        "source_id": "content.json"
+      }
+    ],
+    "segments": [
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].title"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.attached[0]"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.attached[0].labels"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.attached[0].notes.plain.content"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.attached[0].children.attached[0]"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.attached[1]"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "image",
+          "resource": "f4-derived/images/19d0b3755ec78c336986f884.png"
+        },
+        "status": "empty"
+      },
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.detached[0]"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[1].title"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[1].rootTopic"
+        },
+        "status": "ok"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "safety_content_omitted",
+        "message": "XMind hyperlink target omitted; topic title retained",
+        "severity": "warning",
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic.children.attached[1]"
+        },
+        "details": {}
+      },
+      {
+        "code": "coverage_limited",
+        "message": "XMind extraction preserves sheet/topic hierarchy, titles, notes, labels and safe images; layout, relationships, boundaries, markers and attachments are not interpreted",
+        "severity": "warning",
+        "details": {}
+      }
+    ],
+    "files": {
+      "content.json": "0fef9bad3b5f40f53d72425af1fab617b68314b0fd1e47dc267823f3fbdf4a58",
+      "resources/map.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8",
+      "f4-derived/container.json": "6488e3b2f36dfd04ac63190881b7013544a7217d499899fcf1273992ac44b50f",
+      "source-manifest.json": "40a91d402db24e0ebf1266dfacebfe1337de4481748c952d658406bd1c266240",
+      "f4-derived/images/19d0b3755ec78c336986f884.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8"
+    },
+    "source_manifest_sha256": "40a91d402db24e0ebf1266dfacebfe1337de4481748c952d658406bd1c266240"
+  },
+  "legacy-hierarchy.xmind": {
+    "outcome": "succeeded",
+    "markdown": "# Legacy Sheet\n\n- Legacy Logistics\n\n  Legacy note 00123\n\n  - Legacy Shanghai\n\n    - Legacy Grandchild\n\n  - Legacy Rotterdam 2514.00\n\n![Topic image](f4-derived/images/19d0b3755ec78c336986f884.png)\n\n  - Legacy Detached",
+    "units": [
+      {
+        "text": "Legacy Sheet",
+        "locator": {
+          "kind": "block",
+          "block_index": 0,
+          "block_kind": "paragraph"
+        },
+        "source_id": "content.xml"
+      },
+      {
+        "text": "Legacy Logistics",
+        "locator": {
+          "kind": "block",
+          "block_index": 1,
+          "block_kind": "paragraph"
+        },
+        "source_id": "content.xml"
+      },
+      {
+        "text": "Legacy note 00123",
+        "locator": {
+          "kind": "block",
+          "block_index": 2,
+          "block_kind": "paragraph"
+        },
+        "source_id": "content.xml"
+      },
+      {
+        "text": "Legacy Shanghai",
+        "locator": {
+          "kind": "block",
+          "block_index": 3,
+          "block_kind": "paragraph"
+        },
+        "source_id": "content.xml"
+      },
+      {
+        "text": "Legacy Grandchild",
+        "locator": {
+          "kind": "block",
+          "block_index": 4,
+          "block_kind": "paragraph"
+        },
+        "source_id": "content.xml"
+      },
+      {
+        "text": "Legacy Rotterdam 2514.00",
+        "locator": {
+          "kind": "block",
+          "block_index": 5,
+          "block_kind": "paragraph"
+        },
+        "source_id": "content.xml"
+      },
+      {
+        "text": "Legacy Detached",
+        "locator": {
+          "kind": "block",
+          "block_index": 6,
+          "block_kind": "paragraph"
+        },
+        "source_id": "content.xml"
+      }
+    ],
+    "segments": [
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 0,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 1,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 2,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 3,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 4,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 5,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "image",
+          "resource": "f4-derived/images/19d0b3755ec78c336986f884.png"
+        },
+        "status": "empty"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 6,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "coverage_limited",
+        "message": "XMind extraction preserves sheet/topic hierarchy, titles, notes, labels and safe images; layout, relationships, boundaries, markers and attachments are not interpreted",
+        "severity": "warning",
+        "details": {}
+      }
+    ],
+    "files": {
+      "content.xml": "7c71a3a9837ea48b844405a0cb6d664d65eeb79efa73450f3b000700c0319af5",
+      "resources/map.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8",
+      "f4-derived/container.json": "188c92d94e97b6203212e34a002cf6b74d4ac6fbbb30e12b2c16925f6de500f9",
+      "source-manifest.json": "2eb7b9002888a7ff008b5ee5cb36c779f1861b8df98b60fce8adbe2c9e2169fd",
+      "f4-derived/images/19d0b3755ec78c336986f884.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8"
+    },
+    "source_manifest_sha256": "2eb7b9002888a7ff008b5ee5cb36c779f1861b8df98b60fce8adbe2c9e2169fd"
+  },
+  "unsafe-html.mhtml": {
+    "outcome": "succeeded",
+    "markdown": "# MHTML 运输\n\n始发上海 00123\n\nArrival 2514.00\n\n![Route map](f4-derived/images/5b7a1040c837542b40f324b4.png)\n\n![Same route](f4-derived/images/5b7a1040c837542b40f324b4.png)\n\nUnsafe labelExternal caption\n\n&lt;img src=x onerror=alert\\(1\\)&gt;",
+    "units": [
+      {
+        "text": "MHTML 运输",
+        "locator": {
+          "kind": "block",
+          "block_index": 0,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      },
+      {
+        "text": "始发上海 00123",
+        "locator": {
+          "kind": "block",
+          "block_index": 1,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      },
+      {
+        "text": "Arrival 2514.00",
+        "locator": {
+          "kind": "block",
+          "block_index": 2,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      },
+      {
+        "text": "Route map",
+        "locator": {
+          "kind": "block",
+          "block_index": 3,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      },
+      {
+        "text": "Same route",
+        "locator": {
+          "kind": "block",
+          "block_index": 4,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      },
+      {
+        "text": "Unsafe labelExternal caption",
+        "locator": {
+          "kind": "block",
+          "block_index": 5,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      },
+      {
+        "text": "<img src=x onerror=alert(1)>",
+        "locator": {
+          "kind": "block",
+          "block_index": 6,
+          "block_kind": "paragraph"
+        },
+        "source_id": "mime/part-0002.html"
+      }
+    ],
+    "segments": [
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 0,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 1,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 2,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "image",
+          "resource": "f4-derived/images/5b7a1040c837542b40f324b4.png"
+        },
+        "status": "empty"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 3,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 4,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 5,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 6,
+          "block_kind": "paragraph"
+        },
+        "status": "ok"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "safety_content_omitted",
+        "message": "Scripts, styles and active HTML structures omitted",
+        "severity": "warning",
+        "details": {
+          "member": "mime/part-0002.html"
+        }
+      },
+      {
+        "code": "safety_content_omitted",
+        "message": "External or unsafe link target omitted; visible label retained",
+        "severity": "warning",
+        "details": {
+          "member": "mime/part-0002.html"
+        }
+      },
+      {
+        "code": "safety_content_omitted",
+        "message": "Uncaptured or unsafe image reference omitted",
+        "severity": "warning",
+        "details": {
+          "member": "mime/part-0002.html"
+        }
+      },
+      {
+        "code": "coverage_limited",
+        "message": "Only the MIME-selected main HTML body is extracted; other HTML parts are retained",
+        "severity": "warning",
+        "details": {}
+      }
+    ],
+    "files": {
+      "mime/part-0002.html": "51019af5c5dcb1891534d1f541d442e82e3bcf50b72a965a9f6b533bc2436f0f",
+      "mime/part-0001.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8",
+      "mime/part-0003.html": "04804d7d98fd5fbb9ba9845244dda36ab542fd77d14a8acb79d22257ab63e226",
+      "f4-derived/container.json": "355e880c9d3c53a08df1f65d5cca89e7035b80d5b44275e9c24cf3f2fb098254",
+      "source-manifest.json": "48c93aa0eacbeff6bc9e6f93ffced3edf246d7c8e6d697da6755f9f465dafa34",
+      "f4-derived/images/5b7a1040c837542b40f324b4.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8"
+    },
+    "source_manifest_sha256": "48c93aa0eacbeff6bc9e6f93ffced3edf246d7c8e6d697da6755f9f465dafa34"
+  },
+  "empty.epub": {
+    "outcome": "failed",
+    "markdown": "",
+    "units": [],
+    "segments": [
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 0,
+          "block_kind": "paragraph"
+        },
+        "status": "empty"
+      },
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 1,
+          "block_kind": "paragraph"
+        },
+        "status": "empty"
+      }
+    ],
+    "diagnostics": [],
+    "files": {
+      "OEBPS/chapter-1.xhtml": "cd50160907ba2dd46e0c6650b377f1be1d876a4b2f28d11a1f0c8bb0da44f12c",
+      "OEBPS/chapter-2.xhtml": "cd50160907ba2dd46e0c6650b377f1be1d876a4b2f28d11a1f0c8bb0da44f12c",
+      "f4-derived/container.json": "639dc7066f9c46a17a4f4158a6095b6e5d8288ea5a20d6fbe1bb85e4a93050e5",
+      "source-manifest.json": "2bee6a23176d725350a130393ab31ff63a28ad82ba183dde70859a68f840b424"
+    },
+    "source_manifest_sha256": "2bee6a23176d725350a130393ab31ff63a28ad82ba183dde70859a68f840b424"
+  },
+  "empty.mhtml": {
+    "outcome": "failed",
+    "markdown": "",
+    "units": [],
+    "segments": [
+      {
+        "locator": {
+          "kind": "block",
+          "block_index": 0,
+          "block_kind": "paragraph"
+        },
+        "status": "empty"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "coverage_limited",
+        "message": "Only the MIME-selected main HTML body is extracted; other HTML parts are retained",
+        "severity": "warning",
+        "details": {}
+      }
+    ],
+    "files": {
+      "mime/part-0002.html": "f70b370debd085dd9e9fb6495c796cdccf41c44574cc185dbe124f3ea8237623",
+      "mime/part-0001.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8",
+      "mime/part-0003.html": "04804d7d98fd5fbb9ba9845244dda36ab542fd77d14a8acb79d22257ab63e226",
+      "f4-derived/container.json": "355e880c9d3c53a08df1f65d5cca89e7035b80d5b44275e9c24cf3f2fb098254",
+      "source-manifest.json": "83930643dff3232ade131d2f428668e26b77ca55719baa0c295d0267f2533c77"
+    },
+    "source_manifest_sha256": "83930643dff3232ade131d2f428668e26b77ca55719baa0c295d0267f2533c77"
+  },
+  "empty.xmind": {
+    "outcome": "failed",
+    "markdown": "",
+    "units": [],
+    "segments": [
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].title"
+        },
+        "status": "empty"
+      },
+      {
+        "locator": {
+          "kind": "json_path",
+          "path": "$[0].rootTopic"
+        },
+        "status": "empty"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "coverage_limited",
+        "message": "XMind extraction preserves sheet/topic hierarchy, titles, notes, labels and safe images; layout, relationships, boundaries, markers and attachments are not interpreted",
+        "severity": "warning",
+        "details": {}
+      }
+    ],
+    "files": {
+      "content.json": "400b87bda64ea5d2435954e991fc939819bc34934e1ba20b5a74ff374d47efd7",
+      "f4-derived/container.json": "7e84135ab564eb2c79fe03b00eefabbeafc55dad7c6fcdc2918314c3c196bc91",
+      "source-manifest.json": "aecbbfaa9bbadd8f19127062fd2c44ba70fb769df190d38326f9540b523b8a6c"
+    },
+    "source_manifest_sha256": "aecbbfaa9bbadd8f19127062fd2c44ba70fb769df190d38326f9540b523b8a6c"
+  }
+}

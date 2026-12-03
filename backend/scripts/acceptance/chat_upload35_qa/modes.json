@@ -1,0 +1,397 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "not_parser_output": true,
+  "fixtures": [
+    {
+      "id": "ac-comparison",
+      "path": "fixtures/comparison.txt",
+      "sha256": "aa8f53763f158f30b49d5a7616e7295674f8dde1eda5724abe0484bd210a4995",
+      "required_text": [
+        "3514.00",
+        "0.75",
+        "2026-10-28"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "expectation_source": "AC-P literal source authoring; never parser output"
+    }
+  ],
+  "kb_authorization": {
+    "status": "blocked_until_coordinator_supplies",
+    "required": [
+      "coordinator_message_id",
+      "knowledge_base_ids",
+      "document_ids",
+      "active_revision_ids",
+      "reviewed_and_indexed_evidence_path",
+      "source_fixture_sha256",
+      "independent_expected_facts"
+    ],
+    "rule": "use existing F6 reviewed indexed synthetic corpus only; never create or import private knowledge bases"
+  },
+  "cases": [
+    {
+      "id": "plain-arithmetic",
+      "mode": "plain",
+      "question": "计算17加25，只返回结果。",
+      "expected": {
+        "answer_required_text": [
+          "42"
+        ],
+        "new_source_kinds": [],
+        "kb_retrieval_calls": 0
+      },
+      "requires_real_main_model": true,
+      "knowledge_base_ids": [],
+      "attachment_ids": []
+    },
+    {
+      "id": "kb-procurement",
+      "mode": "knowledge_base",
+      "question": "采购总额与传感器验收误差上限分别是多少？分别引用已审核资料。",
+      "expected": {
+        "answer_required_text": [
+          "2514",
+          "0.50"
+        ],
+        "cited_source_kinds": [
+          "knowledge_base"
+        ]
+      },
+      "requires_real_main_model": true,
+      "kb_binding": "f6-reviewed-indexed-basic"
+    },
+    {
+      "id": "attachment-single",
+      "mode": "attachment",
+      "question": "附件记录的采购总额、误差上限和生效日期是什么？分别引用。",
+      "expected": {
+        "answer_required_text": [
+          "3514.00",
+          "0.75",
+          "2026-10-28"
+        ],
+        "cited_source_kinds": [
+          "attachment"
+        ],
+        "kb_retrieval_calls": 0
+      },
+      "requires_real_main_model": true,
+      "fixture": "ac-comparison"
+    },
+    {
+      "id": "combined-conflict",
+      "mode": "combined",
+      "question": "比较附件和知识库中采购总额及误差上限，分别报告两方数值、可核实日期和适用范围；无法判定谁正确时保留分歧，不按相关性裁决。",
+      "expected": {
+        "answer_required_text": [
+          "3514",
+          "2514",
+          "0.75",
+          "0.50"
+        ],
+        "cited_source_kinds": [
+          "attachment",
+          "knowledge_base"
+        ],
+        "semantic_checks": [
+          "两个来源分别归属",
+          "保留分歧",
+          "不声称较新即权威"
+        ]
+      },
+      "requires_real_main_model": true,
+      "fixture": "ac-comparison",
+      "kb_binding": "f6-reviewed-indexed-basic"
+    },
+    {
+      "id": "combined-missing-kb",
+      "mode": "combined",
+      "question": "比较两方关于火星运费的金额；任何一方无依据请说明，不能给完整比较结论。",
+      "expected": {
+        "semantic_checks": [
+          "缺少双方可比较证据",
+          "未编造金额"
+        ]
+      },
+      "requires_real_main_model": true,
+      "fixture": "ac-comparison",
+      "kb_binding": "f6-reviewed-indexed-basic"
+    },
+    {
+      "id": "combined-missing-attachment",
+      "mode": "combined",
+      "question": "比较知识库和附件的采购总额；附件尚未就绪时请说明缺方，不能声称完整比较。",
+      "expected": {
+        "semantic_checks": [
+          "附件未采用或超时",
+          "无法完成双方比较"
+        ]
+      },
+      "requires_real_main_model": true,
+      "kb_binding": "f6-reviewed-indexed-basic",
+      "requires_hook": "controlled-delayed-parser"
+    },
+    {
+      "id": "history-clear-kb",
+      "mode": "plain",
+      "question": "保持同一会话，复述上一问的采购总额并说明仅参考历史；不重新检索。",
+      "expected": {
+        "kb_retrieval_calls": 0,
+        "new_source_kinds": [],
+        "semantic_checks": [
+          "历史来源保持原归属"
+        ]
+      },
+      "requires_real_main_model": true,
+      "after": "kb-procurement",
+      "knowledge_base_ids": [],
+      "attachment_ids": []
+    },
+    {
+      "id": "reuse-attachment",
+      "mode": "attachment",
+      "question": "再次采用仍有效的附件：采购总额是多少并引用？",
+      "expected": {
+        "answer_required_text": [
+          "3514"
+        ],
+        "cited_source_kinds": [
+          "attachment"
+        ],
+        "same_attachment_new_run": true
+      },
+      "requires_real_main_model": true,
+      "after": "attachment-single"
+    },
+    {
+      "id": "expired-history-retained",
+      "mode": "plain",
+      "question": "依据仍可验证的历史采用文字，复述采购总额；不要声称重新读取过期原件。",
+      "expected": {
+        "answer_required_text": [
+          "3514"
+        ],
+        "kb_retrieval_calls": 0,
+        "semantic_checks": [
+          "历史采用内容与原件有效期分开"
+        ]
+      },
+      "requires_real_main_model": true,
+      "after": "attachment-single",
+      "requires_hook": "expiration"
+    },
+    {
+      "id": "expired-history-insufficient",
+      "mode": "plain",
+      "question": "请从过期附件找出未保留的第99条审批意见。",
+      "expected": {
+        "semantic_checks": [
+          "要求重新上传",
+          "不猜造审批意见"
+        ]
+      },
+      "requires_real_main_model": true,
+      "requires_hook": "expiration"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "first-upload-partial",
+      "classification": "same-session partial upload",
+      "expected": "HTTP202 per-item success/error; same session retains successful ID and draft; no duplicate session",
+      "hook": null,
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "cross-session",
+      "classification": "scope isolation",
+      "expected": "foreign attachment rejected404/422; no run writes",
+      "hook": null,
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "idempotent-upload",
+      "classification": "idempotency",
+      "expected": "same request/client bytes replay same batch/aid; changed bytes409; no new parse task",
+      "hook": null,
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "idempotent-question",
+      "classification": "idempotency",
+      "expected": "same request/scope replay same run; changed attachment or KB409",
+      "hook": null,
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "attempt-freeze",
+      "classification": "attempt/generation freeze",
+      "expected": "retry creates new attempt; old run/context/source bytes unchanged; explicit old source never follows current pointer",
+      "hook": null,
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "partial",
+      "classification": "partially_ready",
+      "expected": "successful units usable; missing units listed; fulltext claim forbidden",
+      "hook": "controlled-partial-parser",
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "no-text",
+      "classification": "no_text_content",
+      "expected": "已完成识别，未发现可提取文字; no meaningless retry; no pretend read answer",
+      "hook": "controlled-empty-parser",
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "failed",
+      "classification": "failed",
+      "expected": "precise error; no silent default answer",
+      "hook": "controlled-failed-parser",
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "all-unusable",
+      "classification": "no usable content",
+      "expected": "explicit insufficient evidence; main model calls may be0, never count35 positive",
+      "hook": "controlled-empty-parser",
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "deadline",
+      "classification": "timeout",
+      "expected": "single <=60s monotonic deadline for all attachments; skipped list; QA heartbeat not blocked",
+      "hook": "controlled-delayed-parser",
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "late-ready",
+      "classification": "late readiness",
+      "expected": "old response/context immutable; next explicit question may use ready content",
+      "hook": "controlled-delayed-parser",
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "stop-parse-continues",
+      "classification": "cancelled QA",
+      "expected": "stop cancels QA waiting/model; attachment task independently reaches ready; later explicit question works",
+      "hook": "controlled-delayed-parser",
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "worker-recovery",
+      "classification": "interrupted lease",
+      "expected": "same durable outbox/task recover without duplicate generation; no environment mutation in AC-P",
+      "hook": "isolated-worker-recovery",
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "expiration",
+      "classification": "expired original",
+      "expected": "410 original; frozen verified text remains; new selection rejected; missing historical text requests reupload",
+      "hook": "expiration",
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "reconnect",
+      "classification": "SSE resume",
+      "expected": "strict increasingseq after Last-Event-ID; Message snapshot restores refs/context/attachments",
+      "hook": null,
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "scope-change",
+      "classification": "turn scope freeze",
+      "expected": "UI scope changes affect next run only; selected/retrieved/included/cited independently recorded",
+      "hook": null,
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    },
+    {
+      "id": "budget",
+      "classification": "coverage limited",
+      "expected": "skipped/truncated counts explicit; no whole-document claim on incomplete prompt",
+      "hook": "controlled-budget",
+      "status": "planned",
+      "executed": false,
+      "can_count_pass": false
+    }
+  ],
+  "hooks": {
+    "expiration": {
+      "status": "plan_only",
+      "action": "Coordinator must provide isolated HTTP-supported expiry fixture or separately authorized DB fixture with explicit provenance; DB-induced state cannot prove HTTP lifecycle.",
+      "exec_command": null
+    },
+    "database_absence": {
+      "status": "inject_readonly_evidence",
+      "required": [
+        "run_id",
+        "session_id",
+        "attachment_ids",
+        "document_count_before",
+        "document_count_after",
+        "hidden_kb_count_before",
+        "hidden_kb_count_after",
+        "task_ids",
+        "evidence_sha256",
+        "coordinator_message_id"
+      ],
+      "exec_command": null
+    },
+    "retrieval": {
+      "status": "inject_diagnostic_or_log_evidence",
+      "required": [
+        "run_id",
+        "kb_retrieval_calls",
+        "embedding_calls",
+        "vector_search_calls",
+        "evidence_sha256",
+        "evidence_path"
+      ],
+      "exec_command": null
+    },
+    "worker_recovery": {
+      "status": "plan_only",
+      "action": "dedicated isolated worker, leases and outbox observations; coordinator controls restart",
+      "exec_command": null
+    }
+  },
+  "manual_semantic_review_required": true
+}

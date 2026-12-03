@@ -1,0 +1,15 @@
+{
+  "basis": "Approved Q28: unopened nondefault combinations must not be exposed after a failed actual smoke",
+  "coordinator_message_id": "msg_f0f82bb3764f",
+  "blocked_pairs": [{"format":"docx","engine":"mineru_cloud","default_engine":"builtin","case_id":"positive-docx"},{"format":"pptx","engine":"mineru_cloud","default_engine":"markitdown","case_id":"positive-pptx"}],
+  "capability_available": false,
+  "capability_reason_pattern": "来源|映射|覆盖|source|coverage|mapping",
+  "rejection_status": 422,
+  "rejection_code": "parser_unavailable",
+  "require_no_documents_or_tasks_created": true,
+  "require_other_existing_default_routes_available": true,
+  "require_exact35_unchanged": true,
+  "require_historical_source_version_attempt_generation_and_original_hash_readable": true,
+  "historical_failed_full_quality_status_must_remain_failed": true,
+  "no_new_provider_or_model_calls_authorized": true
+}

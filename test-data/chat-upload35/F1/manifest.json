@@ -1,0 +1,161 @@
+{
+  "provenance": "Locally authored synthetic real-format files; no external parser/model fixtures.",
+  "samples": [
+    {
+      "file": "equipment.xml",
+      "format": "xml",
+      "encoding": "utf-8",
+      "sha256": "fbcfcf0ed55fb57ea2463ba0ad472168aff16f87c824b5e4a6834725c006b32f",
+      "size": 244,
+      "expected": [
+        "00123",
+        "中文交换机",
+        "0"
+      ]
+    },
+    {
+      "file": "equipment.yaml",
+      "format": "yaml",
+      "encoding": "utf-8",
+      "sha256": "34af9933938aa010175f4885a02de257de5aafcc80b102148e2e23988db09d99",
+      "size": 161,
+      "expected": [
+        "00123",
+        "中文交换机",
+        "0"
+      ]
+    },
+    {
+      "file": "equipment.yml",
+      "format": "yaml",
+      "encoding": "utf-8",
+      "sha256": "10e20ee101afaa393ce9eeeb793b2510778f3739de47f4f64933b3f2ded7ae9d",
+      "size": 97,
+      "expected": [
+        "00123",
+        "中文交换机",
+        "0"
+      ]
+    },
+    {
+      "file": "equipment.log",
+      "format": "log",
+      "encoding": "utf-8",
+      "sha256": "64727b53d5b9f72503e074b886867b26cad68c42e5c1b2287e292177bb233233",
+      "size": 167,
+      "expected": [
+        "00123",
+        "中文交换机",
+        "0"
+      ]
+    },
+    {
+      "file": "legacy.xml",
+      "format": "xml",
+      "encoding": "gb18030",
+      "sha256": "33d7c2c2275b3fb3a71702b65c3cc3a3da0924e9b0a9a132e83c200e2b25d9a5",
+      "size": 87,
+      "expected": [
+        "00123",
+        "中文交换机",
+        "0"
+      ]
+    },
+    {
+      "file": "legacy.yaml",
+      "format": "yaml",
+      "encoding": "gb18030",
+      "sha256": "49c4cc789775910b29f88bdd5dc631df8ede1ce3b03ab866f2b3149f3ec5c3db",
+      "size": 39,
+      "expected": [
+        "00123",
+        "中文交换机",
+        "0"
+      ]
+    },
+    {
+      "file": "legacy.yml",
+      "format": "yaml",
+      "encoding": "gb18030",
+      "sha256": "49c4cc789775910b29f88bdd5dc631df8ede1ce3b03ab866f2b3149f3ec5c3db",
+      "size": 39,
+      "expected": [
+        "00123",
+        "中文交换机",
+        "0"
+      ]
+    },
+    {
+      "file": "legacy.log",
+      "format": "log",
+      "encoding": "gb18030",
+      "sha256": "4bb4f2e300e2a43645ff9bce4c8188851373838304c3b4ec018e403eafb5b6a1",
+      "size": 40,
+      "expected": [
+        "00123",
+        "中文交换机",
+        "0"
+      ]
+    },
+    {
+      "file": "empty.xml",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "reject": true
+    },
+    {
+      "file": "corrupt.xml",
+      "sha256": "89471b387773611c84d490682a791c34dfe11e2b372b808ebf90d14f5fc56c7e",
+      "size": 19,
+      "reject": true
+    },
+    {
+      "file": "corrupt.yaml",
+      "sha256": "7c5bb1e91ad177dba861db5588ef8c8cf9c915f99e9cdb9f83eb09d6bced8e0c",
+      "size": 16,
+      "reject": true
+    },
+    {
+      "file": "corrupt.log",
+      "sha256": "ae4b3280e56e2faf83f414a6e3dabe9d5fbe18976544c05fed121accb85b53fc",
+      "size": 3,
+      "reject": true
+    },
+    {
+      "file": "entities.xml",
+      "sha256": "bedc679025d64a4a22130f3675143c75a2b2faa5835e408dc357f5126d45363d",
+      "size": 86,
+      "reject": true
+    },
+    {
+      "file": "recursive.yml",
+      "sha256": "b16fe74a30b5179c60a68998864aa384713e69031bfd82793465907a20d91ac0",
+      "size": 19,
+      "reject": true
+    },
+    {
+      "file": "unsafe.yaml",
+      "sha256": "204affcace219a15bd96b54e411e6f0d523872555eabaf39a1d7b9df4c817881",
+      "size": 50,
+      "reject": true
+    },
+    {
+      "file": "spoof.xml",
+      "sha256": "bb0dadb2069606d3c79cdfd8dc18a2f2e80dc8c1f039b8fa5adb7d50c4920eee",
+      "size": 16,
+      "reject": true
+    },
+    {
+      "file": "spoof.yaml",
+      "sha256": "ac034a80e59aa0687846b4c06d3c7dc427dcfc0e2f4533e5a1854248aeb1ee7b",
+      "size": 12,
+      "reject": true
+    },
+    {
+      "file": "spoof.log",
+      "sha256": "bba186e0f06a21bdb6d0f7d6097e2af2ebca86a1905ab3dc1f48398909f9aa18",
+      "size": 13,
+      "reject": true
+    }
+  ]
+}

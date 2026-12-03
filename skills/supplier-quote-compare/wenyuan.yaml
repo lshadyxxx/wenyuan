@@ -1,0 +1,41 @@
+display_name: 询报价比价
+domain: supply_chain
+inputs:
+  type: object
+  properties:
+    item_keyword: {type: string, minLength: 1, description: 品项关键词}
+    quantity: {type: integer, minimum: 1, description: 采购数量}
+  required: [item_keyword, quantity]
+  additionalProperties: false
+tools:
+  - demo-erp.list_suppliers
+  - demo-erp.get_supplier_quotes
+  - demo-erp.get_purchase_contract
+builtins: [calc.quote_compare]
+knowledge: true
+input_dependencies:
+  item_keyword: [quantity]
+
+manifest_version: 2
+operation_dependencies:
+  demo-erp.list_suppliers: [item_keyword]
+  demo-erp.get_supplier_quotes: [item_keyword, quantity]
+  demo-erp.get_purchase_contract: [item_keyword]
+  kb.search: [item_keyword]
+  calc.quote_compare: [item_keyword, quantity]
+stages:
+  - {id: inputs, resources: [inputs], allowed_tools: [], dependencies: [], required_inputs: [item_keyword, quantity], resumable_at: collect_inputs}
+  - {id: act, resources: [act], allowed_tools: [demo-erp.list_suppliers, demo-erp.get_supplier_quotes, demo-erp.get_purchase_contract, kb.search, calc.quote_compare], dependencies: [inputs], resumable_at: tool_loop}
+  - {id: compose, resources: [compose], allowed_tools: [], dependencies: [act], resumable_at: compose}
+  - {id: verify, resources: [compose], allowed_tools: [], dependencies: [compose], completion_checks: [sources, calculation, required_tools], resumable_at: verify}
+completion:
+  source_binding: strict-v1
+  required_tools: [demo-erp.list_suppliers, demo-erp.get_supplier_quotes, demo-erp.get_purchase_contract, calc.quote_compare]
+  knowledge_required: true
+  result_schema: schemas/result.schema.json
+resources:
+  consult: [references/glossary.md, references/clarification.md]
+  inputs: [references/glossary.md, references/clarification.md]
+  act: [references/sop.md]
+  compose: [assets/report-template.md, schemas/result.schema.json]
+  recovery: [references/recovery.md]

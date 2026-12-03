@@ -1,0 +1,39 @@
+{
+  "synthetic": true,
+  "origin": "Literal T03 excerpt from the saved MinerU Markdown of synthetic 01-table-parsing-text.pdf; not a new provider call.",
+  "full_markdown_sha256": "40dc8303d226c040258c984464b21d9d319a79769d22911840957cf903192606",
+  "table_sha256": "f5686b83312eb2bfa55aa7a5df973bf5559304a8661c344b3783bbd63b796b7b",
+  "structural_json_availability": "not_available_for_this_investigation",
+  "original_zip_availability": "metadata_only_not_retrieved",
+  "expected_rooms": {
+    "EQ-001": "机房A",
+    "EQ-002": "机房A",
+    "EQ-003": "机房A",
+    "EQ-004": "机房B",
+    "EQ-005": "机房B"
+  },
+  "expected_results": {
+    "EQ-001": "正常",
+    "EQ-002": "待复查",
+    "EQ-003": "正常",
+    "EQ-004": "正常",
+    "EQ-005": "已处理"
+  },
+  "observed_rooms": {
+    "EQ-001": "",
+    "EQ-002": "机房A",
+    "EQ-003": "",
+    "EQ-004": "机房B",
+    "EQ-005": "机房B"
+  },
+  "known_failures": [
+    "EQ-001",
+    "EQ-003"
+  ],
+  "status": "unresolved_upstream_markdown",
+  "historical_full_document_verification": {
+    "passed": 76,
+    "failed": 2,
+    "rerun_in_this_fixture": false
+  }
+}

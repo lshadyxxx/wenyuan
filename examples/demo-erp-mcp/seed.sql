@@ -1,0 +1,16 @@
+CREATE TABLE products (sku TEXT PRIMARY KEY, name TEXT, weight_kg TEXT, length_cm TEXT, width_cm TEXT, height_cm TEXT);
+INSERT INTO products VALUES ('LAMP-001','折叠台灯','0.62','30','12','8'),('PILLOW-002','记忆棉颈枕','0.45','40','30','15'),('MUG-003','保温杯','0.38','10','10','22');
+CREATE TABLE costs (sku TEXT PRIMARY KEY, purchase_cost TEXT, currency TEXT, source TEXT);
+INSERT INTO costs VALUES ('LAMP-001','18.50','CNY','contract'),('PILLOW-002','22.00','CNY','last_po');
+CREATE TABLE freight (channel TEXT, destination TEXT, freight_rate_per_kg TEXT, currency TEXT, volumetric_divisor TEXT);
+INSERT INTO freight VALUES ('sea_express','US','12.00','CNY','6000');
+CREATE TABLE fx (from_currency TEXT, to_currency TEXT, fx_rate TEXT);
+INSERT INTO fx VALUES ('USD','CNY','7.20'),('EUR','CNY','7.80');
+CREATE TABLE suppliers (supplier_id TEXT PRIMARY KEY, name TEXT, rating TEXT, first_cooperation INTEGER, item_keyword TEXT);
+INSERT INTO suppliers VALUES ('S001','宁波明辉照明','A',0,'折叠台灯'),('S002','中山光域电器','B',1,'折叠台灯'),('S003','东莞汇亮科技','A',0,'折叠台灯');
+CREATE TABLE quotes (supplier_id TEXT, moq INTEGER, lead_time_days INTEGER, currency TEXT, valid_offset INTEGER);
+INSERT INTO quotes VALUES ('S001',500,25,'CNY',51),('S002',1000,35,'CNY',66),('S003',2000,20,'CNY',20);
+CREATE TABLE tiers (supplier_id TEXT, min_qty INTEGER, unit_price TEXT);
+INSERT INTO tiers VALUES ('S001',500,'19.20'),('S001',1000,'18.50'),('S001',3000,'17.60'),('S002',1000,'17.90'),('S002',3000,'17.20'),('S003',2000,'17.50'),('S003',5000,'16.80');
+CREATE TABLE contracts (supplier_id TEXT, status TEXT, expiry_offset INTEGER, payment_terms TEXT, quality_terms TEXT);
+INSERT INTO contracts VALUES ('S001','valid',232,'30% 定金，70% 发货前','按确认样品验收'),('S003','expired',-10,'按续签合同约定','按续签合同约定');

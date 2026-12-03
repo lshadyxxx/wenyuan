@@ -1,0 +1,506 @@
+/* UI2 main-chain frame. Production CSS for the explicit .shell.ui2-frame
+   opt-in. Page rules only apply at >=901px; the draft skip control is defined
+   outside the media query so it cannot appear on the unverified <901 branch. */
+
+.shell.ui2-frame .ui2-draft-skip { display: none; }
+
+@media (min-width: 901px) {
+.shell.ui2-frame {
+  --ui2-primary: #176b4a;
+  --ui2-primary-strong: #0f563a;
+  --ui2-ink: #1e2b25;
+  --ui2-muted: #536159;
+  --ui2-soft: #5f7566;
+  --ui2-line: #d8ded8;
+  --ui2-line-control: #b9c9be;
+  --ui2-surface: #fffdf7;
+  --ui2-paper: #f4f1e8;
+  --ui2-hover: #f1f6f2;
+  --ui2-focus: #176b4a;
+}
+
+/* The navigation overlay is Teleported to body, so it cannot inherit the
+   .shell.ui2-frame custom properties. Define the same values on the explicit
+   surface class only; no body class and no global token change. */
+.ui2-navigation-surface {
+  --ui2-primary: #176b4a;
+  --ui2-primary-strong: #0f563a;
+  --ui2-ink: #1e2b25;
+  --ui2-muted: #536159;
+  --ui2-soft: #5f7566;
+  --ui2-line: #d8ded8;
+  --ui2-line-control: #b9c9be;
+  --ui2-surface: #fffdf7;
+  --ui2-hover: #f1f6f2;
+  --ui2-focus: #176b4a;
+}
+
+.ui2-navigation-surface .navigation-drawer {
+  background: #f6f8f6;
+}
+
+/* ---------- Shared shell: sidebar and footer ---------- */
+.shell.ui2-frame .sidebar {
+  background: #f6f8f6;
+  border-right-color: #e1e9e3;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .brand {
+  color: #1e2b25;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .brand small {
+  color: #5f7566;
+  font-size: 10px;
+  letter-spacing: 1.8px;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .workspace-badge > span:nth-child(2) {
+  font-size: 12px;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .workspace-badge small {
+  color: #5f7566;
+  font-size: 10px;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .new-chat {
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: var(--ui2-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 5px rgba(23, 107, 74, 0.16);
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .new-chat:hover {
+  background: var(--ui2-primary-strong);
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .new-chat > span {
+  color: #d9f0e2;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .main-nav button,
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .sidebar-footer > button {
+  min-height: 40px;
+  color: #526b5b;
+  font-size: 13px;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .sidebar-footer > button {
+  min-height: 38px;
+  font-size: 12px;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .main-nav button.active,
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .main-nav button:hover,
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .sidebar-footer > button.active,
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .sidebar-footer > button:hover {
+  background: #e5efe8;
+  color: var(--ui2-primary-strong);
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .main-nav button.active {
+  font-weight: 600;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .history-heading {
+  color: #5f7566;
+  font-size: 11px;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .history-item {
+  color: #5f7566;
+  font-size: 12px;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .history-item:hover,
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .history-item.selected {
+  background: #edf3ef;
+  color: #355842;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .profile > span:nth-child(2) {
+  font-size: 12px;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .profile small {
+  color: #5f7566;
+  font-size: 10px;
+}
+
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .account-profile-actions a,
+:is(.shell.ui2-frame .sidebar, .ui2-navigation-surface .sidebar-content) .account-profile-actions button {
+  font-size: 11px;
+}
+
+/* ---------- Shared topbar and breadcrumb ---------- */
+.shell.ui2-frame .topbar {
+  min-height: 64px;
+  height: 64px;
+  padding: 0 40px;
+  background: rgba(255, 253, 247, 0.94);
+  border-bottom: 1px solid var(--ui2-line);
+}
+
+.shell.ui2-frame .breadcrumbs {
+  gap: 10px;
+  color: var(--ui2-muted);
+  font-size: 13px;
+}
+
+.shell.ui2-frame .breadcrumbs button {
+  color: var(--ui2-ink);
+}
+
+.shell.ui2-frame .breadcrumbs > span:last-child {
+  color: var(--ui2-ink);
+}
+
+.shell.ui2-frame .outline-badge {
+  font-size: 12px;
+}
+
+/* ---------- Shared page frame ---------- */
+.shell.ui2-frame .page,
+.shell.ui2-frame .kb-page {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 40px 64px;
+}
+
+.shell.ui2-frame .page.document-detail-page,
+.shell.ui2-frame .page.tasks-page,
+.shell.ui2-frame .kb-page.kb-detail-page {
+  padding-top: 24px;
+}
+
+.shell.ui2-frame .page-heading {
+  margin-bottom: 18px;
+}
+
+.shell.ui2-frame .page-footnote,
+.shell.ui2-frame .kb-footnote {
+  color: var(--ui2-soft);
+  font-size: 11px;
+}
+
+/* ---------- 01 knowledge base header ---------- */
+.shell.ui2-frame.kb-workspace .kb-page-head {
+  align-items: flex-end;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--ui2-line);
+}
+
+.shell.ui2-frame.kb-workspace .kb-eyebrow,
+.shell.ui2-frame .import-eyebrow {
+  margin-bottom: 8px;
+  color: var(--ui2-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+}
+
+.shell.ui2-frame.kb-workspace .kb-page-head h1,
+.shell.ui2-frame.kb-workspace .kb-detail-copy h1 {
+  color: var(--ui2-ink);
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.shell.ui2-frame.kb-workspace .kb-lead,
+.shell.ui2-frame.kb-workspace .kb-detail-desc {
+  max-width: 68ch;
+  color: var(--ui2-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.shell.ui2-frame.kb-workspace .kb-detail-head {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--ui2-line);
+}
+
+.shell.ui2-frame.kb-workspace .kb-detail-meta {
+  color: var(--ui2-muted);
+  font-size: 13px;
+}
+
+.shell.ui2-frame.kb-workspace .kb-head-actions .t-button,
+.shell.ui2-frame.kb-workspace .kb-detail-actions .t-button {
+  min-height: 44px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--ui2-line-control);
+  border-radius: 8px;
+  background: var(--ui2-surface);
+  color: var(--ui2-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.shell.ui2-frame.kb-workspace .kb-head-actions .t-button:hover,
+.shell.ui2-frame.kb-workspace .kb-detail-actions .t-button:hover {
+  border-color: var(--ui2-primary);
+  background: var(--ui2-hover);
+  color: var(--ui2-primary-strong);
+}
+
+.shell.ui2-frame.kb-workspace .kb-head-actions .kb-button,
+.shell.ui2-frame.kb-workspace .kb-detail-actions .kb-button {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.shell.ui2-frame.kb-workspace .kb-head-actions .kb-button-primary,
+.shell.ui2-frame.kb-workspace .kb-detail-actions .kb-button-primary {
+  border: 1px solid var(--ui2-primary);
+  background: var(--ui2-primary);
+  color: #fff;
+}
+
+.shell.ui2-frame.kb-workspace .kb-head-actions .kb-button-primary:hover,
+.shell.ui2-frame.kb-workspace .kb-detail-actions .kb-button-primary:hover {
+  border-color: var(--ui2-primary-strong);
+  background: var(--ui2-primary-strong);
+}
+
+.shell.ui2-frame.kb-workspace .kb-back-link {
+  min-height: 32px;
+  margin-bottom: 16px;
+  color: var(--ui2-muted);
+  font-size: 13px;
+}
+
+/* ---------- 06 import workbench header ---------- */
+.shell.ui2-frame .import-workbench {
+  background: transparent;
+}
+
+.shell.ui2-frame .import-workbench-header {
+  align-items: flex-end;
+  padding: 0 0 22px;
+  border: 0;
+  border-bottom: 1px solid var(--ui2-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.shell.ui2-frame .import-workbench-heading h1 {
+  color: var(--ui2-ink);
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.shell.ui2-frame .import-workbench-lede {
+  max-width: 68ch;
+  color: var(--ui2-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.shell.ui2-frame .import-scope-note {
+  color: var(--ui2-soft);
+  font-size: 12px;
+}
+
+.shell.ui2-frame .import-workbench-header .import-primary-action.t-button {
+  --td-brand-color: var(--ui2-primary);
+  --td-brand-color-hover: var(--ui2-primary-strong);
+  --td-brand-color-active: var(--ui2-primary-strong);
+  min-height: 44px;
+  height: 44px;
+  padding: 0 18px;
+  border-color: var(--ui2-primary);
+  border-radius: 8px;
+  background-color: var(--ui2-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.shell.ui2-frame .import-workbench-header .import-primary-action.t-button:hover {
+  border-color: var(--ui2-primary-strong);
+  background-color: var(--ui2-primary-strong);
+  color: #fff;
+}
+
+.shell.ui2-frame .processing-wayfinding {
+  margin-bottom: 16px;
+}
+
+.shell.ui2-frame .processing-wayfinding .back-link,
+.shell.ui2-frame .processing-wayfinding .text-button {
+  font-size: 13px;
+}
+
+/* 06: the guide moves below the record list when the content area cannot give
+   the list enough width. 1180px is the shell/sidebar boundary. */
+@media (min-width: 901px) and (max-width: 1179px) {
+  .shell.ui2-frame .import-workbench-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell.ui2-frame .import-process-guide {
+    position: static;
+  }
+}
+
+/* ---------- 02 document header and review actions ---------- */
+.shell.ui2-frame .page.document-detail-page .back-link,
+.shell.ui2-frame .page.document-detail-page .document-more {
+  font-size: 13px;
+}
+
+.shell.ui2-frame .page.document-detail-page .document-heading {
+  align-items: flex-end;
+  gap: 10px 20px;
+  margin: 0 0 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ui2-line);
+}
+
+.shell.ui2-frame .page.document-detail-page .document-detail-title h1 {
+  color: var(--ui2-ink);
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.shell.ui2-frame .page.document-detail-page .document-detail-title p {
+  color: var(--ui2-muted);
+  font-size: 13px;
+}
+
+.shell.ui2-frame .page.document-detail-page .document-detail-actions .t-button,
+.shell.ui2-frame .page.document-detail-page .document-more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ui2-line-control);
+  border-radius: 8px;
+  background: var(--ui2-surface);
+  color: var(--ui2-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.shell.ui2-frame .page.document-detail-page .document-detail-actions .t-button:hover,
+.shell.ui2-frame .page.document-detail-page .document-more summary:hover {
+  border-color: var(--ui2-primary);
+  background: var(--ui2-hover);
+  color: var(--ui2-primary-strong);
+}
+
+.shell.ui2-frame .page.document-detail-page .document-more-actions {
+  font-size: 13px;
+}
+
+.shell.ui2-frame .page.document-detail-page .review-actions .t-button,
+.shell.ui2-frame .page.document-detail-page .embedded-draft-workspace .draft-confirmall .t-button {
+  --td-brand-color: var(--ui2-primary);
+  --td-brand-color-hover: var(--ui2-primary-strong);
+  --td-brand-color-active: var(--ui2-primary-strong);
+  min-height: 44px;
+  height: 44px;
+  padding: 0 18px;
+  border-color: var(--ui2-primary);
+  border-radius: 8px;
+  background-color: var(--ui2-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.shell.ui2-frame .page.document-detail-page .review-actions .t-button:hover,
+.shell.ui2-frame .page.document-detail-page .embedded-draft-workspace .draft-confirmall .t-button:hover {
+  border-color: var(--ui2-primary-strong);
+  background-color: var(--ui2-primary-strong);
+  color: #fff;
+}
+
+.shell.ui2-frame .page.document-detail-page .section-tabs button {
+  color: #4f6357;
+  font-size: 14px;
+}
+
+.shell.ui2-frame .page.document-detail-page .section-tabs button.active {
+  color: var(--ui2-primary-strong);
+}
+
+/* 02: explicit jump to the reading body. The control is only shown in the
+   narrow-desktop band where the draft navigation stacks above the reading.
+   It is a supporting action, not a primary review action. */
+@media (min-width: 901px) and (max-width: 1080px) {
+  .shell.ui2-frame .ui2-draft-skip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--ui2-line-control);
+    border-radius: 8px;
+    background: var(--ui2-surface);
+    color: var(--ui2-primary-strong);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .shell.ui2-frame .ui2-draft-skip:hover {
+    border-color: var(--ui2-primary);
+    background: var(--ui2-hover);
+  }
+
+  .shell.ui2-frame .ui2-draft-skip:focus-visible {
+    outline: 2px solid var(--ui2-focus);
+    outline-offset: 2px;
+  }
+
+  .shell.ui2-frame .ui2-draft-skip:disabled {
+    cursor: not-allowed;
+    opacity: 0.48;
+  }
+}
+
+/* ---------- Shared focus ring for UI2-owned controls ---------- */
+:is(.shell.ui2-frame, .ui2-navigation-surface) :is(
+  .kb-button,
+  .kb-link-button,
+  .kb-text-button,
+  .text-button,
+  .new-chat,
+  .main-nav button,
+  .sidebar-footer > button,
+  .document-more summary,
+  .processing-wayfinding a,
+  .chat-actions button
+):focus-visible {
+  outline: 2px solid var(--ui2-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Narrow desktop padding, preserving the existing mobile rail ---------- */
+@media (max-width: 1180px) {
+  .shell.ui2-frame .page,
+  .shell.ui2-frame .kb-page {
+    padding: 24px 28px 56px;
+  }
+
+  .shell.ui2-frame .topbar {
+    padding: 0 28px;
+  }
+}
+}

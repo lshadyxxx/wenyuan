@@ -1,0 +1,46 @@
+display_name: 新品利润核算
+domain: sales
+inputs:
+  type: object
+  properties:
+    sku: {type: string, minLength: 1, description: 商品 SKU}
+    site: {type: string, minLength: 1, description: 平台站点}
+    price: {type: number, exclusiveMinimum: 0, description: 拟定售价及币种}
+    target_margin: {type: number, minimum: 0, maximum: 0.95, description: 目标毛利率}
+  required: [sku, site, price]
+  additionalProperties: false
+tools:
+  - demo-erp.get_product
+  - demo-erp.get_purchase_cost
+  - demo-erp.get_freight_rate
+  - demo-erp.get_fx_rate
+builtins: [calc.profit]
+knowledge: true
+input_dependencies:
+  sku: [price, target_margin]
+  site: [price, target_margin]
+
+manifest_version: 2
+operation_dependencies:
+  demo-erp.get_product: [sku]
+  demo-erp.get_purchase_cost: [sku]
+  demo-erp.get_freight_rate: [site]
+  demo-erp.get_fx_rate: [site]
+  kb.search: [site]
+  calc.profit: [sku, site, price, target_margin]
+stages:
+  - {id: inputs, resources: [inputs], allowed_tools: [], dependencies: [], required_inputs: [sku, site, price], resumable_at: collect_inputs}
+  - {id: act, resources: [act], allowed_tools: [demo-erp.get_product, demo-erp.get_purchase_cost, demo-erp.get_freight_rate, demo-erp.get_fx_rate, kb.search, calc.profit], dependencies: [inputs], resumable_at: tool_loop}
+  - {id: compose, resources: [compose], allowed_tools: [], dependencies: [act], resumable_at: compose}
+  - {id: verify, resources: [compose], allowed_tools: [], dependencies: [compose], completion_checks: [sources, calculation, required_tools], resumable_at: verify}
+completion:
+  source_binding: strict-v1
+  required_tools: [demo-erp.get_product, demo-erp.get_purchase_cost, demo-erp.get_freight_rate, demo-erp.get_fx_rate, calc.profit]
+  knowledge_required: true
+  result_schema: schemas/result.schema.json
+resources:
+  consult: [references/glossary.md, references/clarification.md]
+  inputs: [references/glossary.md, references/clarification.md]
+  act: [references/sop.md]
+  compose: [assets/report-template.md, schemas/result.schema.json]
+  recovery: [references/recovery.md]

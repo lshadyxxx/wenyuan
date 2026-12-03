@@ -1,0 +1,53 @@
+"""Real configured Skill and MCP discovery plus pure builtin tools."""
+import asyncio
+from app.modules.skill_runtime.loader import discover
+from app.modules.skill_runtime.mcp_client import McpConnections
+
+
+def builtin_entries():
+    number = {'type': ['number', 'string']}
+    profit_fields = {name: number for name in ('price', 'fx_rate', 'purchase_cost', 'weight_kg',
+        'length_cm', 'width_cm', 'height_cm', 'volumetric_divisor', 'freight_rate_per_kg',
+        'referral_rate', 'referral_min_fee', 'ad_rate', 'return_rate', 'target_margin')}
+    profit_fields['site_currency'] = {'type': 'string'}
+    profit_fields['fulfillment_fee_bands'] = {'type': 'array', 'minItems': 1, 'items': {
+        'type': 'object', 'properties': {'max_kg': number, 'fee': number}, 'required': ['max_kg', 'fee']}}
+    definitions = [
+        ('calc.profit', '新品利润与目标售价核算', {'type': 'object', 'properties': profit_fields,
+            'required': [key for key in profit_fields if key != 'target_margin'], 'additionalProperties': False}),
+        ('calc.quote_compare', '供应商阶梯报价核算', {'type': 'object', 'properties': {
+            'quantity': {'type': 'integer', 'minimum': 1}, 'as_of_date': {'type': 'string'},
+            'quotes': {'type': 'array', 'maxItems': 50, 'items': {'type': 'object', 'properties': {
+                'supplier_id': {'type': 'string'}, 'currency': {'type': 'string'},
+                'moq': {'type': 'integer', 'minimum': 1},
+                'lead_time_days': {'type': 'integer', 'minimum': 0},
+                'valid_until': {'type': 'string'},
+                'tiers': {'type': 'array', 'minItems': 1, 'items': {'type': 'object',
+                    'properties': {'min_qty': {'type': 'integer', 'minimum': 1}, 'unit_price': number},
+                    'required': ['min_qty', 'unit_price']}}},
+                'required': ['supplier_id','currency','moq','lead_time_days','valid_until','tiers']}}},
+            'required': ['quantity', 'as_of_date', 'quotes'], 'additionalProperties': False}),
+        ('kb.search', '冻结范围内的知识检索', {'type': 'object',
+            'properties': {'query': {'type': 'string', 'minLength': 1, 'maxLength': 4000}},
+            'required': ['query'], 'additionalProperties': False}),
+    ]
+    return [{'source': 'builtin', 'name': name, 'description': title, 'access': 'read',
+        'status': 'registered', 'manifest': {'inputSchema': schema, 'annotations': {'title': title, 'readOnlyHint': True}}}
+        for name, title, schema in definitions]
+
+
+async def discover_sources(settings):
+    entries, unavailable = discover(settings), {}
+    for config in settings.mcp_servers:
+        try:
+            async with McpConnections(settings) as client:
+                tools = await asyncio.wait_for(client.discover(config['id']), float(config.get('timeout_seconds', 15)))
+            for tool in tools:
+                annotations = tool.get('annotations') or {}
+                entries.append({'source': 'mcp', 'name': config['id'] + '.' + tool['name'],
+                    'server_id': config['id'], 'origin_path': config['url'],
+                    'description': tool.get('description', '')[:512], 'manifest': tool,
+                    'status': 'registered', 'access': 'read' if annotations.get('readOnlyHint') is True else 'write'})
+        except Exception:
+            unavailable[config['id']] = 'connector_unavailable'
+    return entries, unavailable

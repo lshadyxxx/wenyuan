@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "boundary": "synthetic local format/hash/mapping verification; no OCR/conversion/service acceptance",
+  "tiff": {
+    "filename": "two-pages.tiff",
+    "media_type": "image/tiff",
+    "sha256": "49e287ddf5e638dc9e6a80928403ada9ac2799781259fd2904d70770e12261c0",
+    "manifest": "two-pages.tiff.source-manifest.json",
+    "manifest_sha256": "a500b2ecc37d0903669f2f32824efb9aa81d9cb964d5b8079faaabff2c70c335",
+    "page_count": 2,
+    "pages": [
+      {
+        "page_number": 1,
+        "resource": "images/page-1.png",
+        "sha256": "4fcce22ff2af0aec45103a37f3a4ce0600a7f78b53cf4dda8b7f37a0d5b44bc6",
+        "pixels_sha256": "1b874483f19de35966eb4101bfedefdc097294177e66465066c93d9f95003179",
+        "size": [
+          360,
+          120
+        ],
+        "marker_rgb": [
+          170,
+          20,
+          30
+        ],
+        "expected_description": "P0-S rendered pages: TIFF PAGE ONE 00123; TIFF PAGE TWO 2514.00",
+        "locator": {
+          "kind": "image",
+          "resource": "images/page-1.png"
+        }
+      },
+      {
+        "page_number": 2,
+        "resource": "images/page-2.png",
+        "sha256": "87d0eaec8dd594d3f2b55357ec60b8e376e0a597d8d8d16bb5a3fe35a51d7be9",
+        "pixels_sha256": "2b49cc475e34d56665203d081a8dbc96578d75d61f8075745f05197161fa43ce",
+        "size": [
+          360,
+          120
+        ],
+        "marker_rgb": [
+          20,
+          90,
+          170
+        ],
+        "expected_description": "P0-S rendered pages: TIFF PAGE ONE 00123; TIFF PAGE TWO 2514.00",
+        "locator": {
+          "kind": "image",
+          "resource": "images/page-2.png"
+        }
+      }
+    ]
+  },
+  "archives": [
+    {
+      "filename": "two-chapters.epub",
+      "media_type": "application/epub+zip",
+      "sha256": "634e23f0f725a63ff0960e9fc9c5c0332de7b61ac4a7afe92876ec128a9511f4",
+      "manifest": "two-chapters.epub.source-manifest.json",
+      "manifest_sha256": "3ca198e03ed54b0c0b1629bd0222909f4c0a65d1cb815fca205d2f64a977b3bd",
+      "members": [
+        {
+          "filename": "OEBPS/chapter-1.xhtml",
+          "media_type": "application/xhtml+xml",
+          "sha256": "9f261b490611947f1d9959b12b4ae23de2a9b80009a3e3af65c158594950a43a",
+          "expected_text": "EPUB CHAPTER ONE 00123 第一章",
+          "locator": {
+            "kind": "block",
+            "block_index": 0,
+            "block_kind": "paragraph"
+          }
+        },
+        {
+          "filename": "OEBPS/chapter-2.xhtml",
+          "media_type": "application/xhtml+xml",
+          "sha256": "80756df95e860bbd3930b70e3f720cd10f24caa9306d21701ea20b5d385aed9e",
+          "expected_text": "EPUB CHAPTER TWO 2514.00 第二章",
+          "locator": {
+            "kind": "block",
+            "block_index": 1,
+            "block_kind": "paragraph"
+          }
+        }
+      ]
+    },
+    {
+      "filename": "two-members.mhtml",
+      "media_type": "multipart/related",
+      "sha256": "864cc4a635471047312bc39b3557570188888213576bbaede3cb37f93147bf20",
+      "manifest": "two-members.mhtml.source-manifest.json",
+      "manifest_sha256": "b192abdee1af7207631971b5547098340cef9f81080792035b09d918ff09bcea",
+      "members": [
+        {
+          "filename": "index.html",
+          "media_type": "text/html",
+          "sha256": "70d115f24f73e272d74da844473749de3cd08cdf3204c1cf0b6001578ab391c2",
+          "expected_text": "MHTML MAIN 00123",
+          "locator": {
+            "kind": "block",
+            "block_index": 0,
+            "block_kind": "paragraph"
+          }
+        },
+        {
+          "filename": "sections/second.html",
+          "media_type": "text/html",
+          "sha256": "00f58cfa22cfa38891519abb0383a6951f288f918f21a2fc557314139d5f07d8",
+          "expected_text": "MHTML SECOND 2514.00 第二段",
+          "locator": {
+            "kind": "block",
+            "block_index": 1,
+            "block_kind": "paragraph"
+          }
+        }
+      ]
+    },
+    {
+      "filename": "two-members.xmind",
+      "media_type": "application/x-xmind",
+      "sha256": "de3ffa5ce7a3e402879598fd997aafc40a1c913f766a9826a9c13b9bde8ecde9",
+      "manifest": "two-members.xmind.source-manifest.json",
+      "manifest_sha256": "f552534cee25545e976c9baf91272c768547c3f2619fb6770e6ada69a865459f",
+      "members": [
+        {
+          "filename": "content.json",
+          "media_type": "application/json",
+          "sha256": "efed41f9e26b24a61bc57c97dd8d78f171eccd93814299265df387a2e7b8a550",
+          "expected_text": "XMIND ROOT 00123",
+          "locator": {
+            "kind": "block",
+            "block_index": 0,
+            "block_kind": "paragraph"
+          }
+        },
+        {
+          "filename": "metadata.json",
+          "media_type": "application/json",
+          "sha256": "5242f6e12ecefeb879bb76a81ef181b302ec7cf9ba3569bd09534a1f651b0a90",
+          "expected_text": "XMIND METADATA fixture-v1",
+          "locator": {
+            "kind": "block",
+            "block_index": 1,
+            "block_kind": "paragraph"
+          }
+        }
+      ]
+    }
+  ]
+}

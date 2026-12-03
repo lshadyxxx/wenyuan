@@ -1,0 +1,2069 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "not_parser_output": true,
+  "exact_extensions": [
+    "bmp",
+    "csv",
+    "doc",
+    "docm",
+    "docx",
+    "epub",
+    "gif",
+    "htm",
+    "html",
+    "jpeg",
+    "jpg",
+    "json",
+    "log",
+    "markdown",
+    "md",
+    "mhtml",
+    "odp",
+    "ods",
+    "odt",
+    "pdf",
+    "png",
+    "ppt",
+    "pptm",
+    "pptx",
+    "rtf",
+    "tiff",
+    "txt",
+    "webp",
+    "xls",
+    "xlsm",
+    "xlsx",
+    "xmind",
+    "xml",
+    "yaml",
+    "yml"
+  ],
+  "audio_extensions": [
+    "mp3",
+    "wav",
+    "m4a",
+    "flac",
+    "ogg",
+    "aac"
+  ],
+  "positives": [
+    {
+      "id": "positive-pdf",
+      "extension": "pdf",
+      "format": "pdf",
+      "path": "test-data/pdf/01-table-parsing-text.pdf",
+      "upload_filename": "F6-source.pdf",
+      "sha256": "327ac5eb364166cc089a70f23ecf6c81737cf1b97e43c76ccd9ec353e23e375e",
+      "required_text": [
+        "A001",
+        "26,296",
+        "IN-2026-001",
+        "IN-2026-044"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "page"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true,
+      "expected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "positive-docx",
+      "extension": "docx",
+      "format": "docx",
+      "path": "test-data/docx/01-equipment-record.docx",
+      "upload_filename": "F6-source.docx",
+      "sha256": "2f63a1f00629e25b388debd4660c35e9459d2a3d414190e2bec9a171a55686d4",
+      "required_text": [
+        "2514",
+        "0.50"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true
+    },
+    {
+      "id": "positive-xlsx",
+      "extension": "xlsx",
+      "format": "xlsx",
+      "path": "test-data/xlsx/01-procurement-items.xlsx",
+      "upload_filename": "F6-source.xlsx",
+      "sha256": "e8d09f8e91c2cb61235f3c2160d248a9537619f2c77dfcd77deac0ba897ed303",
+      "required_text": [
+        "MAT-001",
+        "MAT-005"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true,
+      "expected_sheets": [
+        "物料明细",
+        "字段类型"
+      ]
+    },
+    {
+      "id": "positive-pptx",
+      "extension": "pptx",
+      "format": "pptx",
+      "path": "test-data/pptx/01-equipment-briefing.pptx",
+      "upload_filename": "F6-source.pptx",
+      "sha256": "a3999d94937969598ec3c46d04854ffba41f9e36f4c11631efc6f25b36f6fc18",
+      "required_text": [
+        "2514",
+        "0.50"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "slide"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true,
+      "expected_slides": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "positive-txt",
+      "extension": "txt",
+      "format": "txt",
+      "path": "test-data/txt/01-equipment-record.txt",
+      "upload_filename": "F6-source.txt",
+      "sha256": "7499fb1e4bb29218e5b40219814de1603ff4ddeb110d09a01c46b2d31545d610",
+      "required_text": [
+        "2514",
+        "0.50"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true
+    },
+    {
+      "id": "positive-md",
+      "extension": "md",
+      "format": "markdown",
+      "path": "test-data/md/01-equipment-record.md",
+      "upload_filename": "F6-source.md",
+      "sha256": "c097140d1a89987cfe95fc3bcf39f63e8e854d2c42d4a3594dd9bd35a941c982",
+      "required_text": [
+        "2514",
+        "0.50"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true
+    },
+    {
+      "id": "positive-markdown",
+      "extension": "markdown",
+      "format": "markdown",
+      "path": "test-data/md/01-equipment-record.md",
+      "upload_filename": "F6-source.markdown",
+      "sha256": "c097140d1a89987cfe95fc3bcf39f63e8e854d2c42d4a3594dd9bd35a941c982",
+      "required_text": [
+        "2514",
+        "0.50"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true
+    },
+    {
+      "id": "positive-csv",
+      "extension": "csv",
+      "format": "csv",
+      "path": "test-data/csv/01-procurement-items.csv",
+      "upload_filename": "F6-source.csv",
+      "sha256": "9ffefcdfc8fd1e26d85444d44ccf28c30d5a83677e60e4dec4740e6642cd8533",
+      "required_text": [
+        "MAT-001",
+        "MAT-005"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true,
+      "procurement_totals": true
+    },
+    {
+      "id": "positive-json",
+      "extension": "json",
+      "format": "json",
+      "path": "test-data/json/01-equipment-record.json",
+      "upload_filename": "F6-source.json",
+      "sha256": "729e898b6fc71095b7dbb526ae2fe606ffcbf7bcb45aeaa24588cce1bba2c894",
+      "required_text": [
+        "MAT-001",
+        "2514"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "json_path"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true
+    },
+    {
+      "id": "positive-html",
+      "extension": "html",
+      "format": "html",
+      "path": "test-data/html/01-equipment-record.html",
+      "upload_filename": "F6-source.html",
+      "sha256": "549e5358d7605f4423e0142fdfd136a687a57dad316d2b0a408bff33979c1439",
+      "required_text": [
+        "2514",
+        "0.50"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true
+    },
+    {
+      "id": "positive-htm",
+      "extension": "htm",
+      "format": "html",
+      "path": "test-data/html/01-equipment-record.html",
+      "upload_filename": "F6-source.htm",
+      "sha256": "549e5358d7605f4423e0142fdfd136a687a57dad316d2b0a408bff33979c1439",
+      "required_text": [
+        "2514",
+        "0.50"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true
+    },
+    {
+      "id": "positive-png",
+      "extension": "png",
+      "format": "png",
+      "path": "test-data/png/01-equipment-inspection.png",
+      "upload_filename": "F6-source.png",
+      "sha256": "d66b6dad31feece83fd9cb440497272be667a5d0eb88ffb6dc5586cbd36bbee7",
+      "required_text": [
+        "EQ-003",
+        "23.6",
+        "0.50",
+        "GW-01"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "image"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true
+    },
+    {
+      "id": "positive-jpg",
+      "extension": "jpg",
+      "format": "jpg",
+      "path": "test-data/jpg/01-equipment-inspection.jpg",
+      "upload_filename": "F6-source.jpg",
+      "sha256": "77d70eacbfeb9e422812ca34ae57d00f16e594c72a62820c59216811e0201aa4",
+      "required_text": [
+        "EQ-003",
+        "23.6",
+        "0.50",
+        "GW-01"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "image"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true
+    },
+    {
+      "id": "positive-jpeg",
+      "extension": "jpeg",
+      "format": "jpg",
+      "path": "test-data/jpg/01-equipment-inspection.jpg",
+      "upload_filename": "F6-source.jpeg",
+      "sha256": "77d70eacbfeb9e422812ca34ae57d00f16e594c72a62820c59216811e0201aa4",
+      "required_text": [
+        "EQ-003",
+        "23.6",
+        "0.50",
+        "GW-01"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "image"
+      ],
+      "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+      "numeric_punctuation_insensitive": true
+    },
+    {
+      "id": "positive-xml",
+      "extension": "xml",
+      "format": "xml",
+      "path": "test-data/chat-upload35/F1/equipment.xml",
+      "upload_filename": "F6-source.xml",
+      "sha256": "fbcfcf0ed55fb57ea2463ba0ad472168aff16f87c824b5e4a6834725c006b32f",
+      "required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "expectation_source": "F1/manifest.json synthetic source facts; F1 approved literal physical-line source contract"
+    },
+    {
+      "id": "positive-yaml",
+      "extension": "yaml",
+      "format": "yaml",
+      "path": "test-data/chat-upload35/F1/equipment.yaml",
+      "upload_filename": "F6-source.yaml",
+      "sha256": "34af9933938aa010175f4885a02de257de5aafcc80b102148e2e23988db09d99",
+      "required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "expectation_source": "F1/manifest.json synthetic source facts; F1 approved literal physical-line source contract"
+    },
+    {
+      "id": "positive-yml",
+      "extension": "yml",
+      "format": "yaml",
+      "path": "test-data/chat-upload35/F1/equipment.yml",
+      "upload_filename": "F6-source.yml",
+      "sha256": "10e20ee101afaa393ce9eeeb793b2510778f3739de47f4f64933b3f2ded7ae9d",
+      "required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "expectation_source": "F1/manifest.json synthetic source facts; F1 approved literal physical-line source contract"
+    },
+    {
+      "id": "positive-log",
+      "extension": "log",
+      "format": "log",
+      "path": "test-data/chat-upload35/F1/equipment.log",
+      "upload_filename": "F6-source.log",
+      "sha256": "64727b53d5b9f72503e074b886867b26cad68c42e5c1b2287e292177bb233233",
+      "required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "expectation_source": "F1/manifest.json synthetic source facts; F1 approved literal physical-line source contract"
+    },
+    {
+      "id": "positive-gif",
+      "extension": "gif",
+      "format": "gif",
+      "path": "test-data/chat-upload35/F2/animated.gif",
+      "upload_filename": "F6-source.gif",
+      "sha256": "887ef1fa9a627dd3599e923eafb265dd857f30529bbf420404766f07afa5597f",
+      "required_text": [
+        "F2 GIF FIRST ONLY 1357"
+      ],
+      "forbidden_text": [
+        "9753",
+        "F2 GIF LATER EXCLUDED"
+      ],
+      "locator_kinds": [
+        "image"
+      ],
+      "expectation_source": "F2/generate.py source text and published F2/manifest.json",
+      "manifest_required": true,
+      "original_pages": [],
+      "diagnostic_codes": [
+        "coverage_limited"
+      ]
+    },
+    {
+      "id": "positive-bmp",
+      "extension": "bmp",
+      "format": "bmp",
+      "path": "test-data/chat-upload35/F2/text.bmp",
+      "upload_filename": "F6-source.bmp",
+      "sha256": "abcdd00b80ebf5a22a17fe8172a6e47b860a187a3893c0958d52f73368c99b0f",
+      "required_text": [
+        "F2 BMP ORIGINAL 2468"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "image"
+      ],
+      "expectation_source": "F2/generate.py source text and published F2/manifest.json",
+      "manifest_required": true,
+      "original_pages": [],
+      "diagnostic_codes": []
+    },
+    {
+      "id": "positive-tiff",
+      "extension": "tiff",
+      "format": "tiff",
+      "path": "test-data/chat-upload35/F2/two-pages.tiff",
+      "upload_filename": "F6-source.tiff",
+      "sha256": "c1c147a5da3258e6d1a837c710b5fe7ae73b891a70a723703953015867c22849",
+      "required_text": [
+        "F2 TIFF PAGE ONE 4101",
+        "F2 TIFF PAGE TWO 8202"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "image"
+      ],
+      "expectation_source": "F2/generate.py source text and published F2/manifest.json",
+      "manifest_required": true,
+      "original_pages": [
+        1,
+        2
+      ],
+      "diagnostic_codes": []
+    },
+    {
+      "id": "positive-webp",
+      "extension": "webp",
+      "format": "webp",
+      "path": "test-data/chat-upload35/F2/text.webp",
+      "upload_filename": "F6-source.webp",
+      "sha256": "b3a446991adfe4afd394f1ea57ff3e8a4cb99edc0959be25c27252e36e0cd072",
+      "required_text": [
+        "F2 WEBP ORIGINAL 3690"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "image"
+      ],
+      "expectation_source": "F2/generate.py source text and published F2/manifest.json",
+      "manifest_required": true,
+      "original_pages": [],
+      "diagnostic_codes": []
+    },
+    {
+      "id": "positive-doc",
+      "extension": "doc",
+      "format": "doc",
+      "path": "test-data/chat-upload35/F3/samples/minimal.doc",
+      "upload_filename": "F6-source.doc",
+      "sha256": "e02ed054898732a6f5782407b8951d7b201c6664cc467cb1e862697fe36ce6ce",
+      "required_text": [
+        "P0O-DOC-TEXT",
+        "P0O-TABLE",
+        "00123"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [],
+      "hidden_regions_required": false,
+      "speaker_notes_required": false
+    },
+    {
+      "id": "positive-xls",
+      "extension": "xls",
+      "format": "xls",
+      "path": "test-data/chat-upload35/F3/samples/minimal.xls",
+      "upload_filename": "F6-source.xls",
+      "sha256": "badb1b75b26ef0e9fd604400ab3b8e7f74a707b559d41f6a35ec55a0a885e757",
+      "required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region"
+      ],
+      "hidden_regions_required": true,
+      "speaker_notes_required": false
+    },
+    {
+      "id": "positive-ppt",
+      "extension": "ppt",
+      "format": "ppt",
+      "path": "test-data/chat-upload35/F3/samples/minimal.ppt",
+      "upload_filename": "F6-source.ppt",
+      "sha256": "96a75c74040b2d8456d45051fbe53c5f01b9ee936dea25d365114f69a095eb83",
+      "required_text": [
+        "P0O-PPT-TEXT",
+        "P0O-HIDDEN-SLIDE",
+        "P0O-SPEAKER-NOTES-1"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "slide"
+      ],
+      "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region"
+      ],
+      "hidden_regions_required": false,
+      "speaker_notes_required": true
+    },
+    {
+      "id": "positive-docm",
+      "extension": "docm",
+      "format": "docm",
+      "path": "test-data/chat-upload35/F3/samples/minimal.docm",
+      "upload_filename": "F6-source.docm",
+      "sha256": "f9f1f9f035a079b3d1498a6bb8dcab79bd7385a6dc1a7714a0ec837a426b2347",
+      "required_text": [
+        "P0O-DOC-TEXT",
+        "P0O-TABLE",
+        "00123"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [],
+      "hidden_regions_required": false,
+      "speaker_notes_required": false
+    },
+    {
+      "id": "positive-xlsm",
+      "extension": "xlsm",
+      "format": "xlsm",
+      "path": "test-data/chat-upload35/F3/samples/minimal.xlsm",
+      "upload_filename": "F6-source.xlsm",
+      "sha256": "8fb1c035e9dee9d83d260ee58c64c2e58cb4d42363e0daa597373257a4492f28",
+      "required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region"
+      ],
+      "hidden_regions_required": true,
+      "speaker_notes_required": false
+    },
+    {
+      "id": "positive-pptm",
+      "extension": "pptm",
+      "format": "pptm",
+      "path": "test-data/chat-upload35/F3/samples/minimal.pptm",
+      "upload_filename": "F6-source.pptm",
+      "sha256": "89665e22d433f1443da2bf7045f4945fade7e52e3cc0de57b4357fb099328716",
+      "required_text": [
+        "P0O-PPT-TEXT",
+        "P0O-HIDDEN-SLIDE",
+        "P0O-SPEAKER-NOTES-1"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "slide"
+      ],
+      "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region"
+      ],
+      "hidden_regions_required": false,
+      "speaker_notes_required": true
+    },
+    {
+      "id": "positive-odt",
+      "extension": "odt",
+      "format": "odt",
+      "path": "test-data/chat-upload35/F3/samples/minimal.odt",
+      "upload_filename": "F6-source.odt",
+      "sha256": "ba4970fc3d50b21ea7c2bae849391b2ef06b14f68efa4d53a95a9aa53b8560ca",
+      "required_text": [
+        "P0O-DOC-TEXT",
+        "P0O-TABLE",
+        "00123"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [],
+      "hidden_regions_required": false,
+      "speaker_notes_required": false
+    },
+    {
+      "id": "positive-ods",
+      "extension": "ods",
+      "format": "ods",
+      "path": "test-data/chat-upload35/F3/samples/minimal.ods",
+      "upload_filename": "F6-source.ods",
+      "sha256": "919c741f845d1fb3c9376d60e8915d5d7c149ca1cebad4112a6e217aac54a507",
+      "required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region"
+      ],
+      "hidden_regions_required": true,
+      "speaker_notes_required": false
+    },
+    {
+      "id": "positive-odp",
+      "extension": "odp",
+      "format": "odp",
+      "path": "test-data/chat-upload35/F3/samples/minimal.odp",
+      "upload_filename": "F6-source.odp",
+      "sha256": "6c5838459421228c9a98374a0b5bca76d52a78d8f5a932b3ef8c8146fa649397",
+      "required_text": [
+        "P0O-PPT-TEXT",
+        "P0O-HIDDEN-SLIDE",
+        "P0O-SPEAKER-NOTES-1"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "slide"
+      ],
+      "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region"
+      ],
+      "hidden_regions_required": false,
+      "speaker_notes_required": true
+    },
+    {
+      "id": "positive-rtf",
+      "extension": "rtf",
+      "format": "rtf",
+      "path": "test-data/chat-upload35/F3/samples/minimal.rtf",
+      "upload_filename": "F6-source.rtf",
+      "sha256": "86f90020062ce99decb614aef3b4ec284b08cd5852e9927e1db30695b019f0bb",
+      "required_text": [
+        "P0O-DOC-TEXT",
+        "P0O-TABLE",
+        "00123"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [],
+      "hidden_regions_required": false,
+      "speaker_notes_required": false
+    },
+    {
+      "id": "positive-epub",
+      "extension": "epub",
+      "format": "epub",
+      "path": "test-data/chat-upload35/F4/ordered-chapters.epub",
+      "upload_filename": "F6-source.epub",
+      "sha256": "d8488c7ec8bb74aca96a18d910f3b830e3c5175425a189a8bb2d11ddac532503",
+      "required_text": [
+        "起运港上海 00123",
+        "Arrival Rotterdam 2514.00"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "expectation_source": "F4/generate_samples.py and source-authored manifest; NOT expected-output.json",
+      "manifest_required": true,
+      "archive_member_hashes": {
+        "mimetype": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b",
+        "META-INF/container.xml": "f00f57a4d85ca8a1c7403f04894d05b388568a3f27d9137cacd026ec1bfe7c04",
+        "OEBPS/package.opf": "eba672f30c0470412d4f7c0bd6d05954809f8f142b5d34aecfbfedb348bcafb5",
+        "OEBPS/chapter-2.xhtml": "05d8a0f87cb04e469ab9069ab310a6f7a624c7588f52a3498558f2acc6d1549b",
+        "OEBPS/chapter-1.xhtml": "02dc8d4e09d9ffa6169837e68c82402d68effbb8280fd1300e06ede0f81eeac0",
+        "OEBPS/images/map.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8"
+      }
+    },
+    {
+      "id": "positive-mhtml",
+      "extension": "mhtml",
+      "format": "mhtml",
+      "path": "test-data/chat-upload35/F4/mime-inline.mhtml",
+      "upload_filename": "F6-source.mhtml",
+      "sha256": "325485cb2e4712f768ea86909604f6a76f7489799584ead780e03141ea8f650b",
+      "required_text": [
+        "MHTML 运输",
+        "始发上海 00123",
+        "Arrival 2514.00"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "expectation_source": "F4/generate_samples.py and source-authored manifest; NOT expected-output.json",
+      "manifest_required": true,
+      "archive_member_hashes": {
+        "mime/part-0001.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8",
+        "mime/part-0002.html": "7761565c20f98bc257cee76bc77164afd9aa2867164d950ef87e9a543386034f",
+        "mime/part-0003.html": "04804d7d98fd5fbb9ba9845244dda36ab542fd77d14a8acb79d22257ab63e226"
+      }
+    },
+    {
+      "id": "positive-xmind",
+      "extension": "xmind",
+      "format": "xmind",
+      "path": "test-data/chat-upload35/F4/modern-two-sheets.xmind",
+      "upload_filename": "F6-source.xmind",
+      "sha256": "68b92614162d1454608393f7594702942e0f7a43d260554d47a8491429e2db45",
+      "required_text": [
+        "Root Logistics",
+        "Origin Shanghai",
+        "Grandchild warehouse",
+        "Detached Risk",
+        "Root Second"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "json_path"
+      ],
+      "expectation_source": "F4/generate_samples.py and source-authored manifest; NOT expected-output.json",
+      "manifest_required": true,
+      "archive_member_hashes": {
+        "content.json": "0fef9bad3b5f40f53d72425af1fab617b68314b0fd1e47dc267823f3fbdf4a58",
+        "metadata.json": "cb3d4d25f0e4bd4b7f35dbec5804c88fbf9605db291ed7e031021ac83cc94e09",
+        "manifest.json": "3c3efcc91e5b33e5b2e085d2f7a8af2d75d24c80e92c08159fafcef392a14b07",
+        "resources/map.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8"
+      }
+    }
+  ],
+  "supplements": [
+    {
+      "id": "F1-legacy-xml",
+      "extension": "xml",
+      "format": "xml",
+      "path": "test-data/chat-upload35/F1/legacy.xml",
+      "upload_filename": "legacy.xml",
+      "sha256": "33d7c2c2275b3fb3a71702b65c3cc3a3da0924e9b0a9a132e83c200e2b25d9a5",
+      "required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "diagnostic_codes": [
+        "encoding_selected"
+      ],
+      "expectation_source": "F1 source-authored manifest and declared GB18030 encoding"
+    },
+    {
+      "id": "F1-legacy-yaml",
+      "extension": "yaml",
+      "format": "yaml",
+      "path": "test-data/chat-upload35/F1/legacy.yaml",
+      "upload_filename": "legacy.yaml",
+      "sha256": "49c4cc789775910b29f88bdd5dc631df8ede1ce3b03ab866f2b3149f3ec5c3db",
+      "required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "diagnostic_codes": [
+        "encoding_selected"
+      ],
+      "expectation_source": "F1 source-authored manifest and declared GB18030 encoding"
+    },
+    {
+      "id": "F1-legacy-yml",
+      "extension": "yml",
+      "format": "yaml",
+      "path": "test-data/chat-upload35/F1/legacy.yml",
+      "upload_filename": "legacy.yml",
+      "sha256": "49c4cc789775910b29f88bdd5dc631df8ede1ce3b03ab866f2b3149f3ec5c3db",
+      "required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "diagnostic_codes": [
+        "encoding_selected"
+      ],
+      "expectation_source": "F1 source-authored manifest and declared GB18030 encoding"
+    },
+    {
+      "id": "F1-legacy-log",
+      "extension": "log",
+      "format": "log",
+      "path": "test-data/chat-upload35/F1/legacy.log",
+      "upload_filename": "legacy.log",
+      "sha256": "4bb4f2e300e2a43645ff9bce4c8188851373838304c3b4ec018e403eafb5b6a1",
+      "required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "line"
+      ],
+      "diagnostic_codes": [
+        "encoding_selected"
+      ],
+      "expectation_source": "F1 source-authored manifest and declared GB18030 encoding"
+    },
+    {
+      "id": "F4-legacy-hierarchy.xmind",
+      "extension": "xmind",
+      "format": "xmind",
+      "path": "test-data/chat-upload35/F4/legacy-hierarchy.xmind",
+      "upload_filename": "legacy-hierarchy.xmind",
+      "sha256": "f343d6325fafc4a6612da3a5920171e76b01710392bbebf10714d6587c6092e5",
+      "required_text": [
+        "Legacy Logistics",
+        "Legacy Shanghai",
+        "Legacy Grandchild",
+        "Legacy Detached"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "manifest_required": true,
+      "archive_member_hashes": {
+        "content.xml": "7c71a3a9837ea48b844405a0cb6d664d65eeb79efa73450f3b000700c0319af5",
+        "META-INF/manifest.xml": "16827ea42bae127ddc9aa402c5d76a895d52884935775a4419b787f9b39cdf79",
+        "resources/map.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8"
+      },
+      "diagnostic_codes": [],
+      "expectation_source": "F4 source-author manifest; XML XMind hierarchy and inert unsafe HTML"
+    },
+    {
+      "id": "F4-unsafe-html.mhtml",
+      "extension": "mhtml",
+      "format": "mhtml",
+      "path": "test-data/chat-upload35/F4/unsafe-html.mhtml",
+      "upload_filename": "unsafe-html.mhtml",
+      "sha256": "616bfa20db826500782826583869a50d28b06b9949acd14c5caf251a914be0f5",
+      "required_text": [
+        "Unsafe label",
+        "External caption"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "manifest_required": true,
+      "archive_member_hashes": {
+        "mime/part-0001.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8",
+        "mime/part-0002.html": "51019af5c5dcb1891534d1f541d442e82e3bcf50b72a965a9f6b533bc2436f0f",
+        "mime/part-0003.html": "04804d7d98fd5fbb9ba9845244dda36ab542fd77d14a8acb79d22257ab63e226"
+      },
+      "diagnostic_codes": [
+        "safety_content_omitted"
+      ],
+      "expectation_source": "F4 source-author manifest; XML XMind hierarchy and inert unsafe HTML"
+    },
+    {
+      "id": "F3-stale-cache.xls",
+      "extension": "xls",
+      "format": "xls",
+      "path": "test-data/chat-upload35/F3/samples/stale-cache.xls",
+      "upload_filename": "stale-cache.xls",
+      "sha256": "56171112d712bdd93bd779cacec7c3a6dfae6c6345fbf6aea66127fc5a0c7701",
+      "required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET",
+        "999"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "F3 generate_samples.py and P0-O build_variants.py/extract_xls.py source-author variants",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region"
+      ],
+      "hidden_regions_required": true,
+      "speaker_notes_required": false,
+      "formula_cache_value": "999"
+    },
+    {
+      "id": "F3-empty-cache.xls",
+      "extension": "xls",
+      "format": "xls",
+      "path": "test-data/chat-upload35/F3/samples/empty-cache.xls",
+      "upload_filename": "empty-cache.xls",
+      "sha256": "154c5ab233385b142bd6601e530ea356ba163857f243fa66478c56d8db906ed1",
+      "required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "F3 generate_samples.py and P0-O build_variants.py/extract_xls.py source-author variants",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region",
+        "formula_cache_missing"
+      ],
+      "hidden_regions_required": true,
+      "speaker_notes_required": false,
+      "formula_cache_missing": true
+    },
+    {
+      "id": "F3-stale-cache.xlsm",
+      "extension": "xlsm",
+      "format": "xlsm",
+      "path": "test-data/chat-upload35/F3/samples/stale-cache.xlsm",
+      "upload_filename": "stale-cache.xlsm",
+      "sha256": "36fdef750a199c4a725f5afbe751480294f2ac0d902288a5c0f31bbdb252453a",
+      "required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET",
+        "999"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "F3 generate_samples.py and P0-O build_variants.py/extract_xls.py source-author variants",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region"
+      ],
+      "hidden_regions_required": true,
+      "speaker_notes_required": false,
+      "formula_cache_value": "999"
+    },
+    {
+      "id": "F3-missing-cache.xlsm",
+      "extension": "xlsm",
+      "format": "xlsm",
+      "path": "test-data/chat-upload35/F3/samples/missing-cache.xlsm",
+      "upload_filename": "missing-cache.xlsm",
+      "sha256": "2502f43cafcfe73556672b9b7fb3ce1a2ce5aa4d81323a862b351e187c098c67",
+      "required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "F3 generate_samples.py and P0-O build_variants.py/extract_xls.py source-author variants",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region",
+        "formula_cache_missing"
+      ],
+      "hidden_regions_required": true,
+      "speaker_notes_required": false,
+      "formula_cache_missing": true
+    },
+    {
+      "id": "F3-stale-cache.ods",
+      "extension": "ods",
+      "format": "ods",
+      "path": "test-data/chat-upload35/F3/samples/stale-cache.ods",
+      "upload_filename": "stale-cache.ods",
+      "sha256": "962cad0537d4bdfc93390c745e2e13870073b8f3d9763fa5969552cd236e6794",
+      "required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET",
+        "999"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "F3 generate_samples.py and P0-O build_variants.py/extract_xls.py source-author variants",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region"
+      ],
+      "hidden_regions_required": true,
+      "speaker_notes_required": false,
+      "formula_cache_value": "999"
+    },
+    {
+      "id": "F3-missing-cache.ods",
+      "extension": "ods",
+      "format": "ods",
+      "path": "test-data/chat-upload35/F3/samples/missing-cache.ods",
+      "upload_filename": "missing-cache.ods",
+      "sha256": "1e72dd9b73da5cb96e4105284377c2ecd37b61489d940c69c7bbbcb21afb0df8",
+      "required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "F3 generate_samples.py and P0-O build_variants.py/extract_xls.py source-author variants",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region",
+        "formula_cache_missing"
+      ],
+      "hidden_regions_required": true,
+      "speaker_notes_required": false,
+      "formula_cache_missing": true
+    },
+    {
+      "id": "F3-opaque-vba.docm",
+      "extension": "docm",
+      "format": "docm",
+      "path": "test-data/chat-upload35/F3/samples/opaque-vba.docm",
+      "upload_filename": "opaque-vba.docm",
+      "sha256": "2694db384ad1ad0321694e8dad777fff1c8a20a64fee91e2d18413ca9c758c34",
+      "required_text": [
+        "P0O-DOC-TEXT",
+        "P0O-TABLE",
+        "00123"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "block"
+      ],
+      "expectation_source": "F3 generate_samples.py and P0-O build_variants.py/extract_xls.py source-author variants",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "safety_content_omitted"
+      ],
+      "hidden_regions_required": false,
+      "speaker_notes_required": false,
+      "vba_omitted": true
+    },
+    {
+      "id": "F3-opaque-vba.pptm",
+      "extension": "pptm",
+      "format": "pptm",
+      "path": "test-data/chat-upload35/F3/samples/opaque-vba.pptm",
+      "upload_filename": "opaque-vba.pptm",
+      "sha256": "2095c0a942373d34f24f2b57e8dfd32f1502d679effbba2dcae559b0dcb13ae9",
+      "required_text": [
+        "P0O-PPT-TEXT",
+        "P0O-HIDDEN-SLIDE",
+        "P0O-SPEAKER-NOTES-1"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "slide"
+      ],
+      "expectation_source": "F3 generate_samples.py and P0-O build_variants.py/extract_xls.py source-author variants",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region",
+        "safety_content_omitted"
+      ],
+      "hidden_regions_required": false,
+      "speaker_notes_required": true,
+      "vba_omitted": true
+    },
+    {
+      "id": "F3-active-external.xlsm",
+      "extension": "xlsm",
+      "format": "xlsm",
+      "path": "test-data/chat-upload35/F3/samples/active-external.xlsm",
+      "upload_filename": "active-external.xlsm",
+      "sha256": "43f1731cc1ec8351f5f887fc4fe1f930244e1e8cd6e91fb1fd7a6793a5540545",
+      "required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET"
+      ],
+      "forbidden_text": [],
+      "locator_kinds": [
+        "sheet_row"
+      ],
+      "expectation_source": "F3 generate_samples.py and P0-O build_variants.py/extract_xls.py source-author variants",
+      "manifest_required": true,
+      "derived_precision_required": true,
+      "no_original_pdf_page_claim": true,
+      "diagnostic_codes": [
+        "hidden_region",
+        "safety_content_omitted"
+      ],
+      "hidden_regions_required": true,
+      "speaker_notes_required": false,
+      "vba_omitted": true
+    }
+  ],
+  "negatives": [
+    {
+      "id": "audio-mp3",
+      "extension": "mp3",
+      "upload_filename": "F6-deferred.mp3",
+      "payload_hex": "524946460000000057415645666d74200000000000000000000000000000000000000000000000000000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expected_codes": [
+        "unsupported_format"
+      ],
+      "expectation_source": "approved Q24 audio deferment"
+    },
+    {
+      "id": "audio-wav",
+      "extension": "wav",
+      "upload_filename": "F6-deferred.wav",
+      "payload_hex": "524946460000000057415645666d74200000000000000000000000000000000000000000000000000000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expected_codes": [
+        "unsupported_format"
+      ],
+      "expectation_source": "approved Q24 audio deferment"
+    },
+    {
+      "id": "audio-m4a",
+      "extension": "m4a",
+      "upload_filename": "F6-deferred.m4a",
+      "payload_hex": "524946460000000057415645666d74200000000000000000000000000000000000000000000000000000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expected_codes": [
+        "unsupported_format"
+      ],
+      "expectation_source": "approved Q24 audio deferment"
+    },
+    {
+      "id": "audio-flac",
+      "extension": "flac",
+      "upload_filename": "F6-deferred.flac",
+      "payload_hex": "524946460000000057415645666d74200000000000000000000000000000000000000000000000000000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expected_codes": [
+        "unsupported_format"
+      ],
+      "expectation_source": "approved Q24 audio deferment"
+    },
+    {
+      "id": "audio-ogg",
+      "extension": "ogg",
+      "upload_filename": "F6-deferred.ogg",
+      "payload_hex": "524946460000000057415645666d74200000000000000000000000000000000000000000000000000000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expected_codes": [
+        "unsupported_format"
+      ],
+      "expectation_source": "approved Q24 audio deferment"
+    },
+    {
+      "id": "audio-aac",
+      "extension": "aac",
+      "upload_filename": "F6-deferred.aac",
+      "payload_hex": "524946460000000057415645666d74200000000000000000000000000000000000000000000000000000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expected_codes": [
+        "unsupported_format"
+      ],
+      "expectation_source": "approved Q24 audio deferment"
+    },
+    {
+      "id": "F1-empty.xml",
+      "extension": "xml",
+      "path": "test-data/chat-upload35/F1/empty.xml",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "upload_filename": "empty.xml",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F1 source-authored rejection manifest"
+    },
+    {
+      "id": "F1-corrupt.xml",
+      "extension": "xml",
+      "path": "test-data/chat-upload35/F1/corrupt.xml",
+      "sha256": "89471b387773611c84d490682a791c34dfe11e2b372b808ebf90d14f5fc56c7e",
+      "upload_filename": "corrupt.xml",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F1 source-authored rejection manifest"
+    },
+    {
+      "id": "F1-corrupt.yaml",
+      "extension": "yaml",
+      "path": "test-data/chat-upload35/F1/corrupt.yaml",
+      "sha256": "7c5bb1e91ad177dba861db5588ef8c8cf9c915f99e9cdb9f83eb09d6bced8e0c",
+      "upload_filename": "corrupt.yaml",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F1 source-authored rejection manifest"
+    },
+    {
+      "id": "F1-corrupt.log",
+      "extension": "log",
+      "path": "test-data/chat-upload35/F1/corrupt.log",
+      "sha256": "ae4b3280e56e2faf83f414a6e3dabe9d5fbe18976544c05fed121accb85b53fc",
+      "upload_filename": "corrupt.log",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F1 source-authored rejection manifest"
+    },
+    {
+      "id": "F1-entities.xml",
+      "extension": "xml",
+      "path": "test-data/chat-upload35/F1/entities.xml",
+      "sha256": "bedc679025d64a4a22130f3675143c75a2b2faa5835e408dc357f5126d45363d",
+      "upload_filename": "entities.xml",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F1 source-authored rejection manifest"
+    },
+    {
+      "id": "F1-recursive.yml",
+      "extension": "yml",
+      "path": "test-data/chat-upload35/F1/recursive.yml",
+      "sha256": "b16fe74a30b5179c60a68998864aa384713e69031bfd82793465907a20d91ac0",
+      "upload_filename": "recursive.yml",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F1 source-authored rejection manifest"
+    },
+    {
+      "id": "F1-unsafe.yaml",
+      "extension": "yaml",
+      "path": "test-data/chat-upload35/F1/unsafe.yaml",
+      "sha256": "204affcace219a15bd96b54e411e6f0d523872555eabaf39a1d7b9df4c817881",
+      "upload_filename": "unsafe.yaml",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F1 source-authored rejection manifest"
+    },
+    {
+      "id": "F1-spoof.xml",
+      "extension": "xml",
+      "path": "test-data/chat-upload35/F1/spoof.xml",
+      "sha256": "bb0dadb2069606d3c79cdfd8dc18a2f2e80dc8c1f039b8fa5adb7d50c4920eee",
+      "upload_filename": "spoof.xml",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F1 source-authored rejection manifest"
+    },
+    {
+      "id": "F1-spoof.yaml",
+      "extension": "yaml",
+      "path": "test-data/chat-upload35/F1/spoof.yaml",
+      "sha256": "ac034a80e59aa0687846b4c06d3c7dc427dcfc0e2f4533e5a1854248aeb1ee7b",
+      "upload_filename": "spoof.yaml",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F1 source-authored rejection manifest"
+    },
+    {
+      "id": "F1-spoof.log",
+      "extension": "log",
+      "path": "test-data/chat-upload35/F1/spoof.log",
+      "sha256": "bba186e0f06a21bdb6d0f7d6097e2af2ebca86a1905ab3dc1f48398909f9aa18",
+      "upload_filename": "spoof.log",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F1 source-authored rejection manifest"
+    },
+    {
+      "id": "F4-corrupt.epub",
+      "extension": "epub",
+      "path": "test-data/chat-upload35/F4/corrupt.epub",
+      "sha256": "f0238e127c2a959023ee9d9e6bf3c1c7b32e38ca6a1a5b2b6ea32f360eee9bf0",
+      "upload_filename": "corrupt.epub",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F4 source-authored rejection manifest",
+      "expected_codes": [
+        "invalid_file"
+      ]
+    },
+    {
+      "id": "F4-spoof.xmind",
+      "extension": "xmind",
+      "path": "test-data/chat-upload35/F4/spoof.xmind",
+      "sha256": "dbb9fbe59de015eb28083db2baeea9c55ae33e187691230937c6d5cfc87f6921",
+      "upload_filename": "spoof.xmind",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F4 source-authored rejection manifest",
+      "expected_codes": [
+        "file_type_mismatch"
+      ]
+    },
+    {
+      "id": "F4-encrypted.epub",
+      "extension": "epub",
+      "path": "test-data/chat-upload35/F4/encrypted.epub",
+      "sha256": "9f93ad23ce1ed5b05478b441a92c8936c338b7a32233a9c3cc8b470a4670302c",
+      "upload_filename": "encrypted.epub",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F4 source-authored rejection manifest",
+      "expected_codes": [
+        "encrypted_file"
+      ]
+    },
+    {
+      "id": "F4-traversal.xmind",
+      "extension": "xmind",
+      "path": "test-data/chat-upload35/F4/traversal.xmind",
+      "sha256": "52be5312146ed6a3a31651040203df2001723532f7c927544ef3d4111e0cc98d",
+      "upload_filename": "traversal.xmind",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F4 source-authored rejection manifest",
+      "expected_codes": [
+        "invalid_file"
+      ]
+    },
+    {
+      "id": "F4-expansion.xmind",
+      "extension": "xmind",
+      "path": "test-data/chat-upload35/F4/expansion.xmind",
+      "sha256": "fb728a2798abe6261578579b865be310e961354ef33c8ca4f5b475f85046d870",
+      "upload_filename": "expansion.xmind",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F4 source-authored rejection manifest",
+      "expected_codes": [
+        "archive_limits_exceeded"
+      ]
+    },
+    {
+      "id": "F4-corrupt.mhtml",
+      "extension": "mhtml",
+      "path": "test-data/chat-upload35/F4/corrupt.mhtml",
+      "sha256": "f7dd3ca44c3bd70dd284998575dfee7949222ce0d75729aaaa9a73d83df180fc",
+      "upload_filename": "corrupt.mhtml",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "F4 source-authored rejection manifest",
+      "expected_codes": [
+        "file_type_mismatch"
+      ]
+    },
+    {
+      "id": "F3-encrypted.odt",
+      "extension": "odt",
+      "path": "test-data/chat-upload35/P0-O/negative/encrypted.odt",
+      "sha256": "9c3a7e88d9b3b503206d9cbee39ebc49090e1fa54011b001e0e53aeffb109ea2",
+      "upload_filename": "encrypted.odt",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-spoof.doc",
+      "extension": "doc",
+      "path": "test-data/chat-upload35/P0-O/negative/spoof.doc",
+      "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+      "upload_filename": "spoof.doc",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-spoof.xls",
+      "extension": "xls",
+      "path": "test-data/chat-upload35/P0-O/negative/spoof.xls",
+      "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+      "upload_filename": "spoof.xls",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-spoof.ppt",
+      "extension": "ppt",
+      "path": "test-data/chat-upload35/P0-O/negative/spoof.ppt",
+      "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+      "upload_filename": "spoof.ppt",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-spoof.docm",
+      "extension": "docm",
+      "path": "test-data/chat-upload35/P0-O/negative/spoof.docm",
+      "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+      "upload_filename": "spoof.docm",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-spoof.xlsm",
+      "extension": "xlsm",
+      "path": "test-data/chat-upload35/P0-O/negative/spoof.xlsm",
+      "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+      "upload_filename": "spoof.xlsm",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-spoof.pptm",
+      "extension": "pptm",
+      "path": "test-data/chat-upload35/P0-O/negative/spoof.pptm",
+      "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+      "upload_filename": "spoof.pptm",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-spoof.odt",
+      "extension": "odt",
+      "path": "test-data/chat-upload35/P0-O/negative/spoof.odt",
+      "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+      "upload_filename": "spoof.odt",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-spoof.ods",
+      "extension": "ods",
+      "path": "test-data/chat-upload35/P0-O/negative/spoof.ods",
+      "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+      "upload_filename": "spoof.ods",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-spoof.odp",
+      "extension": "odp",
+      "path": "test-data/chat-upload35/P0-O/negative/spoof.odp",
+      "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+      "upload_filename": "spoof.odp",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-spoof.rtf",
+      "extension": "rtf",
+      "path": "test-data/chat-upload35/P0-O/negative/spoof.rtf",
+      "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+      "upload_filename": "spoof.rtf",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-truncated.doc",
+      "extension": "doc",
+      "path": "test-data/chat-upload35/P0-O/negative/truncated.doc",
+      "sha256": "8902f70c140b49c4a9682e402e409d82d97299bb716d7f00b735889d63748621",
+      "upload_filename": "truncated.doc",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-truncated.xls",
+      "extension": "xls",
+      "path": "test-data/chat-upload35/P0-O/negative/truncated.xls",
+      "sha256": "8902f70c140b49c4a9682e402e409d82d97299bb716d7f00b735889d63748621",
+      "upload_filename": "truncated.xls",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-truncated.ppt",
+      "extension": "ppt",
+      "path": "test-data/chat-upload35/P0-O/negative/truncated.ppt",
+      "sha256": "8902f70c140b49c4a9682e402e409d82d97299bb716d7f00b735889d63748621",
+      "upload_filename": "truncated.ppt",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-truncated.docm",
+      "extension": "docm",
+      "path": "test-data/chat-upload35/P0-O/negative/truncated.docm",
+      "sha256": "e92feec40153ca196b65ac3dd21938000b4b5287f859f77eab90913dc01c944b",
+      "upload_filename": "truncated.docm",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-truncated.xlsm",
+      "extension": "xlsm",
+      "path": "test-data/chat-upload35/P0-O/negative/truncated.xlsm",
+      "sha256": "8fff7a2444507e1fba23e9d6b5631b51e24b5ff0c5b3f49296c11506b8e0ae5a",
+      "upload_filename": "truncated.xlsm",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-truncated.pptm",
+      "extension": "pptm",
+      "path": "test-data/chat-upload35/P0-O/negative/truncated.pptm",
+      "sha256": "2026ca7685f54807ee705a83b0fdfc45e78d1595bd4d69d456bdff35543c6bba",
+      "upload_filename": "truncated.pptm",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-truncated.odt",
+      "extension": "odt",
+      "path": "test-data/chat-upload35/P0-O/negative/truncated.odt",
+      "sha256": "1f45442968127657723a6292134588feba309bc7f9de7ecfd13e8197e55e21ba",
+      "upload_filename": "truncated.odt",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-truncated.ods",
+      "extension": "ods",
+      "path": "test-data/chat-upload35/P0-O/negative/truncated.ods",
+      "sha256": "a178b15f355607e6a6979828de2b085789c883740e380804015b9166177c7802",
+      "upload_filename": "truncated.ods",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-truncated.odp",
+      "extension": "odp",
+      "path": "test-data/chat-upload35/P0-O/negative/truncated.odp",
+      "sha256": "4004137032c36f7910d3a0a0d30b1d5dcf3e129e8553eafc2b3f95403f1cbfc6",
+      "upload_filename": "truncated.odp",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "F3-truncated.rtf",
+      "extension": "rtf",
+      "path": "test-data/chat-upload35/P0-O/negative/truncated.rtf",
+      "sha256": "8ac554acf6ef474ce97b3278e947a043725d4c5f7c3009eb4fb317949f374726",
+      "upload_filename": "truncated.rtf",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "approved P0-O synthetic malformed/encrypted source fixture; no upstream-encrypted files"
+    },
+    {
+      "id": "corrupt-bmp",
+      "extension": "bmp",
+      "upload_filename": "F6-corrupt.bmp",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-csv",
+      "extension": "csv",
+      "upload_filename": "F6-corrupt.csv",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-doc",
+      "extension": "doc",
+      "upload_filename": "F6-corrupt.doc",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-docm",
+      "extension": "docm",
+      "upload_filename": "F6-corrupt.docm",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-docx",
+      "extension": "docx",
+      "upload_filename": "F6-corrupt.docx",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-epub",
+      "extension": "epub",
+      "upload_filename": "F6-corrupt.epub",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-gif",
+      "extension": "gif",
+      "upload_filename": "F6-corrupt.gif",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-htm",
+      "extension": "htm",
+      "upload_filename": "F6-corrupt.htm",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-html",
+      "extension": "html",
+      "upload_filename": "F6-corrupt.html",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-jpeg",
+      "extension": "jpeg",
+      "upload_filename": "F6-corrupt.jpeg",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-jpg",
+      "extension": "jpg",
+      "upload_filename": "F6-corrupt.jpg",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-json",
+      "extension": "json",
+      "upload_filename": "F6-corrupt.json",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-log",
+      "extension": "log",
+      "upload_filename": "F6-corrupt.log",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-markdown",
+      "extension": "markdown",
+      "upload_filename": "F6-corrupt.markdown",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-md",
+      "extension": "md",
+      "upload_filename": "F6-corrupt.md",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-mhtml",
+      "extension": "mhtml",
+      "upload_filename": "F6-corrupt.mhtml",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-odp",
+      "extension": "odp",
+      "upload_filename": "F6-corrupt.odp",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-ods",
+      "extension": "ods",
+      "upload_filename": "F6-corrupt.ods",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-odt",
+      "extension": "odt",
+      "upload_filename": "F6-corrupt.odt",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-pdf",
+      "extension": "pdf",
+      "upload_filename": "F6-corrupt.pdf",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-png",
+      "extension": "png",
+      "upload_filename": "F6-corrupt.png",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-ppt",
+      "extension": "ppt",
+      "upload_filename": "F6-corrupt.ppt",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-pptm",
+      "extension": "pptm",
+      "upload_filename": "F6-corrupt.pptm",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-pptx",
+      "extension": "pptx",
+      "upload_filename": "F6-corrupt.pptx",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-rtf",
+      "extension": "rtf",
+      "upload_filename": "F6-corrupt.rtf",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-tiff",
+      "extension": "tiff",
+      "upload_filename": "F6-corrupt.tiff",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-txt",
+      "extension": "txt",
+      "upload_filename": "F6-corrupt.txt",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-webp",
+      "extension": "webp",
+      "upload_filename": "F6-corrupt.webp",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-xls",
+      "extension": "xls",
+      "upload_filename": "F6-corrupt.xls",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-xlsm",
+      "extension": "xlsm",
+      "upload_filename": "F6-corrupt.xlsm",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-xlsx",
+      "extension": "xlsx",
+      "upload_filename": "F6-corrupt.xlsx",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-xmind",
+      "extension": "xmind",
+      "upload_filename": "F6-corrupt.xmind",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-xml",
+      "extension": "xml",
+      "upload_filename": "F6-corrupt.xml",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-yaml",
+      "extension": "yaml",
+      "upload_filename": "F6-corrupt.yaml",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    },
+    {
+      "id": "corrupt-yml",
+      "extension": "yml",
+      "upload_filename": "F6-corrupt.yml",
+      "payload_hex": "0000000000000000463620494e56414c49442042494e41525920434f4e5441494e45520000000000000000",
+      "expected_http": [
+        422
+      ],
+      "expectation_source": "independent synthetic invalid container with NUL bytes"
+    }
+  ]
+}

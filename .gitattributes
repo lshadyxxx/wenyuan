@@ -1,0 +1,17 @@
+* whitespace=cr-at-eol
+# 固定产物按字节比较，禁止 Windows 自动换行改变散列。
+backend/tests/fixtures/parser_alignment/** -text whitespace=cr-at-eol
+# 分词器按原始字节验证 SHA，检出时保持原始换行。
+backend/assets/tokenizers/bge-m3.json -text
+backend/assets/tokenizers/deepseek-v41/** -text
+# Preserve captured validation output and fixture identities without EOL conversion.
+docs/validation/qa-routing/p2-offline-count/checks/** -text
+docs/validation/qa-routing/p2-count-authority-gate/checks/** -text
+docs/validation/qa-routing/p2-evidence-review/checks/** -text
+docs/validation/qa-routing/p2-review-execution/checks/** -text
+# 合成样本清单记录 SHA-256，编码测试依赖原始字节，检出时不转换换行。
+test-data/** -text
+
+# 供应商原始实验记录按字节核验，避免检出时改写摘要。
+docs/validation/qa-routing/p2-provider-count/** -text whitespace=cr-at-eol
+docs/validation/qa-routing/p2-review-integration/checks/** -text

@@ -1,0 +1,49 @@
+Content-Type: multipart/related; type="text/html"; start="<main@f4>";
+ boundary="F4-BOUNDARY-20261028"
+MIME-Version: 1.0
+
+--F4-BOUNDARY-20261028
+Content-Type: image/png
+MIME-Version: 1.0
+Content-Transfer-Encoding: base64
+Content-ID: <route@f4>
+Content-Location: https://archive.invalid/book/map.png
+
+iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAADZElEQVR4nO3av0vjcBzG8dy5mIpU
+RGcXB7EOQgcpprkobg4NLi4WxFFc/fEviD8G/4DioqAuLjqotagg/gd1cBH8AR0kVRFF43NDsBRT
+71KO4+C55z2ln/T7TeiLtiL9BsBQvH3/1zeg/m4CJk/A5AmYPAGTJ2DyBEyegMkTMHkCJk/A5AmY
+PAH/x8CxWMz5aHl5uTLf3d01TbP6mS0tLcGBaZoDAwPheeUg+pKaVy+Xy67rWpblum65XK45MQzD
+87zx8fF4PF7ZNpfLpdPp3t7evb09wzCenp5GR0cdx0kmkzs7OwZx+Lp4PB4e3t/fp1Kp5ubmms+M
+x+OWZRUKhfD8q82jLwEwPT29tLQEYHFxcXZ2tuYEgGVZKysrlR1KpZJt277vF4vFrq4uAPPz8wsL
+CwBubm46OjrAW93Ak5OTGxsbn05Vq+Tzedu2w/OvNo++BEAikbi+vgZwdXXV09NTcwLg9va2eodi
+sbi5uQng8fGxvb0dwN3d3cvLC4D9/f3Ozk7wVh/wycmJ67rhU59UbNs+PDyMDhxxCYC2tjbf9wH4
+vh9QhSe/uP/V1dWJiYnKw7GxsVgsdnBwgP8T2DTNHx+dn58/Pz/39fUFb5dfAxcKhXQ6XRdweEn1
+1U9PT/8c+OLiIpFIlEql6uH29nY2mwVvdbyD19bWuru7g1e8oaGh+nUJQzqOk8/nowNHWRL9Izq8
+w8PDQzKZPDs7Cx5OTU29vr4CeHt7a21tBW91fwfXPBVWOTo6siyrLuDfLvn0J9XMzEzNSfgS7+/v
+IyMj6+vrlVPZbHZrawvA8fFxKpUCb38LGMDg4GBjY2NwbJpm/0cBQ5QllY/oubm5YOh5XiaT6e/v
+z2QynufVnITvKpfLNTU1BVsNDw8DuLy8dBzHtu2hoaFisQjevulXldzpP1nkCZg8AZMnYPIETJ6A
+yRMweQImT8DkCZg8AZMnYPIETJ6AyRMweQImT8DkCZg8AZMnYPIETJ6AyRMweQImT8DkCZg8AZMn
+YPIETJ6AyRMweQImT8DkCZg8AZMnYPIETJ6AyRMweQImT8DkCZg8AZMnYPIETJ6AyRMweQImT8Dk
+CZg8AZMnYPIETJ6AyRMweQImT8DkCZg8AZMnYPIETJ6AyRMweQImT8DkCZg8ARvc/QTQjnhhMiAw
+RAAAAABJRU5ErkJggg==
+
+--F4-BOUNDARY-20261028
+Content-Type: text/html; charset="gb18030"
+MIME-Version: 1.0
+Content-Transfer-Encoding: quoted-printable
+Content-ID: <main@f4>
+Content-Location: https://archive.invalid/book/index.html
+
+<html><body><h1>MHTML=20=D4=CB=CA=E4</h1><p>=CA=BC=B7=A2=C9=CF=BA=A3=200012=
+3</p><p>Arrival=202514.00</p><p><img=20src=3D"cid:route@f4"=20alt=3D"Route=
+=20map"/></p><p><img=20src=3D"map.png"=20alt=3D"Same=20route"/></p></body><=
+/html>
+--F4-BOUNDARY-20261028
+Content-Type: text/html; charset="utf-8"
+MIME-Version: 1.0
+Content-Transfer-Encoding: base64
+Content-Location: https://archive.invalid/book/other.html
+
+PGh0bWw+PGJvZHk+PHA+U0VDT05EQVJZX0JPRFlfTk9UX01BSU48L3A+PC9ib2R5PjwvaHRtbD4=
+
+--F4-BOUNDARY-20261028--

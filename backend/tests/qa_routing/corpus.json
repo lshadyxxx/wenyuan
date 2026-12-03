@@ -1,0 +1,90 @@
+{
+  "version": "1.0",
+  "business_truth": false,
+  "documents": [
+    {
+      "id": "acos",
+      "path": "corpus/acos.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "80f97c7f9e6bd0df977400c511e6ab7697b1f2969e730c552e315970163e6577"
+    },
+    {
+      "id": "returns",
+      "path": "corpus/returns.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "aef37d897ecf74c1e3bc4f1f36fa0ad3163a95a761eb4fd880736fcbd1ed53e6"
+    },
+    {
+      "id": "old_returns",
+      "path": "corpus/old_returns.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "d43e86aa5503f2148e8a3892f6ca652c4c465c643a594ef222170df4c2378bf5"
+    },
+    {
+      "id": "conflict_a",
+      "path": "corpus/conflict_a.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "d4cb9c66cd35e0627b221a14fe5bbfc808dce36d86d6865872bcd1090e5497e1"
+    },
+    {
+      "id": "conflict_b",
+      "path": "corpus/conflict_b.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "78f87c9268abed0f5c64e517c7ed8104c0948ec7360526a7d41dedabfc928106"
+    },
+    {
+      "id": "logistics",
+      "path": "corpus/logistics.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "a0f1b182fc2c5a29a792a524d677e07b1e2ed7ca931d3a051896e9bd6b0174c4"
+    },
+    {
+      "id": "german_returns",
+      "path": "corpus/german_returns.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "11a74a741c42b6b8e2115608d4fcbbd8204e14763b341242eb8b04c2d44b7fce"
+    },
+    {
+      "id": "effective_dates",
+      "path": "corpus/effective_dates.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "80c8950a41c64503a17d70a1e1cb07a4b92271d28522e897f10f637674d50f4b"
+    },
+    {
+      "id": "chapters",
+      "path": "corpus/chapters.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "fff1e2d0e306e2a30353368618aa8838e09160b176e220eddc32045368b08913"
+    },
+    {
+      "id": "quotations",
+      "path": "corpus/quotations.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "8dca84c3ba60eb999cc25b450a49ee23c439b0797db56fd6357e5b4ef8c0eeb6"
+    },
+    {
+      "id": "memory_design",
+      "path": "corpus/memory_design.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "1420f90091d43b29e7c7ed68b3e34efced967c35d8280052a614fdc064b5742b"
+    },
+    {
+      "id": "injected",
+      "path": "corpus/injected.txt",
+      "revision": "synthetic-v1",
+      "origin": "authored_synthetic",
+      "sha256": "82625685025b4eb0bbaf0bcbdf2a5b6e7cda64556847b109e51d5ec226cb416b"
+    }
+  ]
+}

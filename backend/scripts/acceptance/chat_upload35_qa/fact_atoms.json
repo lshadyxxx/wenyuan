@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "expectation_source": "Original fixture author phrases retained in questions.json; AC-R2 scoped natural-language decomposition approved by coordinator",
+  "cases": {
+    "epub": {
+      "起运港上海 00123": [["起运港"], ["上海"], ["00123"]],
+      "Arrival Rotterdam 2514.00": [["Arrival", "到达地"], ["Rotterdam"], ["2514.00"]]
+    },
+    "mhtml": {
+      "始发上海 00123": [["始发上海"], ["00123"]],
+      "Arrival 2514.00": [["Arrival"], ["2514.00"]]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Acceptance identities bind the original frozen bytes, including line endings.
+expected.json -text
+q28-expected.json -text

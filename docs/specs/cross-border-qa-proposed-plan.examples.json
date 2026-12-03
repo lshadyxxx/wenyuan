@@ -1,0 +1,185 @@
+{
+  "status": "p1_offline_contract_verified_not_live_model",
+  "schema_file": "cross-border-qa-proposed-plan.schema.json",
+  "examples": [
+    {
+      "id": "concept_selected_kb",
+      "source_catalog": {
+        "msg_1": {
+          "kind": "current_message",
+          "text": "ACOS 是什么？"
+        },
+        "kb_1": {
+          "kind": "selected_knowledge_base"
+        }
+      },
+      "plan": {
+        "version": 1,
+        "tasks": [
+          {
+            "task_id": "t1",
+            "action": "explain",
+            "domains": [
+              "advertising"
+            ],
+            "target": "按所选资料解释 ACOS",
+            "standalone_question": "按本轮所选资料，ACOS 是什么？",
+            "constraints": [
+              {
+                "kind": "entity",
+                "text": "ACOS",
+                "source_refs": [
+                  {
+                    "ref_id": "msg_1",
+                    "quote": "ACOS 是什么"
+                  }
+                ]
+              }
+            ],
+            "input_refs": [
+              "kb_1"
+            ],
+            "depends_on": [],
+            "conditions": [],
+            "evidence": {
+              "basis": "required",
+              "allowed_source_refs": [
+                "kb_1"
+              ],
+              "coverage": "focused",
+              "freshness": "source_as_of",
+              "sections": [],
+              "dimensions": []
+            },
+            "required_capabilities": [
+              "text_generation",
+              "kb_retrieval"
+            ],
+            "output": {
+              "format": "prose",
+              "language": "zh-CN",
+              "concise": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "translate_input",
+      "source_catalog": {
+        "msg_1": {
+          "kind": "current_message",
+          "text": "把以下英文标题翻译成中文：Example title 100 g"
+        }
+      },
+      "plan": {
+        "version": 1,
+        "tasks": [
+          {
+            "task_id": "t1",
+            "action": "transform",
+            "domains": [
+              "language_content",
+              "product_listing"
+            ],
+            "target": "把指定英文标题翻译成中文",
+            "standalone_question": "将本轮指定标题翻译成中文，保留原数字和承诺。",
+            "constraints": [],
+            "input_refs": [
+              "msg_1"
+            ],
+            "depends_on": [],
+            "conditions": [
+              {
+                "name": "output_language",
+                "value": "zh-CN",
+                "raw_text": "翻译成中文",
+                "status": "explicit",
+                "source_refs": [
+                  {
+                    "ref_id": "msg_1",
+                    "quote": "翻译成中文"
+                  }
+                ],
+                "applies_to": [
+                  "t1"
+                ]
+              }
+            ],
+            "evidence": {
+              "basis": "input_bound",
+              "allowed_source_refs": [
+                "msg_1"
+              ],
+              "coverage": "focused",
+              "freshness": "source_as_of",
+              "sections": [],
+              "dimensions": []
+            },
+            "required_capabilities": [
+              "text_generation"
+            ],
+            "output": {
+              "format": "prose",
+              "language": "zh-CN",
+              "concise": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "summarize_attachment",
+      "source_catalog": {
+        "msg_1": {
+          "kind": "current_message",
+          "text": "总结这份 SOP"
+        },
+        "att_1": {
+          "kind": "selected_attachment",
+          "coverage": "must_be_verified_by_application"
+        }
+      },
+      "plan": {
+        "version": 1,
+        "tasks": [
+          {
+            "task_id": "t1",
+            "action": "summarize",
+            "domains": [
+              "internal_sop"
+            ],
+            "target": "完整总结指定附件 SOP",
+            "standalone_question": "总结 att_1 的整份 SOP。",
+            "constraints": [],
+            "input_refs": [
+              "att_1"
+            ],
+            "depends_on": [],
+            "conditions": [],
+            "evidence": {
+              "basis": "input_bound",
+              "allowed_source_refs": [
+                "att_1"
+              ],
+              "coverage": "full_document",
+              "freshness": "source_as_of",
+              "sections": [],
+              "dimensions": []
+            },
+            "required_capabilities": [
+              "text_generation",
+              "attachment_read",
+              "full_document_read"
+            ],
+            "output": {
+              "format": "prose",
+              "language": "zh-CN",
+              "concise": true
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

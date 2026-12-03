@@ -1,0 +1,78 @@
+{
+  "version": 2,
+  "description": "PM-READ08 round-2 variants: near-synonym topics with the same attribute, time change, and a deleted current item. Synthetic local content only; small sample, not a general recall-quality claim.",
+  "topics": [
+    {
+      "name": "远山项目",
+      "statements": [
+        {
+          "text": "远山项目的目标是完成 B 版验收",
+          "attribute": "项目目标",
+          "value": "完成 B 版验收",
+          "quote": "远山项目的目标是完成 B 版验收"
+        }
+      ]
+    },
+    {
+      "name": "远山方案",
+      "statements": [
+        {
+          "text": "远山方案的目标是完成 C 版试点",
+          "attribute": "项目目标",
+          "value": "完成 C 版试点",
+          "quote": "远山方案的目标是完成 C 版试点"
+        }
+      ]
+    },
+    {
+      "name": "潮汐项目",
+      "statements": [
+        {
+          "text": "潮汐项目的状态是等待评审",
+          "attribute": "项目状态",
+          "value": "等待评审",
+          "quote": "潮汐项目的状态是等待评审"
+        },
+        {
+          "text": "潮汐项目的状态改成开始实施",
+          "attribute": "项目状态",
+          "value": "开始实施",
+          "quote": "潮汐项目的状态改成开始实施",
+          "update_kind": "correction"
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "r2_near_synonym_project",
+      "question": "远山项目现在的目标是什么？",
+      "expected": ["完成 B 版验收"],
+      "forbidden": ["完成 C 版试点"]
+    },
+    {
+      "id": "r2_near_synonym_plan",
+      "question": "远山方案现在的目标是什么？",
+      "expected": ["完成 C 版试点"],
+      "forbidden": ["完成 B 版验收"]
+    },
+    {
+      "id": "r2_time_current",
+      "question": "潮汐项目现在是什么状态？",
+      "expected": ["开始实施"],
+      "forbidden": ["等待评审"]
+    },
+    {
+      "id": "r2_time_history",
+      "question": "潮汐项目以前是什么状态？",
+      "expected": ["等待评审"],
+      "forbidden": []
+    },
+    {
+      "id": "r2_after_delete",
+      "question": "远山项目现在的目标是什么？",
+      "expected": [],
+      "forbidden": ["完成 B 版验收"]
+    }
+  ]
+}

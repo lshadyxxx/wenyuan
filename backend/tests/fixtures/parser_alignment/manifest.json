@@ -1,0 +1,272 @@
+{
+  "cases": [
+    {
+      "archive": {
+        "path": "rich-legacy/result.zip",
+        "sha256": "dc7b3092b2cac4491152c3315ea14d85eaf2e691bc45c191f0d51f1349eecad8"
+      },
+      "artifacts": [
+        {
+          "path": "rich-legacy/files/full.md",
+          "sha256": "1f541ed409712940f9c6e3a9d3461c4930bf5aca9e442cb4f2720a9767c6f0d5"
+        },
+        {
+          "path": "rich-legacy/files/fixture_content_list.json",
+          "sha256": "f64998cc52fc22b855925fb143d7045a9b1cabe6171a282017aa9e35572e96d1"
+        },
+        {
+          "path": "rich-legacy/files/images/route.png",
+          "sha256": "3526ec3219011103b1d708a98023e3d8296c2b3e165e52b58b2a161d5a8e3fa7"
+        },
+        {
+          "path": "rich-legacy/files/images/broken.png",
+          "sha256": "5464533c9647b67eb320c40ccc5959537c09102ae75388f6a7675b433e745c9d"
+        }
+      ],
+      "checks": [
+        {
+          "page": 1,
+          "text": "ABC-1024"
+        },
+        {
+          "page": 1,
+          "text": "19.95"
+        },
+        {
+          "page": 2,
+          "text": "print(\"SKU-1024\", 19.95)"
+        },
+        {
+          "page": 2,
+          "text": "E = mc^2"
+        },
+        {
+          "page": 1,
+          "text": "图示说明：按订单路由。"
+        }
+      ],
+      "config": {
+        "child_size": 128,
+        "chunk_overlap": 40,
+        "chunk_size": 256,
+        "languages": [],
+        "parent_child_enabled": true,
+        "parent_size": 512,
+        "separators": [
+          "\n\n",
+          "\n",
+          "。",
+          "！",
+          "？",
+          ";",
+          "；"
+        ],
+        "strategy": "auto",
+        "token_limit": 0
+      },
+      "config_origin": "synthetic_explicit",
+      "id": "rich-legacy",
+      "page_count": 2,
+      "reference_basis": "Independently authored from source normalizer tests and fixed resource mapping; not executed source converter or object storage.",
+      "reference_stages": {
+        "resource_reference": {
+          "path": "rich-legacy/resource_reference.md",
+          "sha256": "ab1f81544ff06c1373fd17fb2be07fa02ec2baaee2211799fbfff5877c9ef215"
+        },
+        "table_reference": {
+          "path": "rich-legacy/table_reference.md",
+          "sha256": "6f7e93007b7603c5cc943220ae193b5535f4c5a67b8c500c802503f3b6ba4339"
+        }
+      }
+    },
+    {
+      "archive": {
+        "path": "heading-boundaries/result.zip",
+        "sha256": "5bd5474380035a866e078103cfcba791017eb1bdf90237bc22188859c2811254"
+      },
+      "artifacts": [
+        {
+          "path": "heading-boundaries/files/full.md",
+          "sha256": "4aa4a5f1cbd6f6429fc117d4f1872b2e867b69463b89782ad6b38148c05c30f2"
+        },
+        {
+          "path": "heading-boundaries/files/fixture_content_list.json",
+          "sha256": "a132b0cd6e4d277cde54808ca533c731af61e1c75bf6fccd0ca853386e3ce2ad"
+        }
+      ],
+      "checks": [
+        {
+          "text": "SKU-2048"
+        },
+        {
+          "text": "42.50"
+        }
+      ],
+      "config": {
+        "child_size": 128,
+        "chunk_overlap": 0,
+        "chunk_size": 256,
+        "languages": [
+          "mixed"
+        ],
+        "parent_child_enabled": true,
+        "parent_size": 512,
+        "separators": [
+          "\n\n",
+          "\n",
+          "。",
+          "！",
+          "？",
+          ";",
+          "；"
+        ],
+        "strategy": "auto",
+        "token_limit": 0
+      },
+      "config_origin": "synthetic_explicit",
+      "id": "heading-boundaries",
+      "page_count": 1,
+      "reference_stages": {}
+    },
+    {
+      "archive": {
+        "path": "middle-v2/result.zip",
+        "sha256": "102d8e189a71dbcbd6c7d1de63d12a2d42557563e7ce3b6c6a26f5f889f25416"
+      },
+      "artifacts": [
+        {
+          "path": "middle-v2/files/full.md",
+          "sha256": "93f1d6385e3bc74668ee235e05b82b0e413d0f00979fb82d7edd3dcc10ed04e3"
+        },
+        {
+          "path": "middle-v2/files/middle_json.json",
+          "sha256": "689d3b436bb08a507667a4ec87800c8f19d2c6dd20112129f0b38d5dcde00c99"
+        }
+      ],
+      "checks": [
+        {
+          "page": 1,
+          "text": "结构化页码保留。"
+        },
+        {
+          "page": 1,
+          "text": "SELECT 1024;"
+        }
+      ],
+      "config": {
+        "child_size": 128,
+        "chunk_overlap": 40,
+        "chunk_size": 256,
+        "languages": [],
+        "parent_child_enabled": true,
+        "parent_size": 512,
+        "separators": [
+          "\n\n",
+          "\n",
+          "。",
+          "！",
+          "？",
+          ";",
+          "；"
+        ],
+        "strategy": "auto",
+        "token_limit": 0
+      },
+      "config_origin": "synthetic_explicit",
+      "id": "middle-v2",
+      "page_count": 1,
+      "reference_stages": {}
+    },
+    {
+      "archive": {
+        "path": "unknown-schema/result.zip",
+        "sha256": "0cc2161275a319e2703e6fa001c1ffd778e24b28e02cf86b9e122ab5788558f3"
+      },
+      "artifacts": [
+        {
+          "path": "unknown-schema/files/full.md",
+          "sha256": "079c89371a10e8249d0acf86d97dc5d9ca71592cef70b75edb88c9479d6c8be8"
+        },
+        {
+          "path": "unknown-schema/files/middle_json.json",
+          "sha256": "cc722536a6d0c36c16c0bdcc4067b51fbf011c712262982ed59c3bb553919e39"
+        }
+      ],
+      "checks": [
+        {
+          "text": "1024"
+        }
+      ],
+      "config": {
+        "child_size": 128,
+        "chunk_overlap": 40,
+        "chunk_size": 256,
+        "languages": [],
+        "parent_child_enabled": true,
+        "parent_size": 512,
+        "separators": [
+          "\n\n",
+          "\n",
+          "。",
+          "！",
+          "？",
+          ";",
+          "；"
+        ],
+        "strategy": "auto",
+        "token_limit": 0
+      },
+      "config_origin": "synthetic_explicit",
+      "id": "unknown-schema",
+      "page_count": 1,
+      "reference_stages": {}
+    },
+    {
+      "archive": {
+        "path": "ambiguous-repeat/result.zip",
+        "sha256": "b1a2d19e85b438e3a9f6fbac530f22846d9661400762469f418ccccd53b778d8"
+      },
+      "artifacts": [
+        {
+          "path": "ambiguous-repeat/files/full.md",
+          "sha256": "71791ab59beb1f1d1c2f32bf96e0ff1bf92e7216e58faf8ede95203b743feee7"
+        },
+        {
+          "path": "ambiguous-repeat/files/fixture_content_list.json",
+          "sha256": "be60608a0c5e7156b679734ee62d90e12f486c4754a6f567b3b1d3300385f886"
+        }
+      ],
+      "checks": [
+        {
+          "text": "重复条款。"
+        }
+      ],
+      "config": {
+        "child_size": 128,
+        "chunk_overlap": 40,
+        "chunk_size": 256,
+        "languages": [],
+        "parent_child_enabled": true,
+        "parent_size": 512,
+        "separators": [
+          "\n\n",
+          "\n",
+          "。",
+          "！",
+          "？",
+          ";",
+          "；"
+        ],
+        "strategy": "auto",
+        "token_limit": 0
+      },
+      "config_origin": "synthetic_explicit",
+      "id": "ambiguous-repeat",
+      "page_count": 2,
+      "reference_stages": {}
+    }
+  ],
+  "privacy": "synthetic",
+  "schema_version": 1,
+  "source_lock": "source-lock.json"
+}

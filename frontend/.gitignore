@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.local
+*.log
+node_modules.incomplete/
+package-lock.incomplete.json

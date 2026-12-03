@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "not_parser_output": true,
+  "files": [
+    {
+      "format": "csv",
+      "path": "csv/01-procurement-items.csv",
+      "bytes": 384,
+      "sha256": "9ffefcdfc8fd1e26d85444d44ccf28c30d5a83677e60e4dec4740e6642cd8533"
+    },
+    {
+      "format": "docx",
+      "path": "docx/01-equipment-record.docx",
+      "bytes": 141284,
+      "sha256": "2f63a1f00629e25b388debd4660c35e9459d2a3d414190e2bec9a171a55686d4"
+    },
+    {
+      "format": "html",
+      "path": "html/01-equipment-record.html",
+      "bytes": 150535,
+      "sha256": "549e5358d7605f4423e0142fdfd136a687a57dad316d2b0a408bff33979c1439"
+    },
+    {
+      "format": "jpg",
+      "path": "jpg/01-equipment-inspection.jpg",
+      "bytes": 222218,
+      "sha256": "77d70eacbfeb9e422812ca34ae57d00f16e594c72a62820c59216811e0201aa4"
+    },
+    {
+      "format": "json",
+      "path": "json/01-equipment-record.json",
+      "bytes": 1807,
+      "sha256": "729e898b6fc71095b7dbb526ae2fe606ffcbf7bcb45aeaa24588cce1bba2c894"
+    },
+    {
+      "format": "md",
+      "path": "md/01-equipment-record.md",
+      "bytes": 1361,
+      "sha256": "c097140d1a89987cfe95fc3bcf39f63e8e854d2c42d4a3594dd9bd35a941c982"
+    },
+    {
+      "format": "pdf",
+      "path": "pdf/01-table-parsing-text.pdf",
+      "bytes": 71063,
+      "sha256": "327ac5eb364166cc089a70f23ecf6c81737cf1b97e43c76ccd9ec353e23e375e"
+    },
+    {
+      "format": "png",
+      "path": "png/01-equipment-inspection.png",
+      "bytes": 111196,
+      "sha256": "d66b6dad31feece83fd9cb440497272be667a5d0eb88ffb6dc5586cbd36bbee7"
+    },
+    {
+      "format": "pptx",
+      "path": "pptx/01-equipment-briefing.pptx",
+      "bytes": 130602,
+      "sha256": "a3999d94937969598ec3c46d04854ffba41f9e36f4c11631efc6f25b36f6fc18"
+    },
+    {
+      "format": "txt",
+      "path": "txt/01-equipment-record.txt",
+      "bytes": 1054,
+      "sha256": "7499fb1e4bb29218e5b40219814de1603ff4ddeb110d09a01c46b2d31545d610"
+    },
+    {
+      "format": "xlsx",
+      "path": "xlsx/01-procurement-items.xlsx",
+      "bytes": 6218,
+      "sha256": "e8d09f8e91c2cb61235f3c2160d248a9537619f2c77dfcd77deac0ba897ed303"
+    },
+    {
+      "format": "pptx",
+      "path": "pptx/02-speaker-notes.pptx",
+      "bytes": 130866,
+      "sha256": "7f3582535ed7c956e7795801b8cd6951c1cfff9caa2736f7b987883e35dc139c",
+      "speaker_notes": {
+        "1": "备注验收 EN4-NOTES-001：采购总额为 2514.00 元，仅供演讲者提示。",
+        "3": "备注验收 EN4-NOTES-003：温度误差上限为 0.50 °C，结束后安排复检。"
+      },
+      "empty_notes_slides": [
+        2
+      ]
+    }
+  ],
+  "local_checks": {
+    "pdf_pages": 5,
+    "docx_pages_in_word_preview": 2,
+    "pptx_slides": 3,
+    "xlsx_sheets": [
+      "物料明细",
+      "字段类型"
+    ],
+    "quantity_total": 51,
+    "amount_total": 2514,
+    "text_with_leading_zeros": "00123",
+    "native_excel_leading_zero_display": "00123",
+    "native_excel_amount_total": 2514
+  },
+  "verification_boundary": "Local file structure and source data checked. DOCX exported through Word for preview. Excel confirmed B9 displays 00123 and E10 equals 2514. PPTX package/font/import checks passed; not verified in native PowerPoint. No application upload or external model API calls."
+}

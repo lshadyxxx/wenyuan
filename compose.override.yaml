@@ -1,0 +1,12 @@
+# Local development: reuse installed dependencies while loading current sources.
+services:
+  api:
+    volumes:
+      - ./backend/app:/app/app:ro
+  worker:
+    volumes:
+      - ./backend/app:/app/app:ro
+  migrate:
+    volumes:
+      - ./backend/app:/app/app:ro
+      - ./backend/migrations:/app/migrations:ro

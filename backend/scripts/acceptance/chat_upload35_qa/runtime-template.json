@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "acceptance_authorized": false,
+  "coordinator_message_id": null,
+  "runtime_ready": false,
+  "base_url": null,
+  "expected_sha256": "9803f54cf1305c258f141a5b811dbc4123a9a0992f92d8440054b98a988a0fad",
+  "questions_sha256": null,
+  "no_model_mocks": false,
+  "services": {
+    "api": {
+      "commit": null,
+      "source_sha256": null,
+      "image": null,
+      "image_sha256": null,
+      "port": null,
+      "observed_at": null,
+      "evidence_path": null
+    },
+    "worker": {
+      "commit": null,
+      "source_sha256": null,
+      "image": null,
+      "image_sha256": null,
+      "port": null,
+      "observed_at": null,
+      "evidence_path": null
+    },
+    "frontend": {
+      "commit": null,
+      "source_sha256": null,
+      "image": null,
+      "image_sha256": null,
+      "port": null,
+      "observed_at": null,
+      "evidence_path": null
+    }
+  },
+  "namespaces": {
+    "database": null,
+    "bucket": null,
+    "collection": null,
+    "queue": null
+  },
+  "worker_process_identity": null,
+  "model": {
+    "name": null,
+    "endpoint_host": null
+  },
+  "kb_binding": null,
+  "integration_commit": null
+}

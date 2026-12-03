@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "description": "PM-READ08 offline labeled corpus: near-synonym topics, shared attribute names and time changes. Synthetic local content only.",
+  "topics": [
+    {
+      "name": "星河项目",
+      "statements": [
+        {
+          "text": "星河项目的里程碑是九月上线",
+          "attribute": "项目里程碑",
+          "value": "九月上线",
+          "quote": "星河项目的里程碑是九月上线"
+        },
+        {
+          "text": "星河项目的负责人是周岚",
+          "attribute": "项目负责人",
+          "value": "周岚",
+          "quote": "星河项目的负责人是周岚"
+        }
+      ]
+    },
+    {
+      "name": "星河计划",
+      "statements": [
+        {
+          "text": "星河计划的里程碑是十月试点",
+          "attribute": "项目里程碑",
+          "value": "十月试点",
+          "quote": "星河计划的里程碑是十月试点"
+        }
+      ]
+    },
+    {
+      "name": "发布项目",
+      "statements": [
+        {
+          "text": "发布项目的节奏是先做灰度发布",
+          "attribute": "项目状态",
+          "value": "先做灰度发布",
+          "quote": "发布项目的节奏是先做灰度发布"
+        },
+        {
+          "text": "发布项目的节奏改成先做全量发布",
+          "attribute": "项目状态",
+          "value": "先做全量发布",
+          "quote": "发布项目的节奏改成先做全量发布",
+          "update_kind": "correction"
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "near_synonym_a",
+      "question": "星河项目什么时候上线？",
+      "expected": ["九月上线"],
+      "forbidden": ["十月试点"]
+    },
+    {
+      "id": "near_synonym_b",
+      "question": "星河计划什么时候试点？",
+      "expected": ["十月试点"],
+      "forbidden": ["九月上线"]
+    },
+    {
+      "id": "ambiguous_prefix",
+      "question": "星河怎么样？",
+      "expected": [],
+      "forbidden": ["九月上线", "十月试点"]
+    },
+    {
+      "id": "time_current",
+      "question": "发布项目现在是什么节奏？",
+      "expected": ["全量发布"],
+      "forbidden": ["灰度发布"]
+    },
+    {
+      "id": "time_history",
+      "question": "发布项目以前的节奏是什么？",
+      "expected": ["灰度发布"],
+      "forbidden": []
+    }
+  ]
+}

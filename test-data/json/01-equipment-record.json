@@ -1,0 +1,66 @@
+{
+  "test_id": "WK-BASIC-001",
+  "synthetic": true,
+  "title": "星河设备维护与采购记录",
+  "date": "2026-10-25",
+  "overview": "星河实验室计划于2026年11月完成设备维护。本记录说明采购清单、验收规则和异常处理，全部业务数据均为虚构。",
+  "items": [
+    {
+      "id": "MAT-001",
+      "name": "温度传感器",
+      "quantity": 12,
+      "unit_price": 85.5,
+      "amount": 1026.0,
+      "note": "量程 -20 至 80 °C"
+    },
+    {
+      "id": "MAT-002",
+      "name": "屏蔽网线",
+      "quantity": 30,
+      "unit_price": 18.2,
+      "amount": 546.0,
+      "note": "长度 2 m，含税"
+    },
+    {
+      "id": "MAT-003",
+      "name": "安装支架",
+      "quantity": 8,
+      "unit_price": 42.75,
+      "amount": 342.0,
+      "note": "尺寸 125 × 80 × 35 mm"
+    },
+    {
+      "id": "MAT-004",
+      "name": "备用标签",
+      "quantity": 0,
+      "unit_price": 2.5,
+      "amount": 0.0,
+      "note": ""
+    },
+    {
+      "id": "MAT-005",
+      "name": "校准服务",
+      "quantity": 1,
+      "unit_price": 600.0,
+      "amount": 600.0,
+      "note": "到场前确认，备注含逗号,及引号\"测试\""
+    }
+  ],
+  "total_amount": 2514.0,
+  "currency": "CNY",
+  "rules": [
+    "验收标准：温度误差 ≤ 0.50 °C，连续运行时间不少于24小时。",
+    "异常处理：编号、数量或金额不一致时暂停验收，并登记异常原因。",
+    "关键约定：0 表示确认无数量，空白表示未填写，N/A 表示不适用。"
+  ],
+  "metadata": {
+    "tags": [
+      "设备维护",
+      "采购"
+    ],
+    "missing_value": null,
+    "not_applicable": "N/A",
+    "confirmed_zero": 0
+  },
+  "typical_question": "本次采购总额是多少，温度传感器的验收误差上限是多少？"
+}

@@ -1,0 +1,73 @@
+{
+  "synthetic": true,
+  "generator": "generate.py",
+  "samples": [
+    {
+      "filename": "two-pages.tiff",
+      "sha256": "c1c147a5da3258e6d1a837c710b5fe7ae73b891a70a723703953015867c22849",
+      "bytes": 14656,
+      "actual_frames": 2,
+      "expected_text": [
+        "F2 TIFF PAGE ONE 4101",
+        "F2 TIFF PAGE TWO 8202"
+      ],
+      "excluded_text": []
+    },
+    {
+      "filename": "animated.gif",
+      "sha256": "887ef1fa9a627dd3599e923eafb265dd857f30529bbf420404766f07afa5597f",
+      "bytes": 11425,
+      "actual_frames": 2,
+      "expected_text": [
+        "F2 GIF FIRST ONLY 1357"
+      ],
+      "excluded_text": [
+        "F2 GIF LATER EXCLUDED 9753"
+      ]
+    },
+    {
+      "filename": "text.bmp",
+      "sha256": "abcdd00b80ebf5a22a17fe8172a6e47b860a187a3893c0958d52f73368c99b0f",
+      "bytes": 900054,
+      "actual_frames": 1,
+      "expected_text": [
+        "F2 BMP ORIGINAL 2468"
+      ],
+      "excluded_text": []
+    },
+    {
+      "filename": "text.webp",
+      "sha256": "b3a446991adfe4afd394f1ea57ff3e8a4cb99edc0959be25c27252e36e0cd072",
+      "bytes": 3878,
+      "actual_frames": 1,
+      "expected_text": [
+        "F2 WEBP ORIGINAL 3690"
+      ],
+      "excluded_text": []
+    },
+    {
+      "filename": "blank.bmp",
+      "sha256": "eae21473ef5064ea5e1c41eba22142d291153d202154f9f450cf3a0cc57cba0e",
+      "bytes": 180054,
+      "actual_frames": 1,
+      "expected_text": [],
+      "excluded_text": []
+    },
+    {
+      "filename": "alpha.webp",
+      "sha256": "43a4b8eb3c7ea5cfbe90c260c857c69ed6cbe3071d956e59f96d05d25c01974d",
+      "bytes": 54,
+      "actual_frames": 1,
+      "expected_text": [],
+      "excluded_text": []
+    },
+    {
+      "filename": "oriented.tiff",
+      "sha256": "eaa86da79917bed5cb1e79b8bf3d84a11bf92618105891ea8243366ebefbb641",
+      "bytes": 38552,
+      "actual_frames": 1,
+      "expected_text": [],
+      "excluded_text": []
+    }
+  ]
+}

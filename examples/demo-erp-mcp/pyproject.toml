@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wenyuan-demo-erp-mcp"
+version = "0.1.0"
+requires-python = ">=3.13,<3.15"
+dependencies = ["mcp==2.3.0", "uvicorn==0.54.0"]
+
+[tool.setuptools]
+py-modules = ["server"]

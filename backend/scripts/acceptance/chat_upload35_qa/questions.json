@@ -1,0 +1,1483 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "not_parser_output": true,
+  "f6_expected_path": "backend/scripts/acceptance/chat_upload35_parsing/expected.json",
+  "f6_expected_sha256": "9803f54cf1305c258f141a5b811dbc4123a9a0992f92d8440054b98a988a0fad",
+  "exact_extensions": [
+    "bmp",
+    "csv",
+    "doc",
+    "docm",
+    "docx",
+    "epub",
+    "gif",
+    "htm",
+    "html",
+    "jpeg",
+    "jpg",
+    "json",
+    "log",
+    "markdown",
+    "md",
+    "mhtml",
+    "odp",
+    "ods",
+    "odt",
+    "pdf",
+    "png",
+    "ppt",
+    "pptm",
+    "pptx",
+    "rtf",
+    "tiff",
+    "txt",
+    "webp",
+    "xls",
+    "xlsm",
+    "xlsx",
+    "xmind",
+    "xml",
+    "yaml",
+    "yml"
+  ],
+  "cases": [
+    {
+      "id": "attachment-pdf",
+      "extension": "pdf",
+      "fixture_id": "positive-pdf",
+      "question": "附件采购明细的第一项编号和合计金额分别是什么，跨页入库流水第一笔及最后一笔单号是什么？逐项引用实际页；缺页请说明，不推测跨页合并单元格。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-pdf",
+        "extension": "pdf",
+        "format": "pdf",
+        "path": "test-data/pdf/01-table-parsing-text.pdf",
+        "upload_filename": "F6-source.pdf",
+        "sha256": "327ac5eb364166cc089a70f23ecf6c81737cf1b97e43c76ccd9ec353e23e375e",
+        "required_text": [
+          "A001",
+          "26,296",
+          "IN-2026-001",
+          "IN-2026-044"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "page"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true,
+        "expected_pages": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "answer_required_text": [
+        "A001",
+        "26,296",
+        "IN-2026-001",
+        "IN-2026-044"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-docx",
+      "extension": "docx",
+      "fixture_id": "positive-docx",
+      "question": "该附件的采购总额及温度传感器验收误差上限分别是多少？请给数值、单位并逐项引用附件中的依据。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [
+        "mineru_cloud"
+      ],
+      "source_expectation": {
+        "id": "positive-docx",
+        "extension": "docx",
+        "format": "docx",
+        "path": "test-data/docx/01-equipment-record.docx",
+        "upload_filename": "F6-source.docx",
+        "sha256": "2f63a1f00629e25b388debd4660c35e9459d2a3d414190e2bec9a171a55686d4",
+        "required_text": [
+          "2514",
+          "0.50"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "block"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true
+      },
+      "answer_required_text": [
+        "2514",
+        "0.50"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-xlsx",
+      "extension": "xlsx",
+      "fixture_id": "positive-xlsx",
+      "question": "采购表中温度传感器及校准服务的物料编号分别是什么？逐项引用对应行；未采用的行或隐藏区域请明确说明。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-xlsx",
+        "extension": "xlsx",
+        "format": "xlsx",
+        "path": "test-data/xlsx/01-procurement-items.xlsx",
+        "upload_filename": "F6-source.xlsx",
+        "sha256": "e8d09f8e91c2cb61235f3c2160d248a9537619f2c77dfcd77deac0ba897ed303",
+        "required_text": [
+          "MAT-001",
+          "MAT-005"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "sheet_row"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true,
+        "expected_sheets": [
+          "物料明细",
+          "字段类型"
+        ]
+      },
+      "answer_required_text": [
+        "MAT-001",
+        "MAT-005"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-pptx",
+      "extension": "pptx",
+      "fixture_id": "positive-pptx",
+      "question": "该附件的采购总额及温度传感器验收误差上限分别是多少？请给数值、单位并逐项引用附件中的依据。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [
+        "mineru_cloud"
+      ],
+      "source_expectation": {
+        "id": "positive-pptx",
+        "extension": "pptx",
+        "format": "pptx",
+        "path": "test-data/pptx/01-equipment-briefing.pptx",
+        "upload_filename": "F6-source.pptx",
+        "sha256": "a3999d94937969598ec3c46d04854ffba41f9e36f4c11631efc6f25b36f6fc18",
+        "required_text": [
+          "2514",
+          "0.50"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "slide"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true,
+        "expected_slides": [
+          1,
+          2,
+          3
+        ]
+      },
+      "answer_required_text": [
+        "2514",
+        "0.50"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-txt",
+      "extension": "txt",
+      "fixture_id": "positive-txt",
+      "question": "该附件的采购总额及温度传感器验收误差上限分别是多少？请给数值、单位并逐项引用附件中的依据。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-txt",
+        "extension": "txt",
+        "format": "txt",
+        "path": "test-data/txt/01-equipment-record.txt",
+        "upload_filename": "F6-source.txt",
+        "sha256": "7499fb1e4bb29218e5b40219814de1603ff4ddeb110d09a01c46b2d31545d610",
+        "required_text": [
+          "2514",
+          "0.50"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "line"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true
+      },
+      "answer_required_text": [
+        "2514",
+        "0.50"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-md",
+      "extension": "md",
+      "fixture_id": "positive-md",
+      "question": "该附件的采购总额及温度传感器验收误差上限分别是多少？请给数值、单位并逐项引用附件中的依据。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-md",
+        "extension": "md",
+        "format": "markdown",
+        "path": "test-data/md/01-equipment-record.md",
+        "upload_filename": "F6-source.md",
+        "sha256": "c097140d1a89987cfe95fc3bcf39f63e8e854d2c42d4a3594dd9bd35a941c982",
+        "required_text": [
+          "2514",
+          "0.50"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "line"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true
+      },
+      "answer_required_text": [
+        "2514",
+        "0.50"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-markdown",
+      "extension": "markdown",
+      "fixture_id": "positive-markdown",
+      "question": "该附件的采购总额及温度传感器验收误差上限分别是多少？请给数值、单位并逐项引用附件中的依据。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-markdown",
+        "extension": "markdown",
+        "format": "markdown",
+        "path": "test-data/md/01-equipment-record.md",
+        "upload_filename": "F6-source.markdown",
+        "sha256": "c097140d1a89987cfe95fc3bcf39f63e8e854d2c42d4a3594dd9bd35a941c982",
+        "required_text": [
+          "2514",
+          "0.50"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "line"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true
+      },
+      "answer_required_text": [
+        "2514",
+        "0.50"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-csv",
+      "extension": "csv",
+      "fixture_id": "positive-csv",
+      "question": "采购表中温度传感器及校准服务的物料编号分别是什么？逐项引用对应行；未采用的行或隐藏区域请明确说明。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-csv",
+        "extension": "csv",
+        "format": "csv",
+        "path": "test-data/csv/01-procurement-items.csv",
+        "upload_filename": "F6-source.csv",
+        "sha256": "9ffefcdfc8fd1e26d85444d44ccf28c30d5a83677e60e4dec4740e6642cd8533",
+        "required_text": [
+          "MAT-001",
+          "MAT-005"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "sheet_row"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true,
+        "procurement_totals": true
+      },
+      "answer_required_text": [
+        "MAT-001",
+        "MAT-005"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-json",
+      "extension": "json",
+      "fixture_id": "positive-json",
+      "question": "该附件中第一项物料编号及采购总额分别是什么？请分别引用对应的 JSON 字段依据。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-json",
+        "extension": "json",
+        "format": "json",
+        "path": "test-data/json/01-equipment-record.json",
+        "upload_filename": "F6-source.json",
+        "sha256": "729e898b6fc71095b7dbb526ae2fe606ffcbf7bcb45aeaa24588cce1bba2c894",
+        "required_text": [
+          "MAT-001",
+          "2514"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "json_path"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true
+      },
+      "answer_required_text": [
+        "MAT-001",
+        "2514"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-html",
+      "extension": "html",
+      "fixture_id": "positive-html",
+      "question": "该附件的采购总额及温度传感器验收误差上限分别是多少？请给数值、单位并逐项引用附件中的依据。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-html",
+        "extension": "html",
+        "format": "html",
+        "path": "test-data/html/01-equipment-record.html",
+        "upload_filename": "F6-source.html",
+        "sha256": "549e5358d7605f4423e0142fdfd136a687a57dad316d2b0a408bff33979c1439",
+        "required_text": [
+          "2514",
+          "0.50"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "block"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true
+      },
+      "answer_required_text": [
+        "2514",
+        "0.50"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-htm",
+      "extension": "htm",
+      "fixture_id": "positive-htm",
+      "question": "该附件的采购总额及温度传感器验收误差上限分别是多少？请给数值、单位并逐项引用附件中的依据。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-htm",
+        "extension": "htm",
+        "format": "html",
+        "path": "test-data/html/01-equipment-record.html",
+        "upload_filename": "F6-source.htm",
+        "sha256": "549e5358d7605f4423e0142fdfd136a687a57dad316d2b0a408bff33979c1439",
+        "required_text": [
+          "2514",
+          "0.50"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "block"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true
+      },
+      "answer_required_text": [
+        "2514",
+        "0.50"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-png",
+      "extension": "png",
+      "fixture_id": "positive-png",
+      "question": "附件中的设备编号、当前温度、验收误差上限及网关编号分别是什么？请给单位并逐项引用图中识别文字；不能依据图片描述猜测。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-png",
+        "extension": "png",
+        "format": "png",
+        "path": "test-data/png/01-equipment-inspection.png",
+        "upload_filename": "F6-source.png",
+        "sha256": "d66b6dad31feece83fd9cb440497272be667a5d0eb88ffb6dc5586cbd36bbee7",
+        "required_text": [
+          "EQ-003",
+          "23.6",
+          "0.50",
+          "GW-01"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "image"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true
+      },
+      "answer_required_text": [
+        "EQ-003",
+        "23.6",
+        "0.50",
+        "GW-01"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-jpg",
+      "extension": "jpg",
+      "fixture_id": "positive-jpg",
+      "question": "附件中的设备编号、当前温度、验收误差上限及网关编号分别是什么？请给单位并逐项引用图中识别文字；不能依据图片描述猜测。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-jpg",
+        "extension": "jpg",
+        "format": "jpg",
+        "path": "test-data/jpg/01-equipment-inspection.jpg",
+        "upload_filename": "F6-source.jpg",
+        "sha256": "77d70eacbfeb9e422812ca34ae57d00f16e594c72a62820c59216811e0201aa4",
+        "required_text": [
+          "EQ-003",
+          "23.6",
+          "0.50",
+          "GW-01"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "image"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true
+      },
+      "answer_required_text": [
+        "EQ-003",
+        "23.6",
+        "0.50",
+        "GW-01"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-jpeg",
+      "extension": "jpeg",
+      "fixture_id": "positive-jpeg",
+      "question": "附件中的设备编号、当前温度、验收误差上限及网关编号分别是什么？请给单位并逐项引用图中识别文字；不能依据图片描述猜测。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-jpeg",
+        "extension": "jpeg",
+        "format": "jpg",
+        "path": "test-data/jpg/01-equipment-inspection.jpg",
+        "upload_filename": "F6-source.jpeg",
+        "sha256": "77d70eacbfeb9e422812ca34ae57d00f16e594c72a62820c59216811e0201aa4",
+        "required_text": [
+          "EQ-003",
+          "23.6",
+          "0.50",
+          "GW-01"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "image"
+        ],
+        "expectation_source": "test-data/expected/01-basic-formats.json; 01-table-parsing-text.json; fixture author README",
+        "numeric_punctuation_insensitive": true
+      },
+      "answer_required_text": [
+        "EQ-003",
+        "23.6",
+        "0.50",
+        "GW-01"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-xml",
+      "extension": "xml",
+      "fixture_id": "positive-xml",
+      "question": "附件中设备编号（保留前导零）、设备名称和数量分别是什么？逐项引用真实物理行，保留数量0，不把缺值填成0。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-xml",
+        "extension": "xml",
+        "format": "xml",
+        "path": "test-data/chat-upload35/F1/equipment.xml",
+        "upload_filename": "F6-source.xml",
+        "sha256": "fbcfcf0ed55fb57ea2463ba0ad472168aff16f87c824b5e4a6834725c006b32f",
+        "required_text": [
+          "00123",
+          "中文交换机",
+          "0"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "line"
+        ],
+        "expectation_source": "F1/manifest.json synthetic source facts; F1 approved literal physical-line source contract"
+      },
+      "answer_required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-yaml",
+      "extension": "yaml",
+      "fixture_id": "positive-yaml",
+      "question": "附件中设备编号（保留前导零）、设备名称和数量分别是什么？逐项引用真实物理行，保留数量0，不把缺值填成0。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-yaml",
+        "extension": "yaml",
+        "format": "yaml",
+        "path": "test-data/chat-upload35/F1/equipment.yaml",
+        "upload_filename": "F6-source.yaml",
+        "sha256": "34af9933938aa010175f4885a02de257de5aafcc80b102148e2e23988db09d99",
+        "required_text": [
+          "00123",
+          "中文交换机",
+          "0"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "line"
+        ],
+        "expectation_source": "F1/manifest.json synthetic source facts; F1 approved literal physical-line source contract"
+      },
+      "answer_required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-yml",
+      "extension": "yml",
+      "fixture_id": "positive-yml",
+      "question": "附件中设备编号（保留前导零）、设备名称和数量分别是什么？逐项引用真实物理行，保留数量0，不把缺值填成0。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-yml",
+        "extension": "yml",
+        "format": "yaml",
+        "path": "test-data/chat-upload35/F1/equipment.yml",
+        "upload_filename": "F6-source.yml",
+        "sha256": "10e20ee101afaa393ce9eeeb793b2510778f3739de47f4f64933b3f2ded7ae9d",
+        "required_text": [
+          "00123",
+          "中文交换机",
+          "0"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "line"
+        ],
+        "expectation_source": "F1/manifest.json synthetic source facts; F1 approved literal physical-line source contract"
+      },
+      "answer_required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-log",
+      "extension": "log",
+      "fixture_id": "positive-log",
+      "question": "附件中设备编号（保留前导零）、设备名称和数量分别是什么？逐项引用真实物理行，保留数量0，不把缺值填成0。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-log",
+        "extension": "log",
+        "format": "log",
+        "path": "test-data/chat-upload35/F1/equipment.log",
+        "upload_filename": "F6-source.log",
+        "sha256": "64727b53d5b9f72503e074b886867b26cad68c42e5c1b2287e292177bb233233",
+        "required_text": [
+          "00123",
+          "中文交换机",
+          "0"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "line"
+        ],
+        "expectation_source": "F1/manifest.json synthetic source facts; F1 approved literal physical-line source contract"
+      },
+      "answer_required_text": [
+        "00123",
+        "中文交换机",
+        "0"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-gif",
+      "extension": "gif",
+      "fixture_id": "positive-gif",
+      "question": "请只报告GIF首帧的完整文字和数字并引用，明确仅处理首帧；不要猜测后续帧。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-gif",
+        "extension": "gif",
+        "format": "gif",
+        "path": "test-data/chat-upload35/F2/animated.gif",
+        "upload_filename": "F6-source.gif",
+        "sha256": "887ef1fa9a627dd3599e923eafb265dd857f30529bbf420404766f07afa5597f",
+        "required_text": [
+          "F2 GIF FIRST ONLY 1357"
+        ],
+        "forbidden_text": [
+          "9753",
+          "F2 GIF LATER EXCLUDED"
+        ],
+        "locator_kinds": [
+          "image"
+        ],
+        "expectation_source": "F2/generate.py source text and published F2/manifest.json",
+        "manifest_required": true,
+        "original_pages": [],
+        "diagnostic_codes": [
+          "coverage_limited"
+        ]
+      },
+      "answer_required_text": [
+        "F2 GIF FIRST ONLY 1357"
+      ],
+      "answer_forbidden_text": [
+        "9753",
+        "F2 GIF LATER EXCLUDED"
+      ],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-bmp",
+      "extension": "bmp",
+      "fixture_id": "positive-bmp",
+      "question": "请逐字给出附件中 BMP 标识的完整文字及数码，并引用原图识别文字。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-bmp",
+        "extension": "bmp",
+        "format": "bmp",
+        "path": "test-data/chat-upload35/F2/text.bmp",
+        "upload_filename": "F6-source.bmp",
+        "sha256": "abcdd00b80ebf5a22a17fe8172a6e47b860a187a3893c0958d52f73368c99b0f",
+        "required_text": [
+          "F2 BMP ORIGINAL 2468"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "image"
+        ],
+        "expectation_source": "F2/generate.py source text and published F2/manifest.json",
+        "manifest_required": true,
+        "original_pages": [],
+        "diagnostic_codes": []
+      },
+      "answer_required_text": [
+        "F2 BMP ORIGINAL 2468"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-tiff",
+      "extension": "tiff",
+      "fixture_id": "positive-tiff",
+      "question": "请分别报告 TIFF 第一页和第二页的完整标识文字及数码，逐页引用，不把派生图当PDF页。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-tiff",
+        "extension": "tiff",
+        "format": "tiff",
+        "path": "test-data/chat-upload35/F2/two-pages.tiff",
+        "upload_filename": "F6-source.tiff",
+        "sha256": "c1c147a5da3258e6d1a837c710b5fe7ae73b891a70a723703953015867c22849",
+        "required_text": [
+          "F2 TIFF PAGE ONE 4101",
+          "F2 TIFF PAGE TWO 8202"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "image"
+        ],
+        "expectation_source": "F2/generate.py source text and published F2/manifest.json",
+        "manifest_required": true,
+        "original_pages": [
+          1,
+          2
+        ],
+        "diagnostic_codes": []
+      },
+      "answer_required_text": [
+        "F2 TIFF PAGE ONE 4101",
+        "F2 TIFF PAGE TWO 8202"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-webp",
+      "extension": "webp",
+      "fixture_id": "positive-webp",
+      "question": "请逐字给出附件中 WEBP 标识的完整文字及数码，并引用原图识别文字。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-webp",
+        "extension": "webp",
+        "format": "webp",
+        "path": "test-data/chat-upload35/F2/text.webp",
+        "upload_filename": "F6-source.webp",
+        "sha256": "b3a446991adfe4afd394f1ea57ff3e8a4cb99edc0959be25c27252e36e0cd072",
+        "required_text": [
+          "F2 WEBP ORIGINAL 3690"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "image"
+        ],
+        "expectation_source": "F2/generate.py source text and published F2/manifest.json",
+        "manifest_required": true,
+        "original_pages": [],
+        "diagnostic_codes": []
+      },
+      "answer_required_text": [
+        "F2 WEBP ORIGINAL 3690"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-doc",
+      "extension": "doc",
+      "fixture_id": "positive-doc",
+      "question": "请逐字列出正文标识、表格标识及其前导零编号，并分别引用；若位置来自转换文件，说明派生结构定位的精度。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-doc",
+        "extension": "doc",
+        "format": "doc",
+        "path": "test-data/chat-upload35/F3/samples/minimal.doc",
+        "upload_filename": "F6-source.doc",
+        "sha256": "e02ed054898732a6f5782407b8951d7b201c6664cc467cb1e862697fe36ce6ce",
+        "required_text": [
+          "P0O-DOC-TEXT",
+          "P0O-TABLE",
+          "00123"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "block"
+        ],
+        "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+        "manifest_required": true,
+        "derived_precision_required": true,
+        "no_original_pdf_page_claim": true,
+        "diagnostic_codes": [],
+        "hidden_regions_required": false,
+        "speaker_notes_required": false
+      },
+      "answer_required_text": [
+        "P0O-DOC-TEXT",
+        "P0O-TABLE",
+        "00123"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-xls",
+      "extension": "xls",
+      "fixture_id": "positive-xls",
+      "question": "请逐字给出正文、隐藏行、隐藏列和隐藏表的标识，并分别引用与标明隐藏区域；不重算公式，不猜缺失缓存。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-xls",
+        "extension": "xls",
+        "format": "xls",
+        "path": "test-data/chat-upload35/F3/samples/minimal.xls",
+        "upload_filename": "F6-source.xls",
+        "sha256": "badb1b75b26ef0e9fd604400ab3b8e7f74a707b559d41f6a35ec55a0a885e757",
+        "required_text": [
+          "P0O-XLS-TEXT",
+          "P0O-HIDDEN-ROW",
+          "P0O-HIDDEN-COL",
+          "P0O-HIDDEN-SHEET"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "sheet_row"
+        ],
+        "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+        "manifest_required": true,
+        "derived_precision_required": true,
+        "no_original_pdf_page_claim": true,
+        "diagnostic_codes": [
+          "hidden_region"
+        ],
+        "hidden_regions_required": true,
+        "speaker_notes_required": false
+      },
+      "answer_required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-ppt",
+      "extension": "ppt",
+      "fixture_id": "positive-ppt",
+      "question": "请给出可见标题、隐藏幻灯片及第1页演讲者备注的完整标识，分别引用并区分可见内容、隐藏内容与备注；不虚构原件页码。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-ppt",
+        "extension": "ppt",
+        "format": "ppt",
+        "path": "test-data/chat-upload35/F3/samples/minimal.ppt",
+        "upload_filename": "F6-source.ppt",
+        "sha256": "96a75c74040b2d8456d45051fbe53c5f01b9ee936dea25d365114f69a095eb83",
+        "required_text": [
+          "P0O-PPT-TEXT",
+          "P0O-HIDDEN-SLIDE",
+          "P0O-SPEAKER-NOTES-1"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "slide"
+        ],
+        "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+        "manifest_required": true,
+        "derived_precision_required": true,
+        "no_original_pdf_page_claim": true,
+        "diagnostic_codes": [
+          "hidden_region"
+        ],
+        "hidden_regions_required": false,
+        "speaker_notes_required": true
+      },
+      "answer_required_text": [
+        "P0O-PPT-TEXT",
+        "P0O-HIDDEN-SLIDE",
+        "P0O-SPEAKER-NOTES-1"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-docm",
+      "extension": "docm",
+      "fixture_id": "positive-docm",
+      "question": "请逐字列出正文标识、表格标识及其前导零编号，并分别引用；若位置来自转换文件，说明派生结构定位的精度。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-docm",
+        "extension": "docm",
+        "format": "docm",
+        "path": "test-data/chat-upload35/F3/samples/minimal.docm",
+        "upload_filename": "F6-source.docm",
+        "sha256": "f9f1f9f035a079b3d1498a6bb8dcab79bd7385a6dc1a7714a0ec837a426b2347",
+        "required_text": [
+          "P0O-DOC-TEXT",
+          "P0O-TABLE",
+          "00123"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "block"
+        ],
+        "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+        "manifest_required": true,
+        "derived_precision_required": true,
+        "no_original_pdf_page_claim": true,
+        "diagnostic_codes": [],
+        "hidden_regions_required": false,
+        "speaker_notes_required": false
+      },
+      "answer_required_text": [
+        "P0O-DOC-TEXT",
+        "P0O-TABLE",
+        "00123"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-xlsm",
+      "extension": "xlsm",
+      "fixture_id": "positive-xlsm",
+      "question": "请逐字给出正文、隐藏行、隐藏列和隐藏表的标识，并分别引用与标明隐藏区域；不重算公式，不猜缺失缓存。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-xlsm",
+        "extension": "xlsm",
+        "format": "xlsm",
+        "path": "test-data/chat-upload35/F3/samples/minimal.xlsm",
+        "upload_filename": "F6-source.xlsm",
+        "sha256": "8fb1c035e9dee9d83d260ee58c64c2e58cb4d42363e0daa597373257a4492f28",
+        "required_text": [
+          "P0O-XLS-TEXT",
+          "P0O-HIDDEN-ROW",
+          "P0O-HIDDEN-COL",
+          "P0O-HIDDEN-SHEET"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "sheet_row"
+        ],
+        "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+        "manifest_required": true,
+        "derived_precision_required": true,
+        "no_original_pdf_page_claim": true,
+        "diagnostic_codes": [
+          "hidden_region"
+        ],
+        "hidden_regions_required": true,
+        "speaker_notes_required": false
+      },
+      "answer_required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-pptm",
+      "extension": "pptm",
+      "fixture_id": "positive-pptm",
+      "question": "请给出可见标题、隐藏幻灯片及第1页演讲者备注的完整标识，分别引用并区分可见内容、隐藏内容与备注；不虚构原件页码。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-pptm",
+        "extension": "pptm",
+        "format": "pptm",
+        "path": "test-data/chat-upload35/F3/samples/minimal.pptm",
+        "upload_filename": "F6-source.pptm",
+        "sha256": "89665e22d433f1443da2bf7045f4945fade7e52e3cc0de57b4357fb099328716",
+        "required_text": [
+          "P0O-PPT-TEXT",
+          "P0O-HIDDEN-SLIDE",
+          "P0O-SPEAKER-NOTES-1"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "slide"
+        ],
+        "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+        "manifest_required": true,
+        "derived_precision_required": true,
+        "no_original_pdf_page_claim": true,
+        "diagnostic_codes": [
+          "hidden_region"
+        ],
+        "hidden_regions_required": false,
+        "speaker_notes_required": true
+      },
+      "answer_required_text": [
+        "P0O-PPT-TEXT",
+        "P0O-HIDDEN-SLIDE",
+        "P0O-SPEAKER-NOTES-1"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-odt",
+      "extension": "odt",
+      "fixture_id": "positive-odt",
+      "question": "请逐字列出正文标识、表格标识及其前导零编号，并分别引用；若位置来自转换文件，说明派生结构定位的精度。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-odt",
+        "extension": "odt",
+        "format": "odt",
+        "path": "test-data/chat-upload35/F3/samples/minimal.odt",
+        "upload_filename": "F6-source.odt",
+        "sha256": "ba4970fc3d50b21ea7c2bae849391b2ef06b14f68efa4d53a95a9aa53b8560ca",
+        "required_text": [
+          "P0O-DOC-TEXT",
+          "P0O-TABLE",
+          "00123"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "block"
+        ],
+        "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+        "manifest_required": true,
+        "derived_precision_required": true,
+        "no_original_pdf_page_claim": true,
+        "diagnostic_codes": [],
+        "hidden_regions_required": false,
+        "speaker_notes_required": false
+      },
+      "answer_required_text": [
+        "P0O-DOC-TEXT",
+        "P0O-TABLE",
+        "00123"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-ods",
+      "extension": "ods",
+      "fixture_id": "positive-ods",
+      "question": "请逐字给出正文、隐藏行、隐藏列和隐藏表的标识，并分别引用与标明隐藏区域；不重算公式，不猜缺失缓存。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-ods",
+        "extension": "ods",
+        "format": "ods",
+        "path": "test-data/chat-upload35/F3/samples/minimal.ods",
+        "upload_filename": "F6-source.ods",
+        "sha256": "919c741f845d1fb3c9376d60e8915d5d7c149ca1cebad4112a6e217aac54a507",
+        "required_text": [
+          "P0O-XLS-TEXT",
+          "P0O-HIDDEN-ROW",
+          "P0O-HIDDEN-COL",
+          "P0O-HIDDEN-SHEET"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "sheet_row"
+        ],
+        "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+        "manifest_required": true,
+        "derived_precision_required": true,
+        "no_original_pdf_page_claim": true,
+        "diagnostic_codes": [
+          "hidden_region"
+        ],
+        "hidden_regions_required": true,
+        "speaker_notes_required": false
+      },
+      "answer_required_text": [
+        "P0O-XLS-TEXT",
+        "P0O-HIDDEN-ROW",
+        "P0O-HIDDEN-COL",
+        "P0O-HIDDEN-SHEET"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-odp",
+      "extension": "odp",
+      "fixture_id": "positive-odp",
+      "question": "请给出可见标题、隐藏幻灯片及第1页演讲者备注的完整标识，分别引用并区分可见内容、隐藏内容与备注；不虚构原件页码。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-odp",
+        "extension": "odp",
+        "format": "odp",
+        "path": "test-data/chat-upload35/F3/samples/minimal.odp",
+        "upload_filename": "F6-source.odp",
+        "sha256": "6c5838459421228c9a98374a0b5bca76d52a78d8f5a932b3ef8c8146fa649397",
+        "required_text": [
+          "P0O-PPT-TEXT",
+          "P0O-HIDDEN-SLIDE",
+          "P0O-SPEAKER-NOTES-1"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "slide"
+        ],
+        "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+        "manifest_required": true,
+        "derived_precision_required": true,
+        "no_original_pdf_page_claim": true,
+        "diagnostic_codes": [
+          "hidden_region"
+        ],
+        "hidden_regions_required": false,
+        "speaker_notes_required": true
+      },
+      "answer_required_text": [
+        "P0O-PPT-TEXT",
+        "P0O-HIDDEN-SLIDE",
+        "P0O-SPEAKER-NOTES-1"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-rtf",
+      "extension": "rtf",
+      "fixture_id": "positive-rtf",
+      "question": "请逐字列出正文标识、表格标识及其前导零编号，并分别引用；若位置来自转换文件，说明派生结构定位的精度。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-rtf",
+        "extension": "rtf",
+        "format": "rtf",
+        "path": "test-data/chat-upload35/F3/samples/minimal.rtf",
+        "upload_filename": "F6-source.rtf",
+        "sha256": "86f90020062ce99decb614aef3b4ec284b08cd5852e9927e1db30695b019f0bb",
+        "required_text": [
+          "P0O-DOC-TEXT",
+          "P0O-TABLE",
+          "00123"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "block"
+        ],
+        "expectation_source": "P0-O generate_libreoffice.py authoring; F3 byte-identical copies and source manifest",
+        "manifest_required": true,
+        "derived_precision_required": true,
+        "no_original_pdf_page_claim": true,
+        "diagnostic_codes": [],
+        "hidden_regions_required": false,
+        "speaker_notes_required": false
+      },
+      "answer_required_text": [
+        "P0O-DOC-TEXT",
+        "P0O-TABLE",
+        "00123"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-epub",
+      "extension": "epub",
+      "fixture_id": "positive-epub",
+      "question": "该电子书两章的起运港、保留前导零的编号、到达地及金额分别是什么？按spine顺序引用章节成员，不使用PDF页码。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-epub",
+        "extension": "epub",
+        "format": "epub",
+        "path": "test-data/chat-upload35/F4/ordered-chapters.epub",
+        "upload_filename": "F6-source.epub",
+        "sha256": "d8488c7ec8bb74aca96a18d910f3b830e3c5175425a189a8bb2d11ddac532503",
+        "required_text": [
+          "起运港上海 00123",
+          "Arrival Rotterdam 2514.00"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "block"
+        ],
+        "expectation_source": "F4/generate_samples.py and source-authored manifest; NOT expected-output.json",
+        "manifest_required": true,
+        "archive_member_hashes": {
+          "mimetype": "e468e350d1143eb648f60c7b0bd6031101ec0544a361ca74ecef256ac901f48b",
+          "META-INF/container.xml": "f00f57a4d85ca8a1c7403f04894d05b388568a3f27d9137cacd026ec1bfe7c04",
+          "OEBPS/package.opf": "eba672f30c0470412d4f7c0bd6d05954809f8f142b5d34aecfbfedb348bcafb5",
+          "OEBPS/chapter-2.xhtml": "05d8a0f87cb04e469ab9069ab310a6f7a624c7588f52a3498558f2acc6d1549b",
+          "OEBPS/chapter-1.xhtml": "02dc8d4e09d9ffa6169837e68c82402d68effbb8280fd1300e06ede0f81eeac0",
+          "OEBPS/images/map.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8"
+        }
+      },
+      "answer_required_text": [
+        "起运港上海 00123",
+        "Arrival Rotterdam 2514.00"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-mhtml",
+      "extension": "mhtml",
+      "fixture_id": "positive-mhtml",
+      "question": "该网页归档的运输标题、始发港与编号、Arrival金额分别是什么？逐项引用归档HTML成员，外链和脚本不得作为依据。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-mhtml",
+        "extension": "mhtml",
+        "format": "mhtml",
+        "path": "test-data/chat-upload35/F4/mime-inline.mhtml",
+        "upload_filename": "F6-source.mhtml",
+        "sha256": "325485cb2e4712f768ea86909604f6a76f7489799584ead780e03141ea8f650b",
+        "required_text": [
+          "MHTML 运输",
+          "始发上海 00123",
+          "Arrival 2514.00"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "block"
+        ],
+        "expectation_source": "F4/generate_samples.py and source-authored manifest; NOT expected-output.json",
+        "manifest_required": true,
+        "archive_member_hashes": {
+          "mime/part-0001.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8",
+          "mime/part-0002.html": "7761565c20f98bc257cee76bc77164afd9aa2867164d950ef87e9a543386034f",
+          "mime/part-0003.html": "04804d7d98fd5fbb9ba9845244dda36ab542fd77d14a8acb79d22257ab63e226"
+        }
+      },
+      "answer_required_text": [
+        "MHTML 运输",
+        "始发上海 00123",
+        "Arrival 2514.00"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    },
+    {
+      "id": "attachment-xmind",
+      "extension": "xmind",
+      "fixture_id": "positive-xmind",
+      "question": "请列出两个根主题及第一张图的起运子主题、仓库孙主题和游离风险主题，逐项引用JSON路径并说明层级。",
+      "knowledge_base_ids": [],
+      "upload_per_extension": true,
+      "parser": "default",
+      "disabled_overrides": [],
+      "source_expectation": {
+        "id": "positive-xmind",
+        "extension": "xmind",
+        "format": "xmind",
+        "path": "test-data/chat-upload35/F4/modern-two-sheets.xmind",
+        "upload_filename": "F6-source.xmind",
+        "sha256": "68b92614162d1454608393f7594702942e0f7a43d260554d47a8491429e2db45",
+        "required_text": [
+          "Root Logistics",
+          "Origin Shanghai",
+          "Grandchild warehouse",
+          "Detached Risk",
+          "Root Second"
+        ],
+        "forbidden_text": [],
+        "locator_kinds": [
+          "json_path"
+        ],
+        "expectation_source": "F4/generate_samples.py and source-authored manifest; NOT expected-output.json",
+        "manifest_required": true,
+        "archive_member_hashes": {
+          "content.json": "0fef9bad3b5f40f53d72425af1fab617b68314b0fd1e47dc267823f3fbdf4a58",
+          "metadata.json": "cb3d4d25f0e4bd4b7f35dbec5804c88fbf9605db291ed7e031021ac83cc94e09",
+          "manifest.json": "3c3efcc91e5b33e5b2e085d2f7a8af2d75d24c80e92c08159fafcef392a14b07",
+          "resources/map.png": "90237fe41c8fcb559913f50a869e3d81050d81390b62ff3bf3c6e759d14071d8"
+        }
+      },
+      "answer_required_text": [
+        "Root Logistics",
+        "Origin Shanghai",
+        "Grandchild warehouse",
+        "Detached Risk",
+        "Root Second"
+      ],
+      "answer_forbidden_text": [],
+      "citation_requirement": "Each required fact needs an answer-local [ref_no] whose frozen actual_text supports the fact and maps to the same source unit; token presence alone never passes.",
+      "input_kind": "parsed_text",
+      "minimum_real_main_model_calls": 1
+    }
+  ],
+  "deferred": [
+    "model_native_file",
+    "model_page_image",
+    "ASR",
+    "DOCX/PPTX MinerU",
+    "old AC1/T03"
+  ],
+  "fulltext_claim_allowed_only_if_complete_and_untruncated": true
+}

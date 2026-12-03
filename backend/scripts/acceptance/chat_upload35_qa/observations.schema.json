@@ -1,0 +1,926 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AC-C local observations v1, not public Q2 wire",
+  "description": "capabilities.json plus <run_id>.json. Each blob wraps literal UTF8 JSON receipt bytes and matching SHA256. Decoded receipts use matching $defs and runtime scope. Semantic review may be absent during collection; normalization/check stays blocked. Runtime validates all cross-object identities, offsets and hashes without a new JSON-schema dependency.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/capabilities"
+    },
+    {
+      "$ref": "#/$defs/run_observations"
+    }
+  ],
+  "$defs": {
+    "blob": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "body_base64": {
+          "type": "string",
+          "contentEncoding": "base64"
+        }
+      },
+      "required": [
+        "sha256",
+        "body_base64"
+      ],
+      "additionalProperties": true
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "profile": {
+          "const": "ac-c-observations-v1"
+        },
+        "provenance": {
+          "const": "live_observation"
+        },
+        "coordinator_message_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "integration_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "namespaces": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bucket": {
+              "type": "string",
+              "minLength": 1
+            },
+            "collection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "queue": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "database",
+            "bucket",
+            "collection",
+            "queue"
+          ],
+          "additionalProperties": true
+        },
+        "hooks": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 6,
+          "items": {
+            "enum": [
+              "model_boundary",
+              "retrieval",
+              "database",
+              "source_context",
+              "semantic_review",
+              "artifacts"
+            ]
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "profile",
+        "provenance",
+        "coordinator_message_id",
+        "integration_commit",
+        "namespaces",
+        "hooks"
+      ],
+      "additionalProperties": true
+    },
+    "run_observations": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "profile": {
+          "const": "ac-c-observations-v1"
+        },
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "model_receipts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/blob"
+          }
+        },
+        "retrieval_receipt": {
+          "$ref": "#/$defs/blob"
+        },
+        "database_receipt": {
+          "$ref": "#/$defs/blob"
+        },
+        "source_context_receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blob"
+          }
+        },
+        "artifact_receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blob"
+          }
+        },
+        "semantic_review_receipt": {
+          "$ref": "#/$defs/blob"
+        }
+      },
+      "required": [
+        "schema_version",
+        "profile",
+        "run_id",
+        "model_receipts",
+        "retrieval_receipt",
+        "database_receipt",
+        "source_context_receipts",
+        "artifact_receipts"
+      ],
+      "additionalProperties": true
+    },
+    "model_invocation": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "integration_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "namespaces": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bucket": {
+              "type": "string",
+              "minLength": 1
+            },
+            "collection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "queue": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "database",
+            "bucket",
+            "collection",
+            "queue"
+          ],
+          "additionalProperties": true
+        },
+        "coordinator_message_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "enum": [
+            "live_model_boundary",
+            "synthetic_model_boundary"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "model_invocation"
+        },
+        "invocation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "endpoint_host": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "name",
+            "endpoint_host"
+          ],
+          "additionalProperties": true
+        },
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "enum": [
+                  "system",
+                  "user",
+                  "assistant"
+                ]
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "role",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "logical_messages_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "logical_messages_bytes_base64": {
+          "type": "string",
+          "contentEncoding": "base64"
+        },
+        "captured_before_model_call": {
+          "const": true
+        },
+        "capture_phase": {
+          "const": "before_invoke"
+        },
+        "invoked": {
+          "const": true
+        },
+        "request_body_base64": {
+          "type": "string",
+          "contentEncoding": "base64"
+        },
+        "request_body_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "session_id",
+        "integration_commit",
+        "namespaces",
+        "coordinator_message_id",
+        "provenance",
+        "observed_at",
+        "kind",
+        "invocation_id",
+        "model",
+        "messages",
+        "logical_messages_sha256",
+        "logical_messages_bytes_base64",
+        "captured_before_model_call",
+        "capture_phase",
+        "invoked"
+      ],
+      "additionalProperties": true
+    },
+    "retrieval": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "integration_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "namespaces": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bucket": {
+              "type": "string",
+              "minLength": 1
+            },
+            "collection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "queue": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "database",
+            "bucket",
+            "collection",
+            "queue"
+          ],
+          "additionalProperties": true
+        },
+        "coordinator_message_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "enum": [
+            "live_observation",
+            "synthetic_observation"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "retrieval"
+        },
+        "kb_retrieval_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "embedding_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vector_search_calls": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "session_id",
+        "integration_commit",
+        "namespaces",
+        "coordinator_message_id",
+        "provenance",
+        "observed_at",
+        "kind",
+        "kb_retrieval_calls",
+        "embedding_calls",
+        "vector_search_calls"
+      ],
+      "additionalProperties": true
+    },
+    "database": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "integration_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "namespaces": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bucket": {
+              "type": "string",
+              "minLength": 1
+            },
+            "collection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "queue": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "database",
+            "bucket",
+            "collection",
+            "queue"
+          ],
+          "additionalProperties": true
+        },
+        "coordinator_message_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "enum": [
+            "live_observation",
+            "synthetic_observation"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "database"
+        },
+        "before": {
+          "type": "object",
+          "properties": {
+            "document_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "hidden_kb_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "document_ids",
+            "hidden_kb_ids"
+          ],
+          "additionalProperties": true
+        },
+        "after": {
+          "type": "object",
+          "properties": {
+            "document_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "hidden_kb_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "document_ids",
+            "hidden_kb_ids"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "session_id",
+        "integration_commit",
+        "namespaces",
+        "coordinator_message_id",
+        "provenance",
+        "observed_at",
+        "kind",
+        "before",
+        "after"
+      ],
+      "additionalProperties": true
+    },
+    "source_context": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "integration_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "namespaces": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bucket": {
+              "type": "string",
+              "minLength": 1
+            },
+            "collection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "queue": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "database",
+            "bucket",
+            "collection",
+            "queue"
+          ],
+          "additionalProperties": true
+        },
+        "coordinator_message_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "enum": [
+            "live_observation",
+            "synthetic_observation"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "source_context"
+        },
+        "attachment_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "generation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bundle": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "content_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "locations": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "units": {
+              "type": "array"
+            },
+            "segments": {
+              "type": "array"
+            },
+            "diagnostics": {
+              "type": "array"
+            },
+            "resources": {
+              "type": "array"
+            },
+            "manifest": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "text",
+            "content_hash",
+            "locations",
+            "units",
+            "segments",
+            "diagnostics",
+            "resources",
+            "manifest"
+          ],
+          "additionalProperties": true
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "session_id",
+        "integration_commit",
+        "namespaces",
+        "coordinator_message_id",
+        "provenance",
+        "observed_at",
+        "kind",
+        "attachment_id",
+        "attempt_id",
+        "generation_id",
+        "source_hash",
+        "bundle"
+      ],
+      "additionalProperties": true
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "integration_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "namespaces": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bucket": {
+              "type": "string",
+              "minLength": 1
+            },
+            "collection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "queue": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "database",
+            "bucket",
+            "collection",
+            "queue"
+          ],
+          "additionalProperties": true
+        },
+        "coordinator_message_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "enum": [
+            "live_observation",
+            "synthetic_observation"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "artifact"
+        },
+        "attachment_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "generation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "body_base64": {
+          "type": "string",
+          "contentEncoding": "base64"
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "session_id",
+        "integration_commit",
+        "namespaces",
+        "coordinator_message_id",
+        "provenance",
+        "observed_at",
+        "kind",
+        "attachment_id",
+        "attempt_id",
+        "generation_id",
+        "source_hash",
+        "name",
+        "sha256",
+        "body_base64"
+      ],
+      "additionalProperties": true
+    },
+    "semantic_review": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "integration_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "namespaces": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bucket": {
+              "type": "string",
+              "minLength": 1
+            },
+            "collection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "queue": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "database",
+            "bucket",
+            "collection",
+            "queue"
+          ],
+          "additionalProperties": true
+        },
+        "coordinator_message_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "enum": [
+            "live_observation",
+            "synthetic_observation"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "semantic_review"
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail",
+            "blocked"
+          ]
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fact_support": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source_phrase",
+              "answer_quote",
+              "ref_no"
+            ],
+            "properties": {
+              "source_phrase": {
+                "type": "string",
+                "minLength": 1
+              },
+              "answer_quote": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ref_no": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "session_id",
+        "integration_commit",
+        "namespaces",
+        "coordinator_message_id",
+        "provenance",
+        "observed_at",
+        "kind",
+        "verdict",
+        "reviewer",
+        "notes"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

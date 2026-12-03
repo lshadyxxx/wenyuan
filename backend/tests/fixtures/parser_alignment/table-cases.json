@@ -1,0 +1,87 @@
+[
+  {
+    "id": "td-unicode",
+    "html": "<table><tr><td>SKU</td><td>价格</td></tr><tr><td>A😀01</td><td>12.50</td></tr></table>",
+    "expected": "\n\n|      |       |\n|------|-------|\n| SKU  | 价格    |\n| A😀01 | 12.50 |\n\n"
+  },
+  {
+    "id": "th-alignment",
+    "html": "<table><tr><th align=\"left\">SKU</th><th align=\"right\">Price</th><th align=\"center\">单位</th></tr><tr><td>ABCD</td><td>12.50</td><td>USD</td></tr></table>",
+    "expected": "\n\n| SKU  | Price | 单位  |\n|:-----|------:|:---:|\n| ABCD | 12.50 | USD |\n\n"
+  },
+  {
+    "id": "thead-priority",
+    "html": "<table><tr><td>first</td></tr><thead><tr><td>header</td></tr></thead><tr><td>last</td></tr></table>",
+    "expected": "\n\n| header |\n|--------|\n| first  |\n| last   |\n\n"
+  },
+  {
+    "id": "ragged",
+    "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>one</td></tr><tr><td>x</td><td>y</td><td>z</td></tr></table>",
+    "expected": "\n\n| A   | B |   |\n|-----|---|---|\n| one |   |   |\n| x   | y | z |\n\n"
+  },
+  {
+    "id": "caption",
+    "html": "<table><caption>价格 😀</caption><tr><td>A</td></tr><tr><td>B</td></tr></table>",
+    "expected": "\n\n|   |\n|---|\n| A |\n| B |\n\n价格 😀\n\n"
+  },
+  {
+    "id": "inline",
+    "html": "<table><tr><th>内容</th></tr><tr><td><strong>强调</strong> <em>词</em> <code>a|b</code> <a href=\"https://example.com\">链接</a> <img src=\"images/a.png\" alt=\"图\"/></td></tr></table>",
+    "expected": "\n\n| 内容                                                            |\n|---------------------------------------------------------------|\n| **强调** *词* `a|b` [链接](https://example.com) ![图](images/a.png) |\n\n"
+  },
+  {
+    "id": "escape",
+    "html": "<table><tr><td>ab_cd*ef [x] \\pipe | &lt;value&gt; &amp; a~b</td></tr></table>",
+    "expected": "\n\n|                                               |\n|-----------------------------------------------|\n| ab\\_cd\\*ef \\[x] \\\\pipe \\| &lt;value&gt; & a~b |\n\n"
+  },
+  {
+    "id": "br",
+    "html": "<table style=\"width:50%\"><tr><td>one<br>two</td></tr></table>",
+    "expected": "\n\n<table>\n<tr><td>one<br>two</td></tr></table>\n\n"
+  },
+  {
+    "id": "paragraphs",
+    "html": "<table><tr><td><p>one</p><p>two</p></td></tr></table>",
+    "expected": "\n\n<table>\n<tr><td><p>one</p><p>two</p></td></tr></table>\n\n"
+  },
+  {
+    "id": "list",
+    "html": "<table><tr><td><ul><li>A</li></ul></td></tr></table>",
+    "expected": "\n\n<table>\n<tr><td><ul><li>A</li></ul></td></tr></table>\n\n"
+  },
+  {
+    "id": "spans",
+    "html": "<table class=\"layout\"><tr><td colspan=\"2\">合计</td></tr><tr><td>USD</td><td>12.50</td></tr></table>",
+    "expected": "\n\n<table>\n<tr><td colspan=\"2\">合计</td></tr>\n<tr><td>USD</td><td>12.50</td></tr></table>\n\n"
+  },
+  {
+    "id": "empty",
+    "html": "<table><tr><td></td></tr></table>",
+    "expected": "\n\n|   |\n|---|\n|   |\n\n"
+  },
+  {
+    "id": "empty-table",
+    "html": "<table></table>",
+    "expected": "\n\n<table></table>\n\n"
+  },
+  {
+    "id": "markdown-image",
+    "html": "<table><tr><td>![图](images/a.png)</td></tr></table>",
+    "expected": "\n\n|                     |\n|---------------------|\n| ![图](images/a.png) |\n\n"
+  },
+  {
+    "id": "bold-italic",
+    "html": "<table><tr><th><i>abc</i></th></tr><tr><td><b>x</b> <s>y</s> <sup>2</sup></td></tr></table>",
+    "expected": "\n\n| *abc*     |\n|-----------|\n| **x** y 2 |\n\n"
+  },
+  {
+    "id": "whitespace",
+    "html": "<table><tr><td>one  two\nthree</td><td><span> a </span>  b </td></tr></table>",
+    "expected": "\n\n|               |     |\n|---------------|-----|\n| one two three | a b |\n\n"
+  },
+  {
+    "id": "presentation",
+    "html": "<table role=\"presentation\"><tr><td>one</td></tr></table>",
+    "expected": "\n\n<table role=\"presentation\">\n<tr><td>one</td></tr></table>\n\n"
+  }
+]

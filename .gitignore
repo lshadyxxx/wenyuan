@@ -1,0 +1,39 @@
+# Frontend dependencies, builds and interrupted installation artifacts
+node_modules/
+node_modules.incomplete/
+package-lock.incomplete.json
+dist/
+.vite/
+*.log
+*.local
+
+# Local credentials and configuration; sanitized examples remain versioned
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+
+# Local editor state and disposable acceptance artifacts
+.idea/
+.vscode/
+.scratch/
+artifacts/
+
+# Log-format test inputs are source fixtures, not runtime logs.
+!test-data/chat-upload35/F1/*.log

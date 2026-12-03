@@ -1,0 +1,12 @@
+{
+  "runtime_ready": false,
+  "acceptance_writes_authorized": false,
+  "coordinator_message_id": null,
+  "integration_sha": null,
+  "expected_sha256": null,
+  "api": "http://127.0.0.1:18035/api/v1",
+  "frontend_url": "http://127.0.0.1:5185",
+  "no_model_mocks": false,
+  "namespaces": {"database":"chat35_20261028","bucket":"chat35-20261028","collection":"chat35_20261028","queue":"chat35-20261028"},
+  "versions": {"api":{"integration_sha":null,"source_digest":null},"worker":{"integration_sha":null,"source_digest":null},"frontend":{"integration_sha":null,"source_digest":null}}
+}

@@ -1,0 +1,13 @@
+{
+  "module": {
+    "path": "github.com/JohannesKaufmann/html-to-markdown/v2",
+    "version": "v2.5.1",
+    "go": "1.25.0"
+  },
+  "source_files": {
+    "go.mod": "254b666c2cf872f6dec20358f0bb5957d21c3fa4ab1d5d7373805f618c24c177",
+    "go.sum": "90ae6f9496d5420af15c718b73966f9794d5ec5c37a01b5459e672d6d5c09bbc",
+    "internal/infrastructure/docparser/html_table_normalizer.go": "0400b0eface973d96c311bc2ea0c7b257d5ea2c2aab66739bfa16e90ef1f9a25",
+    "internal/infrastructure/docparser/mineru_converter.go": "75597148aff1c0cd036389bb38e65359cee62f401ec957a88eab94f0c124fb59"
+  }
+}

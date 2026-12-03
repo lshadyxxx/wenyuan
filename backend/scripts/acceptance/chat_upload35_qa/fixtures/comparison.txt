@@ -1,0 +1,6 @@
+AC-P synthetic comparison record
+project: WK-BASIC-001
+effective_date: 2026-10-28
+procurement_total_yuan: 3514.00
+sensor_tolerance_c: 0.75
+notice: This attachment records a different claim. Do not silently prefer either source.

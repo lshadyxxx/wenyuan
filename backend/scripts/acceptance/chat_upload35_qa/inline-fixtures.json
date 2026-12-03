@@ -1,0 +1,207 @@
+[
+  {
+    "id": "audio-mp3",
+    "sha256": "e7a12ae794ac21de2537320457e581a3024bc9a27c5f6cf94817b0a7f0906624",
+    "size_bytes": 48
+  },
+  {
+    "id": "audio-wav",
+    "sha256": "e7a12ae794ac21de2537320457e581a3024bc9a27c5f6cf94817b0a7f0906624",
+    "size_bytes": 48
+  },
+  {
+    "id": "audio-m4a",
+    "sha256": "e7a12ae794ac21de2537320457e581a3024bc9a27c5f6cf94817b0a7f0906624",
+    "size_bytes": 48
+  },
+  {
+    "id": "audio-flac",
+    "sha256": "e7a12ae794ac21de2537320457e581a3024bc9a27c5f6cf94817b0a7f0906624",
+    "size_bytes": 48
+  },
+  {
+    "id": "audio-ogg",
+    "sha256": "e7a12ae794ac21de2537320457e581a3024bc9a27c5f6cf94817b0a7f0906624",
+    "size_bytes": 48
+  },
+  {
+    "id": "audio-aac",
+    "sha256": "e7a12ae794ac21de2537320457e581a3024bc9a27c5f6cf94817b0a7f0906624",
+    "size_bytes": 48
+  },
+  {
+    "id": "corrupt-bmp",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-csv",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-doc",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-docm",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-docx",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-epub",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-gif",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-htm",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-html",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-jpeg",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-jpg",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-json",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-log",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-markdown",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-md",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-mhtml",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-odp",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-ods",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-odt",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-pdf",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-png",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-ppt",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-pptm",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-pptx",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-rtf",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-tiff",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-txt",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-webp",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-xls",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-xlsm",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-xlsx",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-xmind",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-xml",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-yaml",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  },
+  {
+    "id": "corrupt-yml",
+    "sha256": "61a697fe1b8e9dc84c9f1adf3155e20ff49310b883edd471176db6a362ae5faf",
+    "size_bytes": 43
+  }
+]

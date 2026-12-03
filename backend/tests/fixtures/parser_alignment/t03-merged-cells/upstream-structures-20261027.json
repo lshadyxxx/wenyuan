@@ -1,0 +1,134 @@
+{
+  "synthetic": true,
+  "verified_at": "2026-10-27",
+  "input_sha256": "327ac5eb364166cc089a70f23ecf6c81737cf1b97e43c76ccd9ec353e23e375e",
+  "provider_origin_sha256": "0680eccb944695e9a6fefa2fd9f889a2117fa04a4fb2bbe54cda22e79803a214",
+  "raw_zip_sha256": "037fa0ffe2b4bbe78ad37b35bbd3810324be249d193ca551df9640cb4090bf14",
+  "entries": [
+    {
+      "name": "ba19c5a5-50ef-47ba-b26d-1c0a85a6c2c2_content_list_v2.json",
+      "bytes": 28151,
+      "sha256": "8756c471dd95ecb846ae11065f7164810a044b303245cce6463e40892833ca33",
+      "has_eq001": true,
+      "has_room_a": true
+    },
+    {
+      "name": "ba19c5a5-50ef-47ba-b26d-1c0a85a6c2c2_content_list.json",
+      "bytes": 19100,
+      "sha256": "4b105bb2c9141ea8a299d8b601158d63dc416bb866a42617aa5cef41de12ee9e",
+      "has_eq001": true,
+      "has_room_a": true
+    },
+    {
+      "name": "ba19c5a5-50ef-47ba-b26d-1c0a85a6c2c2_origin.pdf",
+      "bytes": 70297,
+      "sha256": "0680eccb944695e9a6fefa2fd9f889a2117fa04a4fb2bbe54cda22e79803a214"
+    },
+    {
+      "name": "full.md",
+      "bytes": 10493,
+      "sha256": "40dc8303d226c040258c984464b21d9d319a79769d22911840957cf903192606",
+      "has_eq001": true,
+      "has_room_a": true
+    },
+    {
+      "name": "layout.json",
+      "bytes": 123797,
+      "sha256": "9de382603173668ac2ca0b7f91f03b0b589a1d2ad7e1d7efd6802f3585d22a76",
+      "has_eq001": true,
+      "has_room_a": true
+    },
+    {
+      "name": "ba19c5a5-50ef-47ba-b26d-1c0a85a6c2c2_model.json",
+      "bytes": 26022,
+      "sha256": "7d82083eb376762e783d65facd6c0953b4050df31905d1a5d9e640e9f3b9b2dc",
+      "has_eq001": true,
+      "has_room_a": true
+    },
+    {
+      "name": "images/227d3146219a28f409190cfc0fa330ebe736ea6744c94158551e0d6380c8dbe9.jpg",
+      "bytes": 61846,
+      "sha256": "44897d6d9d4880861744e5d1fa03fcb7c1cb5aba3a10f11eb8a72b7e66d66ba4"
+    },
+    {
+      "name": "images/9ec2a97860aefab873db194150c7a83cf479ecfd852d2f1308d03fcb42c8b605.jpg",
+      "bytes": 193659,
+      "sha256": "6842b88c9b4f0d2f2461e6e66954c8d6b21fb7b3e125a7f6b09ab69e6e48d654"
+    },
+    {
+      "name": "images/8d7446fceaef7c53c5780231379eb48243ce8bdbfb076ea6320a558f631db34a.jpg",
+      "bytes": 76844,
+      "sha256": "f403296036985ff714579b84e6df8bd8c56d73d14de7fd1746a1e13791362a07"
+    },
+    {
+      "name": "images/ea6e1f4902c19c1be7e614a9f319312c7c10783c7adb1765bfa33786c5997737.jpg",
+      "bytes": 32490,
+      "sha256": "0958824f9f15ec649b41e48db190f15a466f36b729d860f7b1ecf8fc3be72e53"
+    },
+    {
+      "name": "images/48d2454b51eb6e2d9dd9ff96f4345109307518464852e7f24df3f90f7c595ad9.jpg",
+      "bytes": 244818,
+      "sha256": "6c56a022dd9078aa07f0cc87cecca445d1d876c997819acdc1d4e5ee817af578"
+    },
+    {
+      "name": "images/505862559c1e10b6672b425d15078e8f33942e0e42c0372a11ba6fbefc1ea87c.jpg",
+      "bytes": 67729,
+      "sha256": "a7b82e02e7b6b06c3a8273aeff0fdb28267b05b9b4f714f6db8e27929e97efbf"
+    },
+    {
+      "name": "images/e6f98d855d083907a0f78774ca64da1fbbc300e18878565edc1cc34a5eeddabf.jpg",
+      "bytes": 63796,
+      "sha256": "f3806624b78fe1eb739cad018ee3f9a70395ff9edd31cd0d00b0c5eb62b6b918"
+    }
+  ],
+  "tables": [
+    {
+      "entry": "ba19c5a5-50ef-47ba-b26d-1c0a85a6c2c2_content_list_v2.json",
+      "path": "/1/3/content/html",
+      "table": "<table><tr><td>位置</td><td>设备名称</td><td>资产编号</td><td>检查结果</td><td>处理说明</td></tr><tr><td></td><td>UPS 电源</td><td>EQ-001</td><td>正常</td><td>自检通过,无需处理</td></tr><tr><td>机房A</td><td>机柜温控器</td><td>EQ-002</td><td>待复查</td><td>读数偏高,安排复测</td></tr><tr><td></td><td>门禁控制器</td><td>EQ-003</td><td>正常</td><td>开关门事件记录完整</td></tr><tr><td rowspan=\"2\">机房B</td><td>交换机</td><td>EQ-004</td><td>正常</td><td>端口与风扇状态正常</td></tr><tr><td>漏水检测器</td><td>EQ-005</td><td>已处理</td><td>更换探头后复测通过</td></tr></table>"
+    },
+    {
+      "entry": "ba19c5a5-50ef-47ba-b26d-1c0a85a6c2c2_content_list.json",
+      "path": "/13/table_body",
+      "table": "<table><tr><td>位置</td><td>设备名称</td><td>资产编号</td><td>检查结果</td><td>处理说明</td></tr><tr><td></td><td>UPS 电源</td><td>EQ-001</td><td>正常</td><td>自检通过,无需处理</td></tr><tr><td>机房A</td><td>机柜温控器</td><td>EQ-002</td><td>待复查</td><td>读数偏高,安排复测</td></tr><tr><td></td><td>门禁控制器</td><td>EQ-003</td><td>正常</td><td>开关门事件记录完整</td></tr><tr><td rowspan=\"2\">机房B</td><td>交换机</td><td>EQ-004</td><td>正常</td><td>端口与风扇状态正常</td></tr><tr><td>漏水检测器</td><td>EQ-005</td><td>已处理</td><td>更换探头后复测通过</td></tr></table>"
+    },
+    {
+      "entry": "full.md",
+      "table": "<table><tr><td>位置</td><td>设备名称</td><td>资产编号</td><td>检查结果</td><td>处理说明</td></tr><tr><td></td><td>UPS 电源</td><td>EQ-001</td><td>正常</td><td>自检通过,无需处理</td></tr><tr><td>机房A</td><td>机柜温控器</td><td>EQ-002</td><td>待复查</td><td>读数偏高,安排复测</td></tr><tr><td></td><td>门禁控制器</td><td>EQ-003</td><td>正常</td><td>开关门事件记录完整</td></tr><tr><td rowspan=\"2\">机房B</td><td>交换机</td><td>EQ-004</td><td>正常</td><td>端口与风扇状态正常</td></tr><tr><td>漏水检测器</td><td>EQ-005</td><td>已处理</td><td>更换探头后复测通过</td></tr></table>"
+    },
+    {
+      "entry": "layout.json",
+      "path": "/pdf_info/1/preproc_blocks/3/blocks/1/lines/0/spans/0/html",
+      "table": "<table><tr><td>位置</td><td>设备名称</td><td>资产编号</td><td>检查结果</td><td>处理说明</td></tr><tr><td></td><td>UPS 电源</td><td>EQ-001</td><td>正常</td><td>自检通过,无需处理</td></tr><tr><td>机房A</td><td>机柜温控器</td><td>EQ-002</td><td>待复查</td><td>读数偏高,安排复测</td></tr><tr><td></td><td>门禁控制器</td><td>EQ-003</td><td>正常</td><td>开关门事件记录完整</td></tr><tr><td rowspan=\"2\">机房B</td><td>交换机</td><td>EQ-004</td><td>正常</td><td>端口与风扇状态正常</td></tr><tr><td>漏水检测器</td><td>EQ-005</td><td>已处理</td><td>更换探头后复测通过</td></tr></table>"
+    },
+    {
+      "entry": "layout.json",
+      "path": "/pdf_info/1/para_blocks/3/blocks/1/lines/0/spans/0/html",
+      "table": "<table><tr><td>位置</td><td>设备名称</td><td>资产编号</td><td>检查结果</td><td>处理说明</td></tr><tr><td></td><td>UPS 电源</td><td>EQ-001</td><td>正常</td><td>自检通过,无需处理</td></tr><tr><td>机房A</td><td>机柜温控器</td><td>EQ-002</td><td>待复查</td><td>读数偏高,安排复测</td></tr><tr><td></td><td>门禁控制器</td><td>EQ-003</td><td>正常</td><td>开关门事件记录完整</td></tr><tr><td rowspan=\"2\">机房B</td><td>交换机</td><td>EQ-004</td><td>正常</td><td>端口与风扇状态正常</td></tr><tr><td>漏水检测器</td><td>EQ-005</td><td>已处理</td><td>更换探头后复测通过</td></tr></table>"
+    },
+    {
+      "entry": "ba19c5a5-50ef-47ba-b26d-1c0a85a6c2c2_model.json",
+      "path": "/1/6/content",
+      "table": "<table><tr><td>位置</td><td>设备名称</td><td>资产编号</td><td>检查结果</td><td>处理说明</td></tr><tr><td></td><td>UPS 电源</td><td>EQ-001</td><td>正常</td><td>自检通过,无需处理</td></tr><tr><td>机房A</td><td>机柜温控器</td><td>EQ-002</td><td>待复查</td><td>读数偏高,安排复测</td></tr><tr><td></td><td>门禁控制器</td><td>EQ-003</td><td>正常</td><td>开关门事件记录完整</td></tr><tr><td rowspan=\"2\">机房B</td><td>交换机</td><td>EQ-004</td><td>正常</td><td>端口与风扇状态正常</td></tr><tr><td>漏水检测器</td><td>EQ-005</td><td>已处理</td><td>更换探头后复测通过</td></tr></table>"
+    }
+  ],
+  "status": "unresolved_upstream_structure",
+  "known_failures": [
+    "EQ-001",
+    "EQ-003"
+  ],
+  "input_page2_tokens": {
+    "T03": true,
+    "EQ-001": true,
+    "EQ-003": true,
+    "机房A": true,
+    "机房B": true
+  },
+  "provider_origin_page2_tokens": {
+    "T03": true,
+    "EQ-001": true,
+    "EQ-003": true,
+    "机房A": true,
+    "机房B": true
+  }
+}

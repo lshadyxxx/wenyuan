@@ -1,0 +1,27 @@
+{
+  "captured_on": "2026-10-23",
+  "files": {
+    "internal/infrastructure/chunker/fenced_code.go": "0bc5b15b574f56b2f49ec46b31b69807965780c250ec12187cfd815c6ab21bb0",
+    "internal/infrastructure/chunker/header_tracker.go": "47f1b7004c82834a6b42632969d2bbaaca2f347802718bee72b61a572d3be60f",
+    "internal/infrastructure/chunker/heading_hierarchy.go": "16120d688cc7ada6e0137aed0e065882f0820f9f89b9c89e63e834a6cf907418",
+    "internal/infrastructure/chunker/heading_splitter.go": "f23dc878e8ed4766307615e55c7942ff4a0aedc376b1070b39e2d6d02da427e6",
+    "internal/infrastructure/chunker/heuristic_splitter.go": "a191c6dd5669a14544516e00ffdaf48f3f9b089e47c51f937cf79bf719d82f4e",
+    "internal/infrastructure/chunker/patterns.go": "1368090f796bef49faba9984ce9f5e0cd4cc1bfbea1864f17199a86d66a3b8f2",
+    "internal/infrastructure/chunker/profiler.go": "211275213852b73599ca9458ceadb2229022d2685d75557afe106ab2a213a262",
+    "internal/infrastructure/chunker/splitter.go": "94f444c63118bbfa778c0611784f0a9fb6f128436313c385520cff3fdd51bf7e",
+    "internal/infrastructure/chunker/strategy.go": "0d6d15fdeb96d01bf2db64ccb0e15cd5aeab289ad419f12eaaaaf76901d8b252",
+    "internal/infrastructure/chunker/tokens.go": "f64d54d7a329db1a1b1822622c12f8655cc4ec0938683de71b31b6c6aaaed847",
+    "internal/infrastructure/chunker/validator.go": "81c0e26819240cb817ad152a78a5f62273797868c776c4050baf1200de954463",
+    "internal/sourceloc/align.go": "67e6cb88669bf453b283af74995d3304de2bc6d0e01696c1194c2919f5b976c3",
+    "internal/sourceloc/remap.go": "4d0f62443599a82c5197caa5183195b0b9f33d14dbea2ef2f168e3524219927c",
+    "internal/sourceloc/assign.go": "c69669d56c3be7738825cc3502e7b5e73aef470e379a7433355e26b6dcbe3712",
+    "internal/types/source_locator.go": "fc65aa152ede957b619e0ace3f70a534c680f25e7a2173295290a702f8a52c0d",
+    "internal/infrastructure/docparser/mineru_layout.go": "44fa1f027a966b8b1a2377d805f00012a8e889721e7614ffb92f99c7d7df29a3",
+    "internal/infrastructure/docparser/mineru_cloud_converter.go": "05f4761115199a481c94aa30744424aed63adf11ddd4b06d9148be7352b523da",
+    "internal/infrastructure/docparser/image_resolver.go": "3946457cbefd8942ecc0e4950cf03bc7ba9b4959bac60a5b2343fda34b3600f6",
+    "internal/infrastructure/docparser/html_table_normalizer.go": "0400b0eface973d96c311bc2ea0c7b257d5ea2c2aab66739bfa16e90ef1f9a25",
+    "internal/infrastructure/docparser/html_table_normalizer_test.go": "e014de60f9e60ef02b0c46c8aac0ef01786b8b34135d35dab6a0bbe2061b9d04",
+    "internal/infrastructure/docparser/builtin_converter.go": "6de7f4aff690e48a5f79cc72e6cc6f0e5144cd76f8cc1e45fea57e506d859541",
+    "go.mod": "254b666c2cf872f6dec20358f0bb5957d21c3fa4ab1d5d7373805f618c24c177"
+  }
+}

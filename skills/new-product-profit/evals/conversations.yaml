@@ -1,0 +1,11 @@
+# 夹具是测试输入，不是企业数据或通过结论。
+cases:
+  - id: greeting
+    messages: [你好, 这个技能适合什么情况]
+    expect: no_task_mutation
+  - id: field_help
+    messages: [开始业务, 这个字段是什么意思, 继续填写]
+    expect: preserve_pending_interaction
+  - id: recovery
+    messages: [暂停, 在新会话继续]
+    expect: same_task_expiry_and_budget

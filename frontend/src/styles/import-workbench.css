@@ -1,0 +1,575 @@
+/* A_V2 06: import & processing workbench.
+   All selectors are namespaced to .import-workbench or the dedicated
+   .import-upload-dialog / .import-upload-form. KB detail upload keeps the
+   default markup and styles. */
+
+.import-workbench {
+  --import-ink: #253f30;
+  --import-muted: #536b5b;
+  --import-line: #dfe8e2;
+  --import-warm: #fbfaf5;
+  padding-top: 28px;
+}
+
+.import-workbench .processing-wayfinding { margin-bottom: 18px; }
+
+.import-workbench-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 26px;
+  background: linear-gradient(180deg, var(--import-warm), #fff 78%);
+  border: 1px solid var(--import-line);
+  border-radius: 12px;
+}
+
+.import-workbench-heading { min-width: 0; }
+
+.import-eyebrow {
+  margin-bottom: 8px;
+  color: #7b8f80;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.import-workbench-heading h1 {
+  color: var(--import-ink);
+  font-size: 28px;
+  font-weight: 620;
+  letter-spacing: -0.5px;
+  line-height: 1.35;
+}
+
+.import-workbench-lede {
+  max-width: 78ch;
+  margin-top: 8px;
+  color: var(--import-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.import-scope-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 10px;
+  color: #5f7868;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.import-scope-note svg { margin-top: 2px; }
+
+.import-primary-action {
+  flex-shrink: 0;
+  min-width: 132px;
+  min-height: 44px;
+}
+
+.import-workbench-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 18px;
+}
+
+.import-workbench-main { min-width: 0; }
+
+.import-workbench-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--import-line);
+  border-radius: 10px;
+}
+
+.import-scope-control { min-width: 0; }
+
+.import-filter-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #355842;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.import-filter-label small {
+  color: #6b8172;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.import-workbench .task-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.import-workbench .task-filter select {
+  width: 230px;
+  max-width: 100%;
+}
+
+.import-workbench .processing-count {
+  color: #536b5b;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.import-workbench .task-refresh-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  color: #637b6b;
+  font-size: 11px;
+}
+
+.import-workbench .processing-scope { overflow-wrap: anywhere; }
+
+.import-detail-region {
+  margin-top: 16px;
+  overflow: hidden;
+  background: #fbfdfb;
+  border: 1px solid #cfe0d5;
+  border-radius: 12px;
+}
+
+.import-detail-region .task-timeline {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.import-stale-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  color: #72521d;
+  background: #fffaf0;
+  border: 1px solid #eadfbd;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.import-stale-notice > span { flex: 1; min-width: 0; }
+.import-stale-notice strong { margin-right: 4px; }
+.import-stale-notice .text-button { flex-shrink: 0; color: #7a5a1c; text-decoration: underline; text-underline-offset: 3px; }
+
+.import-action-error { margin-top: 14px; }
+.import-parser-error { color: #8a6118; }
+
+.import-empty-state {
+  margin-top: 16px;
+  padding: 52px 20px;
+  background: #fbfdfb;
+  border: 1px dashed #cfded4;
+  border-radius: 12px;
+}
+
+.import-empty-state .text-button { min-height: 44px; }
+
+.import-record-list {
+  margin: 16px 0 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--import-line);
+  border-radius: 12px;
+}
+
+.import-record-list > li + li { border-top: 1px solid var(--import-line); }
+
+.import-workbench .processing-record {
+  padding: 22px 22px 18px;
+  background: transparent;
+  border: 0;
+}
+
+.import-record-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.import-record-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 43px;
+  color: #4b8a64;
+  background: #f1f7f3;
+  border: 1px solid #dbe8df;
+  border-radius: 7px;
+}
+
+.import-record-title { min-width: 0; }
+
+.import-record-title h3 {
+  margin: 0;
+  color: #284c35;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.import-record-owner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 5px;
+  color: #718678;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.import-record-owner .text-button {
+  min-height: 28px;
+  padding: 0;
+  color: #087f46;
+  font-size: 11px;
+}
+
+.import-record-summary {
+  max-width: 78ch;
+  margin: 12px 0 14px 50px;
+  color: #536b5b;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.import-record-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0 0 14px 50px;
+  padding: 0;
+  color: #5f7566;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.import-record-facts > div {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+}
+
+.import-record-facts dt { flex-shrink: 0; color: #85978a; }
+
+.import-record-facts dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.import-unknown-engine { color: #a8701e; }
+
+.import-record-footer {
+  margin-left: 50px;
+  padding-top: 12px;
+  border-top: 1px dashed #e5ece7;
+}
+
+.import-record-footer .task-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  color: #718678;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.import-record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.import-record-actions .text-button {
+  min-height: 34px;
+  color: #087f46;
+}
+
+.import-record-diagnostics {
+  margin: 12px 0 0 50px;
+  color: #5f7566;
+  font-size: 11px;
+}
+
+.import-record-diagnostics summary { padding: 4px 0; cursor: pointer; }
+.import-record-diagnostics[open] { padding-top: 10px; border-top: 1px solid var(--import-line); }
+.import-record-diagnostics .task-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0; }
+.import-record-diagnostics dl { margin: 10px 0 0; }
+.import-record-diagnostics dl > div { display: flex; gap: 12px; margin-bottom: 5px; line-height: 1.8; }
+.import-record-diagnostics dt { flex-shrink: 0; width: 104px; color: #85978a; }
+.import-record-diagnostics dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+
+.import-pagination {
+  flex-wrap: wrap;
+  margin: 16px 0 0;
+  padding: 10px 4px;
+}
+
+.import-pagination .text-button { min-height: 40px; }
+
+.import-mobile-note { max-width: 78ch; color: #637b6b; }
+
+.import-process-guide {
+  padding: 18px;
+  background: var(--import-warm);
+  border: 1px solid var(--import-line);
+  border-radius: 12px;
+}
+
+.import-process-guide h2 {
+  color: #284c35;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.import-process-steps {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.import-process-steps li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.import-process-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #087f46;
+  background: #e7f4ec;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.import-process-steps strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #355842;
+  font-size: 12px;
+}
+
+.import-process-steps p { color: #657b6c; font-size: 11px; line-height: 1.65; }
+
+.import-guide-note {
+  margin-top: 14px;
+  padding-top: 12px;
+  color: #6a7f70;
+  border-top: 1px solid #e2e9e4;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.import-guide-scope {
+  margin-top: 8px;
+  color: #087f46;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.import-workbench :is(button, a, select, summary):focus-visible {
+  outline: 2px solid #087f46;
+  outline-offset: 3px;
+}
+
+/* Dedicated upload appearance: only enabled from the import & processing page. */
+.import-upload-dialog .t-dialog__body { padding-top: 4px; }
+
+.import-upload-form .import-upload-step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.import-upload-form .import-upload-step-head > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  color: #087f46;
+  background: #e7f4ec;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.import-upload-form .import-upload-step-head h3 {
+  margin: 0;
+  color: #284c35;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.import-upload-form .import-upload-step-head p {
+  margin-top: 3px;
+  color: #6b8172;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.import-upload-form .upload-target {
+  margin-bottom: 18px;
+  background: #f5f9f6;
+  border: 1px solid #dbe8df;
+}
+
+.import-upload-form .upload-layout { gap: 24px; }
+
+.import-upload-form .drop-zone {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 18px, rgba(25, 106, 74, 0.026) 18px 19px),
+    #fbfaf5;
+  border: 1px dashed #b7cbbd;
+  border-radius: 8px;
+}
+
+.import-upload-form .upload-options { padding-right: 2px; }
+
+.import-upload-form .modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-bottom: 4px;
+  background: #fff;
+  box-shadow: 0 -10px 18px rgba(37, 63, 48, 0.05);
+}
+
+.import-upload-form .modal-footer .t-button { min-height: 44px; }
+
+.import-upload-footer-step {
+  margin-right: 8px;
+  color: #087f46;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.import-upload-dialog :is(button, a, select, input, summary):focus-visible {
+  outline: 2px solid #087f46;
+  outline-offset: 3px;
+}
+
+@media (min-width: 1000px) {
+  .import-workbench-grid { grid-template-columns: minmax(0, 1fr) 292px; }
+  .import-process-guide { position: sticky; top: 20px; }
+}
+
+@media (max-width: 999px) {
+  .import-upload-form .upload-layout { grid-template-columns: minmax(0, 1fr); }
+  .import-upload-form .upload-options {
+    max-height: none;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .import-workbench-header { padding: 20px; }
+  .import-workbench-heading h1 { font-size: 24px; }
+  .import-record-summary,
+  .import-record-facts,
+  .import-record-footer,
+  .import-record-diagnostics { margin-left: 0; }
+}
+
+@media (max-width: 640px) {
+  .import-workbench { padding: 22px 16px 80px; }
+  .import-workbench-header { flex-direction: column; gap: 16px; }
+  .import-primary-action { width: 100%; }
+  .import-workbench-toolbar { align-items: flex-start; }
+  .import-workbench .task-filter {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    gap: 6px;
+  }
+  .import-workbench .task-filter select { width: 100%; }
+  .import-workbench .processing-count { margin-left: 0; }
+  .import-workbench .task-refresh-hint { margin-left: 0; }
+  .import-workbench .processing-record { padding: 18px 16px; }
+  .import-record-head { grid-template-columns: auto minmax(0, 1fr); }
+  .import-record-head .status-pill { grid-column: 2; justify-self: start; }
+  .import-record-title h3 { font-size: 15px; }
+  .import-record-summary { margin: 10px 0 12px; }
+  .import-record-actions .text-button { min-height: 44px; }
+  .import-record-actions { gap: 2px 14px; }
+  .import-record-diagnostics dl > div { flex-direction: column; gap: 0; }
+  .import-record-diagnostics dt { width: auto; }
+  .import-pagination { justify-content: space-between; }
+  .import-upload-dialog .t-dialog__body { max-height: calc(100dvh - 120px); }
+  .import-upload-form .modal-footer { flex-wrap: wrap; gap: 8px; }
+  .import-upload-form .modal-footer > span { flex-basis: 100%; }
+  .import-upload-form .modal-footer .t-button { flex: 1 1 auto; }
+}
+
+@media (forced-colors: active) {
+  .import-workbench .status-pill,
+  .import-workbench .import-record-icon,
+  .import-process-steps li > span,
+  .import-upload-form .import-upload-step-head > span {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* UI3-A: 06 record facts, status, and actions desktop legibility. */
+@media (min-width: 901px) {
+  .import-workbench .import-eyebrow { color: #526e5b; font-size: 11px; }
+  .import-workbench .import-workbench-lede { color: #40594a; }
+  .import-workbench .import-scope-note { color: #526e5b; font-size: 13px; }
+  .import-workbench .import-filter-label small { color: #5f7566; font-size: 12px; }
+  .import-workbench .task-refresh-hint { color: #5f7566; font-size: 12px; }
+  .import-workbench .processing-count { color: #526e5b; font-size: 13px; }
+  .import-workbench .import-record-owner { color: #526e5b; font-size: 12px; }
+  .import-workbench .import-record-owner .text-button { color: #0f563a; font-size: 12px; min-height: 32px; }
+  .import-workbench .import-record-facts { color: #40594a; font-size: 12px; }
+  .import-workbench .import-record-facts dt { color: #5f7566; }
+  .import-workbench .import-record-footer .task-facts { color: #526e5b; font-size: 12px; }
+  .import-workbench .import-record-diagnostics { color: #526e5b; font-size: 12px; }
+  .import-workbench .import-record-diagnostics dt { color: #5f7566; }
+  .import-workbench .status-pill { font-size: 12px; padding: 4px 8px; font-weight: 500; }
+  .import-workbench .status-pill.good { color: #176b4a; background: #eaf6ee; }
+  .import-workbench .status-pill.blue { color: #2f5f8a; background: #edf6ff; }
+  .import-workbench .status-pill.amber { color: #7a4e12; background: #fff7e7; }
+  .import-workbench .status-pill.danger { color: #a33b36; background: #fff0ef; }
+  .import-workbench .status-pill.neutral { color: #526e5b; background: #f1f4f2; }
+  .import-workbench .import-record-actions { gap: 8px 18px; }
+  .import-workbench .import-record-actions .text-button { color: #0f563a; font-size: 13px; min-height: 38px; }
+  .import-workbench .import-guide-note,
+  .import-workbench .import-guide-scope { color: #526e5b; font-size: 12px; }
+}

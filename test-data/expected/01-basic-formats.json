@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "not_parser_output": true,
+  "test_id": "WK-BASIC-001",
+  "title": "星河设备维护与采购记录",
+  "items": [
+    {
+      "id": "MAT-001",
+      "name": "温度传感器",
+      "quantity": 12,
+      "unit_price": 85.5,
+      "amount": 1026.0,
+      "note": "量程 -20 至 80 °C"
+    },
+    {
+      "id": "MAT-002",
+      "name": "屏蔽网线",
+      "quantity": 30,
+      "unit_price": 18.2,
+      "amount": 546.0,
+      "note": "长度 2 m，含税"
+    },
+    {
+      "id": "MAT-003",
+      "name": "安装支架",
+      "quantity": 8,
+      "unit_price": 42.75,
+      "amount": 342.0,
+      "note": "尺寸 125 × 80 × 35 mm"
+    },
+    {
+      "id": "MAT-004",
+      "name": "备用标签",
+      "quantity": 0,
+      "unit_price": 2.5,
+      "amount": 0.0,
+      "note": ""
+    },
+    {
+      "id": "MAT-005",
+      "name": "校准服务",
+      "quantity": 1,
+      "unit_price": 600.0,
+      "amount": 600.0,
+      "note": "到场前确认，备注含逗号,及引号\"测试\""
+    }
+  ],
+  "expected_item_count": 5,
+  "expected_quantity_total": 51,
+  "expected_amount_total": 2514.0,
+  "expected_tolerance_c": 0.5,
+  "typical_question": "本次采购总额是多少，温度传感器的验收误差上限是多少？",
+  "expected_answer": "采购总额2514.00元，温度传感器验收误差上限0.50 °C。",
+  "image": {
+    "id": "WK-IMAGE-001",
+    "size": [
+      1600,
+      1050
+    ],
+    "ocr_keywords": [
+      "设备编号 EQ-003",
+      "23.6",
+      "0.50",
+      "GW-01",
+      "24小时"
+    ],
+    "visual_relationships": [
+      "机房A内有两个机柜和一个温度传感器",
+      "机房A通过箭头连接控制室",
+      "控制室内标注网关GW-01"
+    ]
+  },
+  "limitations": [
+    "Markdown图片使用相对路径，单文件上传是否处理依赖解析器。",
+    "HTML图片为内嵌data URI。",
+    "本清单是生成源数据，不是系统解析通过证明。"
+  ]
+}

@@ -1,0 +1,1 @@
+<!DOCTYPE root [<!ENTITY leak SYSTEM "file:///never-read-F1.txt">]><root>&leak;</root>

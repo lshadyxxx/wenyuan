@@ -1,0 +1,618 @@
+{
+  "fixture_id": "WK-TABLE-001",
+  "pdf": "01-table-parsing-text.pdf",
+  "document_type": "text-layer PDF with vector table rules; no page raster images",
+  "expected_page_count": 5,
+  "synthetic": true,
+  "notes": [
+    "Expected data describes the authored source, not an observed parser result.",
+    "Merged headers may be emitted as HTML or another equivalent structured representation.",
+    "A blank cell is distinct from zero and from the literal N/A."
+  ],
+  "tables": [
+    {
+      "id": "T01",
+      "page": 1,
+      "name": "采购明细",
+      "data_row_count": 5,
+      "rows": [
+        {
+          "code": "A001",
+          "name": "工业温度传感器",
+          "quantity": 12,
+          "unit": "台",
+          "unit_price": "1280.50",
+          "amount": "15366.00"
+        },
+        {
+          "code": "A002",
+          "name": "数据采集网关",
+          "quantity": 3,
+          "unit": "台",
+          "unit_price": "2480.00",
+          "amount": "7440.00"
+        },
+        {
+          "code": "A003",
+          "name": "屏蔽信号线",
+          "quantity": 150,
+          "unit": "米",
+          "unit_price": "8.60",
+          "amount": "1290.00"
+        },
+        {
+          "code": "A004",
+          "name": "安装支架",
+          "quantity": 24,
+          "unit": "套",
+          "unit_price": "35.00",
+          "amount": "840.00"
+        },
+        {
+          "code": "A005",
+          "name": "备用电源",
+          "quantity": 2,
+          "unit": "台",
+          "unit_price": "680.00",
+          "amount": "1360.00"
+        }
+      ],
+      "total_amount": "26296.00",
+      "currency": "CNY",
+      "tax_rate": "13%",
+      "merged_total_label_columns": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "T02",
+      "page": 2,
+      "name": "区域销售汇总",
+      "data_row_count": 3,
+      "header_groups": {
+        "2026年第一季度": [
+          "一月",
+          "二月",
+          "三月"
+        ],
+        "2026年第二季度": [
+          "四月",
+          "五月",
+          "六月"
+        ]
+      },
+      "rows": [
+        {
+          "region": "华东",
+          "monthly_amounts": [
+            120000,
+            135500,
+            142000,
+            150000,
+            160500,
+            170000
+          ],
+          "half_year_total": 878000
+        },
+        {
+          "region": "华南",
+          "monthly_amounts": [
+            98000,
+            101000,
+            105500,
+            110000,
+            115000,
+            120500
+          ],
+          "half_year_total": 650000
+        },
+        {
+          "region": "华北",
+          "monthly_amounts": [
+            76000,
+            80500,
+            82000,
+            86000,
+            90000,
+            95000
+          ],
+          "half_year_total": 509500
+        }
+      ],
+      "monthly_totals": [
+        294000,
+        317000,
+        329500,
+        346000,
+        365500,
+        385500
+      ],
+      "grand_total": 2037500,
+      "currency": "CNY"
+    },
+    {
+      "id": "T03",
+      "page": 2,
+      "name": "设备巡检",
+      "data_row_count": 5,
+      "inherited_location_by_asset": {
+        "EQ-001": "机房A",
+        "EQ-002": "机房A",
+        "EQ-003": "机房A",
+        "EQ-004": "机房B",
+        "EQ-005": "机房B"
+      },
+      "result_by_asset": {
+        "EQ-001": "正常",
+        "EQ-002": "待复查",
+        "EQ-003": "正常",
+        "EQ-004": "正常",
+        "EQ-005": "已处理"
+      }
+    },
+    {
+      "id": "T04",
+      "page": 3,
+      "name": "技术参数",
+      "data_row_count": 6,
+      "values": {
+        "运行温度": "-20 至 60",
+        "尺寸": "125 × 80 × 35",
+        "误差上限": "≤ 0.50",
+        "备用通道": "0",
+        "维护日期": null,
+        "外接电池": "N/A"
+      },
+      "blank_is_distinct_from_zero_and_na": true
+    },
+    {
+      "id": "T05",
+      "page": 3,
+      "name": "服务指标",
+      "data_row_count": 4,
+      "rows": [
+        [
+          "在线率",
+          "≥ 99.50%",
+          "99.82%",
+          "达标"
+        ],
+        [
+          "平均响应时间",
+          "≤ 200 ms",
+          "186 ms",
+          "达标"
+        ],
+        [
+          "故障恢复时间",
+          "≤ 30 min",
+          "28 min",
+          "达标"
+        ],
+        [
+          "缺失样本数",
+          "0",
+          "0",
+          "达标"
+        ]
+      ],
+      "context_window": [
+        "2026-10-01",
+        "2026-10-07"
+      ],
+      "vertical_rules": false
+    },
+    {
+      "id": "T06",
+      "pages": [
+        4,
+        5
+      ],
+      "name": "仓储入库明细",
+      "data_row_count": 44,
+      "repeated_header_rows": 2,
+      "rows": [
+        {
+          "sequence": 1,
+          "record_id": "IN-2026-001",
+          "date": "2026-10-01",
+          "warehouse": "北仓",
+          "quantity": 11,
+          "unit_price": "20.75",
+          "amount": "228.25"
+        },
+        {
+          "sequence": 2,
+          "record_id": "IN-2026-002",
+          "date": "2026-10-02",
+          "warehouse": "南仓",
+          "quantity": 12,
+          "unit_price": "23.00",
+          "amount": "276.00"
+        },
+        {
+          "sequence": 3,
+          "record_id": "IN-2026-003",
+          "date": "2026-10-03",
+          "warehouse": "北仓",
+          "quantity": 13,
+          "unit_price": "25.25",
+          "amount": "328.25"
+        },
+        {
+          "sequence": 4,
+          "record_id": "IN-2026-004",
+          "date": "2026-10-04",
+          "warehouse": "南仓",
+          "quantity": 14,
+          "unit_price": "27.50",
+          "amount": "385.00"
+        },
+        {
+          "sequence": 5,
+          "record_id": "IN-2026-005",
+          "date": "2026-10-05",
+          "warehouse": "北仓",
+          "quantity": 15,
+          "unit_price": "18.50",
+          "amount": "277.50"
+        },
+        {
+          "sequence": 6,
+          "record_id": "IN-2026-006",
+          "date": "2026-10-06",
+          "warehouse": "南仓",
+          "quantity": 16,
+          "unit_price": "20.75",
+          "amount": "332.00"
+        },
+        {
+          "sequence": 7,
+          "record_id": "IN-2026-007",
+          "date": "2026-10-07",
+          "warehouse": "北仓",
+          "quantity": 10,
+          "unit_price": "23.00",
+          "amount": "230.00"
+        },
+        {
+          "sequence": 8,
+          "record_id": "IN-2026-008",
+          "date": "2026-10-08",
+          "warehouse": "南仓",
+          "quantity": 11,
+          "unit_price": "25.25",
+          "amount": "277.75"
+        },
+        {
+          "sequence": 9,
+          "record_id": "IN-2026-009",
+          "date": "2026-10-09",
+          "warehouse": "北仓",
+          "quantity": 12,
+          "unit_price": "27.50",
+          "amount": "330.00"
+        },
+        {
+          "sequence": 10,
+          "record_id": "IN-2026-010",
+          "date": "2026-10-10",
+          "warehouse": "南仓",
+          "quantity": 13,
+          "unit_price": "18.50",
+          "amount": "240.50"
+        },
+        {
+          "sequence": 11,
+          "record_id": "IN-2026-011",
+          "date": "2026-10-11",
+          "warehouse": "北仓",
+          "quantity": 14,
+          "unit_price": "20.75",
+          "amount": "290.50"
+        },
+        {
+          "sequence": 12,
+          "record_id": "IN-2026-012",
+          "date": "2026-10-12",
+          "warehouse": "南仓",
+          "quantity": 15,
+          "unit_price": "23.00",
+          "amount": "345.00"
+        },
+        {
+          "sequence": 13,
+          "record_id": "IN-2026-013",
+          "date": "2026-10-13",
+          "warehouse": "北仓",
+          "quantity": 16,
+          "unit_price": "25.25",
+          "amount": "404.00"
+        },
+        {
+          "sequence": 14,
+          "record_id": "IN-2026-014",
+          "date": "2026-10-14",
+          "warehouse": "南仓",
+          "quantity": 10,
+          "unit_price": "27.50",
+          "amount": "275.00"
+        },
+        {
+          "sequence": 15,
+          "record_id": "IN-2026-015",
+          "date": "2026-10-15",
+          "warehouse": "北仓",
+          "quantity": 11,
+          "unit_price": "18.50",
+          "amount": "203.50"
+        },
+        {
+          "sequence": 16,
+          "record_id": "IN-2026-016",
+          "date": "2026-10-16",
+          "warehouse": "南仓",
+          "quantity": 12,
+          "unit_price": "20.75",
+          "amount": "249.00"
+        },
+        {
+          "sequence": 17,
+          "record_id": "IN-2026-017",
+          "date": "2026-10-17",
+          "warehouse": "北仓",
+          "quantity": 13,
+          "unit_price": "23.00",
+          "amount": "299.00"
+        },
+        {
+          "sequence": 18,
+          "record_id": "IN-2026-018",
+          "date": "2026-10-18",
+          "warehouse": "南仓",
+          "quantity": 14,
+          "unit_price": "25.25",
+          "amount": "353.50"
+        },
+        {
+          "sequence": 19,
+          "record_id": "IN-2026-019",
+          "date": "2026-10-19",
+          "warehouse": "北仓",
+          "quantity": 15,
+          "unit_price": "27.50",
+          "amount": "412.50"
+        },
+        {
+          "sequence": 20,
+          "record_id": "IN-2026-020",
+          "date": "2026-10-20",
+          "warehouse": "南仓",
+          "quantity": 16,
+          "unit_price": "18.50",
+          "amount": "296.00"
+        },
+        {
+          "sequence": 21,
+          "record_id": "IN-2026-021",
+          "date": "2026-10-21",
+          "warehouse": "北仓",
+          "quantity": 10,
+          "unit_price": "20.75",
+          "amount": "207.50"
+        },
+        {
+          "sequence": 22,
+          "record_id": "IN-2026-022",
+          "date": "2026-10-22",
+          "warehouse": "南仓",
+          "quantity": 11,
+          "unit_price": "23.00",
+          "amount": "253.00"
+        },
+        {
+          "sequence": 23,
+          "record_id": "IN-2026-023",
+          "date": "2026-10-01",
+          "warehouse": "北仓",
+          "quantity": 12,
+          "unit_price": "25.25",
+          "amount": "303.00"
+        },
+        {
+          "sequence": 24,
+          "record_id": "IN-2026-024",
+          "date": "2026-10-02",
+          "warehouse": "南仓",
+          "quantity": 13,
+          "unit_price": "27.50",
+          "amount": "357.50"
+        },
+        {
+          "sequence": 25,
+          "record_id": "IN-2026-025",
+          "date": "2026-10-03",
+          "warehouse": "北仓",
+          "quantity": 14,
+          "unit_price": "18.50",
+          "amount": "259.00"
+        },
+        {
+          "sequence": 26,
+          "record_id": "IN-2026-026",
+          "date": "2026-10-04",
+          "warehouse": "南仓",
+          "quantity": 15,
+          "unit_price": "20.75",
+          "amount": "311.25"
+        },
+        {
+          "sequence": 27,
+          "record_id": "IN-2026-027",
+          "date": "2026-10-05",
+          "warehouse": "北仓",
+          "quantity": 16,
+          "unit_price": "23.00",
+          "amount": "368.00"
+        },
+        {
+          "sequence": 28,
+          "record_id": "IN-2026-028",
+          "date": "2026-10-06",
+          "warehouse": "南仓",
+          "quantity": 10,
+          "unit_price": "25.25",
+          "amount": "252.50"
+        },
+        {
+          "sequence": 29,
+          "record_id": "IN-2026-029",
+          "date": "2026-10-07",
+          "warehouse": "北仓",
+          "quantity": 11,
+          "unit_price": "27.50",
+          "amount": "302.50"
+        },
+        {
+          "sequence": 30,
+          "record_id": "IN-2026-030",
+          "date": "2026-10-08",
+          "warehouse": "南仓",
+          "quantity": 12,
+          "unit_price": "18.50",
+          "amount": "222.00"
+        },
+        {
+          "sequence": 31,
+          "record_id": "IN-2026-031",
+          "date": "2026-10-09",
+          "warehouse": "北仓",
+          "quantity": 13,
+          "unit_price": "20.75",
+          "amount": "269.75"
+        },
+        {
+          "sequence": 32,
+          "record_id": "IN-2026-032",
+          "date": "2026-10-10",
+          "warehouse": "南仓",
+          "quantity": 14,
+          "unit_price": "23.00",
+          "amount": "322.00"
+        },
+        {
+          "sequence": 33,
+          "record_id": "IN-2026-033",
+          "date": "2026-10-11",
+          "warehouse": "北仓",
+          "quantity": 15,
+          "unit_price": "25.25",
+          "amount": "378.75"
+        },
+        {
+          "sequence": 34,
+          "record_id": "IN-2026-034",
+          "date": "2026-10-12",
+          "warehouse": "南仓",
+          "quantity": 16,
+          "unit_price": "27.50",
+          "amount": "440.00"
+        },
+        {
+          "sequence": 35,
+          "record_id": "IN-2026-035",
+          "date": "2026-10-13",
+          "warehouse": "北仓",
+          "quantity": 10,
+          "unit_price": "18.50",
+          "amount": "185.00"
+        },
+        {
+          "sequence": 36,
+          "record_id": "IN-2026-036",
+          "date": "2026-10-14",
+          "warehouse": "南仓",
+          "quantity": 11,
+          "unit_price": "20.75",
+          "amount": "228.25"
+        },
+        {
+          "sequence": 37,
+          "record_id": "IN-2026-037",
+          "date": "2026-10-15",
+          "warehouse": "北仓",
+          "quantity": 12,
+          "unit_price": "23.00",
+          "amount": "276.00"
+        },
+        {
+          "sequence": 38,
+          "record_id": "IN-2026-038",
+          "date": "2026-10-16",
+          "warehouse": "南仓",
+          "quantity": 13,
+          "unit_price": "25.25",
+          "amount": "328.25"
+        },
+        {
+          "sequence": 39,
+          "record_id": "IN-2026-039",
+          "date": "2026-10-17",
+          "warehouse": "北仓",
+          "quantity": 14,
+          "unit_price": "27.50",
+          "amount": "385.00"
+        },
+        {
+          "sequence": 40,
+          "record_id": "IN-2026-040",
+          "date": "2026-10-18",
+          "warehouse": "南仓",
+          "quantity": 15,
+          "unit_price": "18.50",
+          "amount": "277.50"
+        },
+        {
+          "sequence": 41,
+          "record_id": "IN-2026-041",
+          "date": "2026-10-19",
+          "warehouse": "北仓",
+          "quantity": 16,
+          "unit_price": "20.75",
+          "amount": "332.00"
+        },
+        {
+          "sequence": 42,
+          "record_id": "IN-2026-042",
+          "date": "2026-10-20",
+          "warehouse": "南仓",
+          "quantity": 10,
+          "unit_price": "23.00",
+          "amount": "230.00"
+        },
+        {
+          "sequence": 43,
+          "record_id": "IN-2026-043",
+          "date": "2026-10-21",
+          "warehouse": "北仓",
+          "quantity": 11,
+          "unit_price": "25.25",
+          "amount": "277.75"
+        },
+        {
+          "sequence": 44,
+          "record_id": "IN-2026-044",
+          "date": "2026-10-22",
+          "warehouse": "南仓",
+          "quantity": 12,
+          "unit_price": "27.50",
+          "amount": "330.00"
+        }
+      ],
+      "total_quantity": 569,
+      "total_amount": "13129.75",
+      "currency": "CNY"
+    }
+  ]
+}

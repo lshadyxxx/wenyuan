@@ -1,0 +1,1060 @@
+/* Phase 1: services status + capability center.
+   Every rule is limited to the two page roots or the page-owned dialog class.
+   No shared component, global token, or main-chain selector is changed. */
+
+.services-page,
+.capability-center {
+  --sc-ink: #1e2b25;
+  --sc-muted: #536159;
+  --sc-soft: #5f7566;
+  --sc-line: #d8ded8;
+  --sc-line-strong: #c7d0c9;
+  --sc-surface: #fffdf7;
+  --sc-paper: #f4f1e8;
+  --sc-primary: #176b4a;
+  --sc-primary-strong: #0f563a;
+  --sc-good: #0f6b3f;
+  --sc-good-pale: #e5efe8;
+  --sc-warning: #7a4d12;
+  --sc-warning-pale: #fbf0dd;
+  --sc-danger: #9d3b30;
+  --sc-danger-pale: #f8e8e5;
+  --sc-neutral: #536159;
+  --sc-neutral-pale: #f1f4f2;
+  color: var(--sc-ink);
+}
+
+/* ---------- shared page head ---------- */
+:is(.services-page, .capability-center, .memory-page) .sc-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--sc-line);
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-page-head-copy {
+  min-width: 0;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-eyebrow,
+.cap-result-dialog .sc-eyebrow {
+  margin-bottom: 8px;
+  color: var(--sc-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-page-head h1 {
+  color: var(--sc-ink);
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-page-head h1:focus-visible {
+  outline: 2px solid var(--sc-primary);
+  outline-offset: 4px;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-lead {
+  max-width: 72ch;
+  margin-top: 9px;
+  color: var(--sc-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-action.t-button {
+  flex-shrink: 0;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--sc-line-strong);
+  border-radius: 8px;
+  background: var(--sc-surface);
+  color: var(--sc-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-action.t-button:hover {
+  border-color: var(--sc-primary);
+  background: #f1f6f2;
+  color: var(--sc-primary-strong);
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-primary.t-button {
+  --td-brand-color: var(--sc-primary);
+  --td-brand-color-hover: var(--sc-primary-strong);
+  --td-brand-color-active: var(--sc-primary-strong);
+  --td-brand-color-disabled: #b9cdc0;
+  border-color: var(--sc-primary);
+  background: var(--sc-primary);
+  color: #fff;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-primary.t-button:hover {
+  border-color: var(--sc-primary-strong);
+  background: var(--sc-primary-strong);
+  color: #fff;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-primary.t-button.t-is-disabled,
+:is(.services-page, .capability-center, .memory-page) .sc-primary.t-button:disabled {
+  border-color: #b9cdc0;
+  background: #b9cdc0;
+  color: #fff;
+}
+
+:is(.services-page, .capability-center, .memory-page) :is(button, [tabindex]):focus-visible,
+.cap-result-dialog :is(button, [tabindex]):focus-visible {
+  outline: 2px solid var(--sc-primary);
+  outline-offset: 2px;
+}
+
+/* Scroll regions sit flush inside their clipping box. Keep the focus ring
+   visible by drawing it just inside the region instead of outside it. */
+.cap-result-dialog :is(.cap-result-body, .cap-payload pre):focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------- pills ---------- */
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--sc-neutral-pale);
+  color: var(--sc-neutral);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill > i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.good,
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.ready {
+  background: var(--sc-good-pale);
+  color: var(--sc-good);
+}
+
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.warning,
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.degraded,
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.not_configured,
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.unknown {
+  background: var(--sc-warning-pale);
+  color: var(--sc-warning);
+}
+
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.danger,
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.unavailable {
+  background: var(--sc-danger-pale);
+  color: var(--sc-danger);
+}
+
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.neutral,
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.not_implemented {
+  background: var(--sc-neutral-pale);
+  color: var(--sc-neutral);
+}
+
+:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill-small {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+/* ---------- feedback ---------- */
+:is(.services-page, .capability-center, .memory-page) .sc-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid #e3c9c4;
+  border-radius: 8px;
+  background: var(--sc-danger-pale);
+  color: var(--sc-danger);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-alert > div {
+  flex: 1;
+  min-width: 0;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-alert p {
+  overflow-wrap: anywhere;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-inline-action {
+  margin-top: 6px;
+  padding: 4px 0;
+  color: var(--sc-danger);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-notice {
+  margin: 0 0 18px;
+  padding: 12px 15px;
+  border: 1px solid #cfe3d7;
+  border-radius: 8px;
+  background: var(--sc-good-pale);
+  color: var(--sc-good);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-live-note {
+  margin: 14px 0 18px;
+  min-height: 18px;
+  color: var(--sc-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-loading {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--sc-line);
+  border-radius: 8px;
+  background: var(--sc-surface);
+  color: var(--sc-muted);
+  font-size: 13px;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 56px 22px;
+  border: 1px dashed var(--sc-line-strong);
+  border-radius: 12px;
+  background: var(--sc-surface);
+  color: var(--sc-soft);
+  text-align: center;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-empty h2 {
+  color: var(--sc-ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-empty p {
+  max-width: 58ch;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+:is(.services-page, .capability-center, .memory-page) .sc-footnote {
+  margin-top: 28px;
+  color: var(--sc-soft);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ---------- services ---------- */
+.services-page .sc-state-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--sc-line);
+  border-radius: 12px;
+  background: var(--sc-surface);
+}
+
+.services-page .sc-state-panel > svg {
+  margin-top: 2px;
+  color: var(--sc-soft);
+}
+
+.services-page .sc-state-unknown {
+  border-color: #e3c9c4;
+  background: var(--sc-danger-pale);
+  color: var(--sc-danger);
+}
+
+.services-page .sc-state-unknown > svg {
+  color: var(--sc-danger);
+}
+
+.services-page .sc-state-panel h2 {
+  margin-bottom: 6px;
+  color: var(--sc-ink);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.services-page .sc-state-unknown h2 {
+  color: var(--sc-danger);
+}
+
+.services-page .sc-state-panel p {
+  max-width: 78ch;
+  color: var(--sc-muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.services-page .sc-state-unknown p {
+  color: #7d3a33;
+}
+
+.services-page .sc-state-panel .sc-action {
+  margin-top: 14px;
+}
+
+.services-page .sc-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 28px;
+  padding: 20px 22px;
+  border: 1px solid var(--sc-line);
+  border-radius: 12px;
+  background: var(--sc-surface);
+}
+
+.services-page .sc-summary-main {
+  min-width: 0;
+}
+
+.services-page .sc-summary-main .sc-pill {
+  margin-bottom: 8px;
+}
+
+.services-page .sc-summary-main p {
+  max-width: 66ch;
+  color: var(--sc-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.services-page .sc-counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(54px, auto));
+  grid-auto-flow: column;
+  gap: 6px 18px;
+  margin: 0;
+  align-items: start;
+}
+
+.services-page .sc-counts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.services-page .sc-counts dt {
+  color: var(--sc-soft);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.services-page .sc-counts dd {
+  margin: 0;
+  color: var(--sc-ink);
+  font-size: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.services-page .sc-group {
+  margin-top: 28px;
+}
+
+.services-page .sc-group-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+
+.services-page .sc-group-head h2 {
+  color: var(--sc-ink);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.services-page .sc-group-head p {
+  margin-top: 4px;
+  color: var(--sc-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.services-page .sc-group-head > span {
+  flex-shrink: 0;
+  color: var(--sc-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.services-page .sc-service-list {
+  border: 1px solid var(--sc-line);
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.services-page .sc-service-row {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: start;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--sc-line);
+}
+
+.services-page .sc-service-row:last-child {
+  border-bottom: 0;
+}
+
+.services-page .sc-service-name {
+  color: var(--sc-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.services-page .sc-service-message {
+  min-width: 0;
+}
+
+.services-page .sc-service-message > p {
+  color: #3f5547;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.services-page .sc-engines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.services-page .sc-engines li {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--sc-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.services-page .sc-engine-name {
+  color: var(--sc-muted);
+  font-weight: 500;
+}
+
+.services-page .sc-engine-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.services-page .sc-group-empty {
+  padding: 18px 22px;
+  border: 1px dashed var(--sc-line-strong);
+  border-radius: 10px;
+  background: var(--sc-surface);
+  color: var(--sc-soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.services-page .sc-incomplete {
+  margin-top: 18px;
+  padding: 12px 15px;
+  border: 1px solid #e8d8b8;
+  border-radius: 8px;
+  background: var(--sc-warning-pale);
+  color: var(--sc-warning);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ---------- capabilities list ---------- */
+.capability-center .sc-list-head,
+.memory-page .sc-list-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+
+.capability-center .sc-list-head h2,
+.memory-page .sc-list-head h2 {
+  color: var(--sc-ink);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.capability-center .sc-list-head p,
+.memory-page .sc-list-head p {
+  color: var(--sc-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.capability-center .cap-table-wrap {
+  margin-top: 0;
+  border: 1px solid var(--sc-line);
+  border-radius: 10px;
+  background: #fff;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.capability-center .cap-table {
+  width: 100%;
+  min-width: 880px;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.capability-center .cap-table caption {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--sc-line);
+  background: #f7f5ee;
+  color: var(--sc-soft);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.capability-center .cap-table th,
+.capability-center .cap-table td {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--sc-line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.capability-center .cap-table th:first-child,
+.capability-center .cap-table td:first-child {
+  min-width: 108px;
+}
+
+/* Keep state and the row action visible while long values scroll horizontally. */
+.capability-center .cap-table .cap-col-status,
+.capability-center .cap-table .cap-col-actions {
+  position: sticky;
+  z-index: 1;
+  padding-left: 12px;
+  padding-right: 12px;
+  background: #fff;
+}
+
+.capability-center .cap-table .cap-col-status {
+  right: 112px;
+  width: 84px;
+  min-width: 84px;
+}
+
+.capability-center .cap-table .cap-col-actions {
+  right: 0;
+  width: 112px;
+  min-width: 112px;
+  box-shadow: -10px 0 12px -14px rgba(30, 43, 37, 0.45);
+}
+
+.capability-center .cap-table thead .cap-col-status,
+.capability-center .cap-table thead .cap-col-actions {
+  background: #fdfbf5;
+}
+
+.capability-center .cap-table tbody tr:last-child th,
+.capability-center .cap-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.capability-center .cap-table thead th {
+  background: #fdfbf5;
+  color: var(--sc-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.capability-center .cap-name {
+  color: var(--sc-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.capability-center .cap-source {
+  display: block;
+  color: var(--sc-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.capability-center .cap-origin {
+  display: block;
+  margin-top: 5px;
+  color: var(--sc-soft);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.capability-center .cap-desc {
+  max-width: 380px;
+  color: #3f5547;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.capability-center .cap-numeric {
+  min-width: 88px;
+  white-space: normal;
+}
+
+.capability-center .cap-version {
+  color: var(--sc-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.capability-center .cap-row-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.capability-center .cap-test-button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--sc-line-strong);
+  border-radius: 7px;
+  background: var(--sc-surface);
+  color: var(--sc-primary-strong);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.capability-center .cap-test-button:hover {
+  border-color: var(--sc-primary);
+  background: #f1f6f2;
+}
+
+.capability-center .cap-test-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- result dialog ---------- */
+.cap-result-overlay.reference-overlay {
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.cap-result-dialog {
+  --sc-ink: #1e2b25;
+  --sc-muted: #536159;
+  --sc-soft: #5f7566;
+  --sc-line: #d8ded8;
+  --sc-line-strong: #c7d0c9;
+  --sc-surface: #fffdf7;
+  --sc-primary: #176b4a;
+  --sc-primary-strong: #0f563a;
+  --sc-good: #0f6b3f;
+  --sc-good-pale: #e5efe8;
+  --sc-warning: #7a4d12;
+  --sc-warning-pale: #fbf0dd;
+  --sc-danger: #9d3b30;
+  --sc-danger-pale: #f8e8e5;
+  --sc-neutral: #536159;
+  --sc-neutral-pale: #f1f4f2;
+  display: flex;
+  flex-direction: column;
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 24px 26px 20px;
+  border: 1px solid var(--sc-line);
+  border-radius: 14px;
+  background: var(--sc-surface);
+  box-shadow: 0 22px 70px rgba(31, 45, 38, 0.22);
+  color: var(--sc-ink);
+  overflow: hidden;
+}
+
+.cap-result-dialog .cap-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-shrink: 0;
+}
+
+.cap-result-dialog .cap-dialog-head h2 {
+  color: var(--sc-ink);
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.cap-result-dialog .cap-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--sc-line-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--sc-muted);
+}
+
+.cap-result-dialog .cap-dialog-close:hover {
+  border-color: var(--sc-primary);
+  color: var(--sc-primary-strong);
+}
+
+.cap-result-dialog .cap-result-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--sc-line);
+  border-radius: 8px;
+  background: #f7f5ee;
+  flex-shrink: 0;
+}
+
+.cap-result-dialog .cap-result-meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cap-result-dialog .cap-result-meta span:first-child {
+  color: var(--sc-soft);
+  font-size: 12px;
+}
+
+.cap-result-dialog .cap-result-meta strong {
+  color: var(--sc-ink);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cap-result-dialog .cap-result-meta .sc-pill {
+  align-self: flex-start;
+}
+
+.cap-result-dialog .cap-result-body {
+  min-height: 0;
+  margin-top: 18px;
+  overflow: auto;
+}
+
+.cap-result-dialog .cap-ref {
+  margin: 0 0 10px;
+  color: var(--sc-muted);
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.cap-result-dialog .cap-ref code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #eef3ef;
+  color: var(--sc-ink);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cap-result-dialog .cap-payload > p {
+  margin: 12px 0 6px;
+  color: var(--sc-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cap-result-dialog .cap-payload pre {
+  max-height: 220px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--sc-line);
+  border-radius: 8px;
+  background: #f6f8f4;
+  color: #2c3d33;
+  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.cap-result-dialog .sc-result-note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.cap-result-dialog .sc-result-note.good {
+  background: var(--sc-good-pale);
+  color: var(--sc-good);
+}
+
+.cap-result-dialog .sc-result-note.warning {
+  background: var(--sc-warning-pale);
+  color: var(--sc-warning);
+}
+
+.cap-result-dialog .sc-result-note.danger {
+  background: var(--sc-danger-pale);
+  color: var(--sc-danger);
+}
+
+.cap-result-dialog .sc-result-note.neutral {
+  background: var(--sc-neutral-pale);
+  color: var(--sc-neutral);
+}
+
+.cap-result-dialog .cap-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sc-line);
+}
+
+.cap-result-dialog .cap-dialog-secondary {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--sc-line-strong);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--sc-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cap-result-dialog .cap-dialog-secondary:hover {
+  border-color: var(--sc-primary);
+  color: var(--sc-primary-strong);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1180px) {
+  :is(.services-page, .capability-center, .memory-page) .sc-page-head {
+    gap: 20px;
+  }
+
+  .services-page .sc-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .services-page .sc-counts {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 4px;
+  }
+
+  .services-page .sc-service-row {
+    grid-template-columns: 148px minmax(0, 1fr) auto;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  :is(.services-page, .capability-center, .memory-page) .sc-page-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  :is(.services-page, .capability-center, .memory-page) .sc-page-head .sc-action.t-button {
+    align-self: flex-start;
+  }
+
+  .services-page .sc-service-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .services-page .sc-service-message {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .services-page .sc-service-row > .sc-pill {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .capability-center .sc-list-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cap-result-dialog .cap-result-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .services-page {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .services-page .sc-service-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 18px 16px;
+  }
+
+  .services-page .sc-service-message {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .services-page .sc-service-row > .sc-pill {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+
+  .services-page .sc-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .capability-center .cap-table {
+    min-width: 780px;
+  }
+
+  .cap-result-dialog {
+    padding: 18px 16px 16px;
+  }
+
+  .cap-result-dialog .cap-result-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cap-result-overlay.reference-overlay {
+    padding: 10px;
+  }
+}
+
+/* Short viewports (for example 200% page zoom) leave the dialog chrome with
+   almost no room, squeezing the result body to zero height. Keep a readable
+   body, compact the fixed chrome, and preserve both overflow layers: the
+   outer body scrolls the whole result while the payload keeps its own. */
+@media (max-height: 620px) {
+  .cap-result-dialog {
+    max-height: calc(100dvh - 16px);
+    padding: 16px 18px 14px;
+  }
+
+  .cap-result-dialog .cap-dialog-head .sc-eyebrow {
+    display: none;
+  }
+
+  .cap-result-dialog .cap-dialog-head h2 {
+    font-size: 18px;
+  }
+
+  .cap-result-dialog .cap-result-meta {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 12px;
+    padding: 10px 12px;
+    gap: 8px 12px;
+  }
+
+  .cap-result-dialog .cap-result-body {
+    min-height: min(96px, 20dvh);
+    margin-top: 12px;
+  }
+
+  .cap-result-dialog .cap-dialog-actions {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+}
+
+/* Narrow and short at once (for example 1023x768 at 200% zoom): compact the
+   metadata and body minimum so the dialog still fits without an outer scroll,
+   keeping Ctrl+End attached to the focused result/payload region. */
+@media (max-width: 640px) and (max-height: 470px) {
+  .cap-result-dialog {
+    padding-bottom: 10px;
+  }
+
+  .cap-result-dialog .cap-dialog-head h2 {
+    font-size: 17px;
+  }
+
+  .cap-result-dialog .cap-result-meta {
+    padding: 6px 10px;
+    gap: 3px 8px;
+  }
+
+  .cap-result-dialog .cap-result-meta span:first-child {
+    font-size: 11px;
+  }
+
+  .cap-result-dialog .cap-result-meta strong {
+    font-size: 12px;
+  }
+
+  .cap-result-dialog .cap-result-meta .sc-pill {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+
+  .cap-result-dialog .cap-result-body {
+    min-height: min(72px, 16dvh);
+  }
+}

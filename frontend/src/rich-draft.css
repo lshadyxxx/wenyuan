@@ -1,0 +1,33 @@
+.rich-draft { min-width:0; color:#263f30; }
+.draft-view-modes { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0; }
+.draft-view-modes button { border:1px solid #d5e1d8; border-radius:6px; padding:7px 12px; font-size:12px; color:#47634f; }
+.draft-view-modes button[aria-pressed=true] { background:#eaf5ed; border-color:#168247; color:#096437; }
+.rich-markdown { min-width:0; font-size:14px; line-height:1.85; overflow-wrap:anywhere; }
+.rich-markdown > :first-child { margin-top:0; }
+.rich-markdown > :last-child { margin-bottom:24px; }
+.rich-markdown p,.rich-markdown ul,.rich-markdown ol,.rich-markdown blockquote { margin:14px 0; }
+.draft-content .rich-markdown p { font-size:inherit; }
+.rich-markdown ul,.rich-markdown ol { padding-left:24px; }
+.rich-markdown ul { list-style:disc; }.rich-markdown ol { list-style:decimal; }
+.rich-markdown li > ul { list-style:circle; }
+.rich-markdown h1,.rich-markdown h2,.rich-markdown h3,.rich-markdown h4,.rich-markdown h5,.rich-markdown h6 { margin:24px 0 12px; line-height:1.5; font-weight:650; }
+.rich-markdown h1 { font-size:24px; }.rich-markdown h2 { font-size:21px; }.rich-markdown h3 { font-size:18px; }.rich-markdown h4,.rich-markdown h5,.rich-markdown h6 { font-size:16px; }
+.rich-markdown a { color:#086d39; text-decoration:underline; text-underline-offset:3px; }
+.rich-markdown img { display:block; max-width:100%; height:auto; margin:16px 0; }
+.rich-markdown pre { max-width:100%; overflow:auto; margin:18px 0; padding:16px; border:1px solid #dce6df; border-radius:6px; background:#f6f8f7; white-space:pre; overflow-wrap:normal; overscroll-behavior:contain; tab-size:4; }
+.rich-markdown code { font-family:Consolas,'Cascadia Code',monospace; font-size:13px; }
+.rich-markdown :not(pre) > code { padding:2px 5px; border-radius:3px; background:#eff3f0; }
+.rich-markdown pre code.hljs { display:block; width:max-content; min-width:100%; padding:0; overflow:visible; background:transparent; line-height:1.75; white-space:pre; }
+.rich-markdown blockquote { border-left:1px solid #91ad99; padding-left:16px; color:#526d5a; }
+.rich-markdown hr { margin:22px 0; border:0; border-top:1px solid #dce6df; }
+.rich-table-scroll { max-width:100%; overflow:auto; margin:18px 0; overscroll-behavior:contain; }
+.rich-markdown table { border-collapse:collapse; width:max-content; min-width:100%; max-width:none; font-size:13px; line-height:1.65; }
+.rich-markdown th,.rich-markdown td { border:1px solid #cbd9cf; padding:9px 12px; min-width:72px; max-width:65ch; vertical-align:top; }
+.rich-markdown th { background:#f0f5f1; font-weight:600; text-align:left; }
+.rich-markdown .katex-display { max-width:100%; overflow:auto; padding:8px 0; overscroll-behavior:contain; }
+.rich-markdown .katex { font-size:1.1em; }
+.preview-notice,.preview-resource-notice { display:block; padding:10px 12px; margin:12px 0; background:#fff8e9; color:#72521d; font-size:12px; line-height:1.7; border-radius:5px; overflow-wrap:anywhere; }
+.rich-draft :focus-visible { outline:2px solid #11834b; outline-offset:2px; }
+.rich-draft ::selection { color:#164b2c; background:#c9efda; }
+.rich-draft ::-webkit-scrollbar { width:9px; height:9px; }.rich-draft ::-webkit-scrollbar-thumb { background:#a4b8aa; border:2px solid #f6f8f7; border-radius:8px; }
+@media(max-width:700px) { .rich-markdown { font-size:16px; }.rich-markdown code,.rich-markdown table { font-size:14px; }.draft-view-modes button { min-height:40px; }.rich-markdown pre { padding:12px; } }

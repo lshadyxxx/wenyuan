@@ -1,0 +1,5 @@
+<script setup lang="ts">
+import AppIcon from '../../components/shared/AppIcon.vue'
+defineProps<{page:string}>();defineEmits(['navigate'])
+</script>
+<template><div class="shell variant-c"><aside class="icon-rail"><a class="brand-mark" href="/prototype/knowledge">W</a><button v-for="n in [{id:'knowledge',icon:'book',text:'知识库'},{id:'chat',icon:'chat',text:'知识问答'},{id:'tasks',icon:'layers',text:'处理任务'},{id:'models',icon:'settings',text:'服务状态'}]" :key="n.id" :aria-label="n.text" :title="n.text" :class="{active:page===n.id}" @click="$emit('navigate',n.id)"><AppIcon :name="n.icon"/></button></aside><aside class="workflow-rail"><div class="eyebrow">WORKSPACE / 01</div><h2>知识流水线</h2><p>把团队资料，变成可追溯的答案。</p><div class="vertical-flow"><div v-for="(s,i) in ['收集文档','预览与确认','建立索引','问答与引用']" :key="s"><span>{{i+1}}</span><strong>{{s}}</strong><small>{{['本地文件与资料','逐块检查，自主入库','后台处理，逐块生效','回到原文核对'][i]}}</small></div></div><t-button block variant="outline" @click="$emit('navigate','new-chat')">开启知识问答<AppIcon name="arrow" :size="16"/></t-button><slot name="history"/></aside><div class="shell-main"><slot/></div></div></template>

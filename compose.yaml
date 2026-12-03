@@ -1,0 +1,214 @@
+name: wenyuan
+
+services:
+  postgres:
+    image: paradedb/paradedb:v0.25.11-pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wenyuan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wenyuan_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-wenyuan}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55434}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB &&
+          psql -U $$POSTGRES_USER -d $$POSTGRES_DB -tAc 'SELECT 1' | grep -q 1
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    stop_grace_period: 1m
+
+  redis:
+    image: redis:7.0-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction", "--requirepass", "${REDIS_PASSWORD:-wenyuan_redis_dev_only}"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-56381}:6379"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-wenyuan_redis_dev_only}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: always
+
+  migrate:
+    build:
+      context: ./backend
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-public.ecr.aws/docker/library/python:3.13-slim-bookworm}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-wenyuan}:${POSTGRES_PASSWORD:-wenyuan_dev_only}@postgres:5432/${POSTGRES_DB:-wenyuan}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-wenyuan_redis_dev_only}@redis:6379/0
+      MINIO_ENDPOINT: minio:9000
+      MILVUS_URI: http://milvus:19530
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    # Parser capability probes use the same bounded conversion domain as workers.
+    pids_limit: 128
+    # 仅此项目容器的外部 DNS；Docker 仍负责 postgres/redis/minio 服务名解析。
+    dns:
+      - ${CONTAINER_DNS_PRIMARY:-223.5.5.5}
+      - ${CONTAINER_DNS_SECONDARY:-119.29.29.29}
+    build:
+      context: ./backend
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-public.ecr.aws/docker/library/python:3.13-slim-bookworm}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-wenyuan}:${POSTGRES_PASSWORD:-wenyuan_dev_only}@postgres:5432/${POSTGRES_DB:-wenyuan}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-wenyuan_redis_dev_only}@redis:6379/0
+      MINIO_ENDPOINT: minio:9000
+      MILVUS_URI: http://milvus:19530
+    volumes:
+      - ./skills:/app/skills:ro
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:${API_PORT:-8001}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  worker:
+    # Isolate conversion accounting from API threads sharing the image default UID.
+    user: "11035:11035"
+    pids_limit: 128
+    # 仅此项目容器的外部 DNS；Docker 仍负责 postgres/redis/minio 服务名解析。
+    dns:
+      - ${CONTAINER_DNS_PRIMARY:-223.5.5.5}
+      - ${CONTAINER_DNS_SECONDARY:-119.29.29.29}
+    build:
+      context: ./backend
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-public.ecr.aws/docker/library/python:3.13-slim-bookworm}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-wenyuan}:${POSTGRES_PASSWORD:-wenyuan_dev_only}@postgres:5432/${POSTGRES_DB:-wenyuan}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-wenyuan_redis_dev_only}@redis:6379/0
+      MINIO_ENDPOINT: minio:9000
+      MILVUS_URI: http://milvus:19530
+    command: ["celery", "-A", "app.worker.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2", "--prefetch-multiplier=1"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.worker.healthcheck"]
+      interval: 15s
+      # Includes interpreter/import, broker connect and bounded control reply.
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+  demo-erp:
+    profiles: [demo]
+    build:
+      context: ./examples/demo-erp-mcp
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:${DEMO_ERP_PORT:-8765}:8765"
+    restart: unless-stopped
+
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY_ID:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_ACCESS_KEY:-minioadmin}
+    command: ["server", "--console-address", ":9001", "/data"]
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-19010}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-19011}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    restart: unless-stopped
+
+  etcd:
+    # Keep the existing embedded-etcd metadata; only this process opens that directory.
+    image: quay.io/coreos/etcd:v3.5.25
+    command: ["etcd", "--name", "default", "--data-dir", "/var/lib/milvus/etcd", "--listen-client-urls", "http://0.0.0.0:2379", "--advertise-client-urls", "http://etcd:2379", "--listen-peer-urls", "http://127.0.0.1:2380", "--initial-advertise-peer-urls", "http://localhost:2380"]
+    volumes:
+      - milvus_data:/var/lib/milvus
+    healthcheck:
+      test: ["CMD", "etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  milvus:
+    image: milvusdb/milvus:v2.6.13
+    command: ["milvus", "run", "standalone"]
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      ETCD_USE_EMBED: "false"
+      ETCD_ENDPOINTS: etcd:2379
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      COMMON_STORAGETYPE: local
+      DEPLOY_MODE: STANDALONE
+    ports:
+      - "127.0.0.1:${MILVUS_PORT:-29531}:19530"
+      - "127.0.0.1:${MILVUS_HEALTH_PORT:-29092}:9091"
+    volumes:
+      - milvus_data:/var/lib/milvus
+    depends_on:
+      etcd:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    restart: unless-stopped
+
+volumes:
+  milvus_data:
+    name: ${MILVUS_DATA_VOLUME:-${COMPOSE_PROJECT_NAME:-wenyuan}_milvus_data}
+    external: ${DATA_VOLUMES_EXTERNAL:-false}
+  postgres_data:
+    name: ${POSTGRES_DATA_VOLUME:-${COMPOSE_PROJECT_NAME:-wenyuan}_postgres_data}
+    external: ${DATA_VOLUMES_EXTERNAL:-false}
+  redis_data:
+    name: ${REDIS_DATA_VOLUME:-${COMPOSE_PROJECT_NAME:-wenyuan}_redis_data}
+    external: ${DATA_VOLUMES_EXTERNAL:-false}
+  minio_data:
+    name: ${MINIO_DATA_VOLUME:-${COMPOSE_PROJECT_NAME:-wenyuan}_minio_data}
+    external: ${DATA_VOLUMES_EXTERNAL:-false}
