@@ -14,17 +14,24 @@ backend/.venv/Scripts/python.exe examples/demo-erp-mcp/server.py
 
 ## 接入问源
 
-根 `.env` 是配置入口。容器部署前备份数据库并运行迁移至 `0021_skill_capabilities`，再更新含 MCP SDK 的 API 和 Worker 镜像。启动扫描依赖新增表和字段。
+根目录 `.env` 是配置入口。先配置支持原生工具调用的聊天模型和嵌入模型，然后补充以下配置。使用当前仓库的 Compose 迁移服务初始化数据库。
 
 ```dotenv
 QA_ROUTING_POLICY=foundation_v1
+QA_CHAT_BUDGET_ADMISSION=bounded
 SKILLS_DIR=/app/skills
 MCP_SERVERS=[{"id":"demo-erp","url":"http://demo-erp:8765/mcp","auth_env":"DEMO_ERP_TOKEN","timeout_seconds":15}]
 RETRIEVAL_AGENT_ENABLED=false
 WENYUAN_MCP_ENABLED=false
 ```
 
-Compose 的 `demo` profile 包含示例服务。管理员在能力中心扫描后，将 `test-data/skill-flows/` 的业务规则导入知识库，绑定到 Skill，并向销售账号授权 `new-product-profit`，向采购账号授权 `supplier-quote-compare`。管理员隐含拥有所有 Skill。
+在 `.env` 中为 `DEMO_ERP_TOKEN` 设置演示专用令牌。`QA_MODEL_CONTEXT_TOKENS` 按模型实际窗口设置，工具调用的有界预算按 UTF-8 字节保守预留空间。使用默认的 ERP 端口 `8765` 启动示例服务和应用。
+
+```powershell
+docker compose -p wenyuan-oss --profile demo up --build -d --wait
+```
+
+在工作台中上传 `test-data/skill-flows/` 的示例规则，审阅并确认分块，等待索引就绪。在能力中心点击「重新扫描来源」，打开所需的 Skill，将示例知识库绑定为默认知识库。管理员可以直接使用 Skill，也可以分别给销售和采购账号授权。
 
 聊天显式选择 Skill 后输入业务问题。利润示例为 `帮我算一下 LAMP-001 在 DemoMart 美国站卖 19.99 美元的利润`。比价示例为 `折叠台灯采购 2000 件，帮我比价`。
 
@@ -43,4 +50,4 @@ backend/.venv/Scripts/python.exe backend/scripts/validate_skill_flows.py --outpu
 
 答案先缓冲，再做确定性数字与引用核对，核对后通过 `answer_delta` 发布。重写至多一次，仍不通过的句子删除并提示限制。工具消息预算采用有界保守估算，未证明供应商精确计数。
 
-检索开关默认关闭。开关对照已暴露调用次数和部分旧规划场景的验收差距，详见 `docs/validation/skill-flows/README.md`。启用对外 MCP 需另外配置令牌和启用账号，默认并发为 2。
+上述配置用于把只读演示 ERP 接入问源。`WENYUAN_MCP_ENABLED` 控制问源检索服务的对外 MCP 接口。
