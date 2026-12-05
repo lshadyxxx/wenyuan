@@ -1,12 +1,14 @@
-# 问源协作说明
+# 项目协作规范
 
-问源（Wenyuan）是可自托管的 AI 工作台，提供带原文引用的知识库问答和基于 Skill、MCP 的 SOP 工作流。本仓库是问源开源版的开发入口。产品入口与示例见 [README](README.md)。
+`wenyuan`（问源）是知识库问答产品。业务设计以 `docs/mvp-design-baseline.md` 为基线；报告区分设计、演示原型、自动化测试、真实验证和部署状态。
+
+工程初始化和本地提交已授权；业务实施按用户明确范围推进。仅按用户明确要求执行代码评审，跨智能体复审由用户主动切换。
 
 ## 按需阅读
 
-- 修改启动、模型配置或 Docker 存储时，先读[本地运行](docs/docker-environment.md)。根目录 `.env` 用于本机配置，可提交的配置示例放在 `.env.example`。
-- 修改后端 API 或数据模型时，按[后端开发说明](backend/README.md)检查 API 契约和相关测试。接口变动时使用 `backend/scripts/export_contract.py` 更新 OpenAPI 和前端类型，再运行 `npm --prefix frontend run build`。
-- 修改 SOP 或 MCP 工具接入时，读[演示 ERP 配置](examples/demo-erp-mcp/README.md)和对应 Skill 的 `SKILL.md`、`wenyuan.yaml` 及 `references/sop.md`。在合成数据上核对权限、缺参确认和结果来源。
-- 修改依赖、素材或分发方式时，保留 [MIT 许可证](LICENSE)、[第三方声明](THIRD_PARTY_NOTICES.md)和随附许可。原始测试夹具及其摘要按字节保留。
+- 讨论领域对象或业务边界时读取 `CONTEXT.md` 与相关 `docs/adr/`。
+- 修改部署或配置时读取 `docs/docker-environment.md`，根 `.env` 是唯一配置入口，密钥不入库。
+- 处理问题分流时读取 `docs/agents/issue-tracker.md` 和 `docs/agents/triage-labels.md`。
+- 修改依赖、资产或分发方式时保留 `LICENSE`、`THIRD_PARTY_NOTICES.md` 与对应第三方许可。
 
-公开提交使用可分发的合成样本。密钥、运行数据卷、备份和原始业务资料保存在仓库之外。汇报验证时，注明被测版本，并区分自动化测试、模拟服务演示、真实服务验证和部署状态。
+测试证据须对应本仓库实际版本；原始夹具和来源摘要按字节保留。

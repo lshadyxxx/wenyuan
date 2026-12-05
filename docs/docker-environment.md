@@ -39,6 +39,43 @@ docker volume inspect --format '{{.Mountpoint}}' wenyuan-oss_minio_data
 - **用空数据开始迭代**。从 `.env.example` 创建本地 `.env`，填好管理员初始密码和所需模型配置，保持 `DATA_VOLUMES_EXTERNAL=false`，四个卷名留空。选择一个全新的 Compose 项目名来创建空卷。继续使用 `wenyuan-oss` 时，先用上面的命令确认是否已有同名卷。两套环境同时启动时，给新环境分配独立宿主端口。
 - **复用旧环境的数据**。先停止原编排中会读写这组卷的应用和中间件，并在本机备份四个卷。核对数据库、对象存储和向量索引的版本及对应关系。将开源目录的 `.env` 设置为 `DATA_VOLUMES_EXTERNAL=true`，填写四个已存在的卷名 `POSTGRES_DATA_VOLUME`、`REDIS_DATA_VOLUME`、`MINIO_DATA_VOLUME` 和 `MILVUS_DATA_VOLUME`，并沿用原库、桶和集合所需的本地配置。启动前运行 `docker compose -p wenyuan-oss config --quiet` 校验配置。外部卷模式会直接读写原卷，两套编排应依次使用这组卷。应用启动后再检查历史文档、会话与检索。
 
+### 下载并恢复公开 Docker 数据
+
+[GitHub Release](https://github.com/lshadyxxx/wenyuan/releases/tag/docker-data-v1) 提供原项目的整套虚构运行数据，包含知识库、原文、会话、索引和 Redis 持久化数据。克隆仓库后，在项目根目录用 PowerShell 7 下载并恢复四个 Docker 卷。
+
+```powershell
+$release = 'https://github.com/lshadyxxx/wenyuan/releases/download/docker-data-v1'
+$snapshot = Join-Path $PWD '.scratch/docker-data-v1'
+New-Item -ItemType Directory -Path $snapshot -Force | Out-Null
+foreach ($file in 'manifest.json', 'postgres.tar.gz', 'redis.tar.gz', 'minio.tar.gz', 'milvus.tar.gz') {
+    curl -fL --retry 3 -o (Join-Path $snapshot $file) "$release/$file"
+    if ($LASTEXITCODE -ne 0) { throw "下载失败 $file" }
+}
+./scripts/restore-docker-volumes.ps1 -BackupDirectory $snapshot -VolumePrefix wenyuan-snapshot
+```
+
+首次配置时将 `.env.example` 复制为 `.env`。把以下值写入 `.env`，替换同名配置。PostgreSQL 密码与公开快照中的本地开发账号匹配，服务端口默认绑定 `127.0.0.1`。
+
+```dotenv
+POSTGRES_USER=weknora
+POSTGRES_DB=weknora
+POSTGRES_PASSWORD=wenyuan_snapshot_local_only
+MINIO_BUCKET=weknora-documents
+MILVUS_COLLECTION=weknora_chunks_v1
+DATA_VOLUMES_EXTERNAL=true
+POSTGRES_DATA_VOLUME=wenyuan-snapshot_postgres_data
+REDIS_DATA_VOLUME=wenyuan-snapshot_redis_data
+MINIO_DATA_VOLUME=wenyuan-snapshot_minio_data
+MILVUS_DATA_VOLUME=wenyuan-snapshot_milvus_data
+```
+
+```powershell
+docker compose -p wenyuan-oss up --build -d --wait
+docker compose -p wenyuan-oss exec api python -m app.modules.accounts.cli reset-admin
+```
+
+第二条命令为快照里的 `admin` 设置本机密码。前端启动后，使用该账号登录并完成改密。查看已有数据无需模型凭据，执行新的问答时需配置自己的模型服务。
+
 ### 在另一台机器恢复已有数据
 
 1. 从私有存储取回同一套备份的 `postgres.tar.gz`、`redis.tar.gz`、`minio.tar.gz`、`milvus.tar.gz` 和 `manifest.json`。备份应在停写后打包，归档根目录为卷内容。保留与备份匹配的 PostgreSQL、Redis、MinIO、Milvus 和 etcd 镜像版本，以及原部署的私有配置。
@@ -50,9 +87,9 @@ docker volume inspect --format '{{.Mountpoint}}' wenyuan-oss_minio_data
 pwsh -File ./scripts/restore-docker-volumes.ps1 -BackupDirectory /path/to/private-backup -VolumePrefix wenyuan-restored
 ```
 
-`manifest.json` 的 `format` 为 `1`，`volumes` 包含四项。每项的 `service` 分别为 `postgres`、`redis`、`minio`、`milvus`，`file` 对应该服务的归档，`bytes` 和 `sha256` 记录归档大小与哈希。运行数据含账号记录、会话、原文和索引，随私有备份迁移。全新克隆可从 [README 的演示样本](../README.md#本地启动) 导入公开数据。
+`manifest.json` 的 `format` 为 `1`，`volumes` 包含四项。每项的 `service` 分别为 `postgres`、`redis`、`minio`、`milvus`，`file` 对应该服务的归档，`bytes` 和 `sha256` 记录归档大小与哈希。
 
-日常结束开发用 `docker compose -p wenyuan-oss stop` 保留数据。`docker compose down -v` 会删除当前项目管理的命名卷，应只用于明确要清空的实例。实际业务数据卷、导出的备份和本机 `.env` 保存在本机或私有存储，公开仓库保存 Compose 配置、模板和合成样本。
+日常结束开发用 `docker compose -p wenyuan-oss stop` 保留数据。`docker compose down -v` 会删除当前项目管理的命名卷，应只用于明确要清空的实例。自己的业务数据和 `.env` 保存在本机或私有存储。
 
 ## 配置模型
 

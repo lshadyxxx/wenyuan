@@ -44,7 +44,7 @@ Skill 定义必填参数、执行步骤和结果要求。系统在聊天里收�
 
 ## 本地启动
 
-准备 Docker Compose v2 和 Node.js 22。首次试用可创建独立数据卷。已有知识库和会话时，先[恢复私有备份并配置数据卷](docs/docker-environment.md#在另一台机器恢复已有数据)，再启动服务。
+准备 Docker Compose v2 和 Node.js 22。要带上原项目的知识库、文档和会话，先[下载并恢复公开 Docker 数据](docs/docker-environment.md#下载并恢复公开-docker-数据)。也可以按下面的命令用独立空卷启动，或[恢复自己的备份](docs/docker-environment.md#在另一台机器恢复已有数据)。
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
