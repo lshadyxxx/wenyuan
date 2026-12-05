@@ -15,3 +15,8 @@ test-data/** -text
 # 供应商原始实验记录按字节核验，避免检出时改写摘要。
 docs/validation/qa-routing/p2-provider-count/** -text whitespace=cr-at-eol
 docs/validation/qa-routing/p2-review-integration/checks/** -text
+
+# Published Docker snapshot and its checksum manifest
+docker_data/manifest.json -text
+docker_data/postgres.tar.gz filter=lfs diff=lfs merge=lfs -text
+docker_data/minio.tar.gz filter=lfs diff=lfs merge=lfs -text

@@ -61,17 +61,10 @@ COMPOSE_FILE=compose.yaml:compose.override.yaml:compose.project-data.yaml
 
 ### 下载并恢复公开 Docker 数据
 
-[GitHub Release](https://github.com/lshadyxxx/wenyuan/releases/tag/docker-data-v1) 提供原项目的整套虚构运行数据，包含知识库、原文、会话、索引和 Redis 持久化数据。克隆仓库后，在项目根目录用 PowerShell 7 将四个卷归档下载到 `docker_data/`，再恢复为 Docker 命名卷。
+仓库的 [`docker_data/`](../docker_data/) 包含原项目的四个虚构数据归档和校验清单。`postgres.tar.gz` 和 `minio.tar.gz` 通过 Git LFS（大文件存储）检出。克隆后，如果这两个文件还是 LFS 指针，在仓库根目录运行 `git lfs pull`。也可从 [GitHub Release](https://github.com/lshadyxxx/wenyuan/releases/tag/docker-data-v1) 下载同一套文件到 `docker_data/`。
 
 ```powershell
-$release = 'https://github.com/lshadyxxx/wenyuan/releases/download/docker-data-v1'
-$snapshot = Join-Path $PWD 'docker_data'
-New-Item -ItemType Directory -Path $snapshot -Force | Out-Null
-foreach ($file in 'manifest.json', 'postgres.tar.gz', 'redis.tar.gz', 'minio.tar.gz', 'milvus.tar.gz') {
-    curl -fL --retry 3 -o (Join-Path $snapshot $file) "$release/$file"
-    if ($LASTEXITCODE -ne 0) { throw "下载失败 $file" }
-}
-./scripts/restore-docker-volumes.ps1 -BackupDirectory $snapshot -VolumePrefix wenyuan-snapshot
+./scripts/restore-docker-volumes.ps1 -BackupDirectory ./docker_data -VolumePrefix wenyuan-snapshot
 ```
 
 首次配置时将 `.env.example` 复制为 `.env`。把以下值写入 `.env`，替换同名配置。PostgreSQL 密码与公开快照中的本地开发账号匹配，服务端口默认绑定 `127.0.0.1`。

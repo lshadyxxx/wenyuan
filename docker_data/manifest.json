@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "source_project": "wenyuan",
+  "volumes": [
+    {
+      "service": "milvus",
+      "source_volume": "weknora-main-new-m0_milvus_data",
+      "file": "milvus.tar.gz",
+      "bytes": 40040257,
+      "sha256": "ecc2daa115c23ab45c638131aa21d3e9347659a800822a6224df391610c1dc3e"
+    },
+    {
+      "service": "minio",
+      "source_volume": "weknora-main-new-m0_minio_data",
+      "file": "minio.tar.gz",
+      "bytes": 164802305,
+      "sha256": "58331eb240113406d53be86dab73c32aa3ccbeb5b4b2ff1c4df640e6b4cf0981"
+    },
+    {
+      "service": "postgres",
+      "source_volume": "weknora-main-new-m0_postgres_data",
+      "file": "postgres.tar.gz",
+      "bytes": 161456092,
+      "sha256": "f8f5440ee244f259048814c22ced24b32f08c53b4cb7c6703cd4daa670d6946c"
+    },
+    {
+      "service": "redis",
+      "source_volume": "weknora-main-new-m0_redis_data",
+      "file": "redis.tar.gz",
+      "bytes": 4085190,
+      "sha256": "ba9d201fb5546bb5e3c7b39ee9d30a578721e037742b0ff90381cf6531e000e2"
+    }
+  ]
+}
