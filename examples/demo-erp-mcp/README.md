@@ -28,7 +28,7 @@ WENYUAN_MCP_ENABLED=false
 在 `.env` 中为 `DEMO_ERP_TOKEN` 设置演示专用令牌。`QA_MODEL_CONTEXT_TOKENS` 按模型实际窗口设置，工具调用的有界预算按 UTF-8 字节保守预留空间。使用默认的 ERP 端口 `8765` 启动示例服务和应用。
 
 ```powershell
-docker compose -p wenyuan-oss --profile demo up --build -d --wait
+docker compose --profile demo up --build -d --wait
 ```
 
 在工作台中上传 `test-data/skill-flows/` 的示例规则，审阅并确认分块，等待索引就绪。在能力中心点击「重新扫描来源」，打开所需的 Skill，将示例知识库绑定为默认知识库。管理员可以直接使用 Skill，也可以分别给销售和采购账号授权。

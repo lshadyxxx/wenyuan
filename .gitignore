@@ -35,5 +35,8 @@ Thumbs.db
 .scratch/
 artifacts/
 
+# Docker runtime data and volume archives
+/docker_data/
+
 # Log-format test inputs are source fixtures, not runtime logs.
 !test-data/chat-upload35/F1/*.log

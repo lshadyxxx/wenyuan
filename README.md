@@ -49,7 +49,7 @@ Skill 定义必填参数、执行步骤和结果要求。系统在聊天里收�
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # 在 .env 中填写 AUTH_BOOTSTRAP_PASSWORD 和所需模型配置。
-docker compose -p wenyuan-oss up --build -d --wait
+docker compose up --build -d --wait
 npm --prefix frontend ci
 npm --prefix frontend run dev
 ```

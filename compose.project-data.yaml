@@ -1,0 +1,39 @@
+# Store middleware data under the project directory for local development.
+services:
+  postgres:
+    volumes:
+      - type: bind
+        source: ./docker_data/runtime/postgres
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: false
+  redis:
+    volumes:
+      - type: bind
+        source: ./docker_data/runtime/redis
+        target: /data
+        bind:
+          create_host_path: false
+  minio:
+    volumes:
+      - type: bind
+        source: ./docker_data/runtime/minio
+        target: /data
+        bind:
+          create_host_path: false
+  etcd:
+    volumes:
+      - type: bind
+        source: ./docker_data/runtime/milvus
+        target: /var/lib/milvus
+        bind:
+          create_host_path: false
+  milvus:
+    volumes:
+      - type: bind
+        source: ./docker_data/runtime/milvus
+        target: /var/lib/milvus
+        bind:
+          create_host_path: false
+
+volumes: !reset {}
