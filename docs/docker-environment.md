@@ -39,6 +39,19 @@ docker volume inspect --format '{{.Mountpoint}}' wenyuan-oss_minio_data
 - **用空数据开始迭代**。从 `.env.example` 创建本地 `.env`，填好管理员初始密码和所需模型配置，保持 `DATA_VOLUMES_EXTERNAL=false`，四个卷名留空。选择一个全新的 Compose 项目名来创建空卷。继续使用 `wenyuan-oss` 时，先用上面的命令确认是否已有同名卷。两套环境同时启动时，给新环境分配独立宿主端口。
 - **复用旧环境的数据**。先停止原编排中会读写这组卷的应用和中间件，并在本机备份四个卷。核对数据库、对象存储和向量索引的版本及对应关系。将开源目录的 `.env` 设置为 `DATA_VOLUMES_EXTERNAL=true`，填写四个已存在的卷名 `POSTGRES_DATA_VOLUME`、`REDIS_DATA_VOLUME`、`MINIO_DATA_VOLUME` 和 `MILVUS_DATA_VOLUME`，并沿用原库、桶和集合所需的本地配置。启动前运行 `docker compose -p wenyuan-oss config --quiet` 校验配置。外部卷模式会直接读写原卷，两套编排应依次使用这组卷。应用启动后再检查历史文档、会话与检索。
 
+### 在另一台机器恢复已有数据
+
+1. 从私有存储取回同一套备份的 `postgres.tar.gz`、`redis.tar.gz`、`minio.tar.gz`、`milvus.tar.gz` 和 `manifest.json`。备份应在停写后打包，归档根目录为卷内容。保留与备份匹配的 PostgreSQL、Redis、MinIO、Milvus 和 etcd 镜像版本，以及原部署的私有配置。
+2. 在目标机器的开源仓库根目录运行下方命令。脚本用 PowerShell 和本地 Docker，校验四个归档的大小及 SHA-256，并用 PostgreSQL 17 镜像内的 `tar` 解包到新的 Docker 卷。脚本读取可信来源的归档，已有目标卷时退出。
+3. 把脚本输出的五项配置写入根目录 `.env`，沿用旧库名、存储凭据、MinIO 桶和 Milvus 集合。聊天与嵌入服务凭据通过目标机器的私有配置提供，嵌入模型应与现有索引匹配。若同台机器仍在运行旧环境，为新环境分配独立宿主端口。
+4. 运行 `docker compose -p wenyuan-restored config --quiet`，再运行 `docker compose -p wenyuan-restored up --build -d --wait`。用已有账号登录，核对知识库和会话，打开一份原文并执行一次检索。
+
+```powershell
+pwsh -File ./scripts/restore-docker-volumes.ps1 -BackupDirectory /path/to/private-backup -VolumePrefix wenyuan-restored
+```
+
+`manifest.json` 的 `format` 为 `1`，`volumes` 包含四项。每项的 `service` 分别为 `postgres`、`redis`、`minio`、`milvus`，`file` 对应该服务的归档，`bytes` 和 `sha256` 记录归档大小与哈希。运行数据含账号记录、会话、原文和索引，随私有备份迁移。全新克隆可从 [README 的演示样本](../README.md#本地启动) 导入公开数据。
+
 日常结束开发用 `docker compose -p wenyuan-oss stop` 保留数据。`docker compose down -v` 会删除当前项目管理的命名卷，应只用于明确要清空的实例。实际业务数据卷、导出的备份和本机 `.env` 保存在本机或私有存储，公开仓库保存 Compose 配置、模板和合成样本。
 
 ## 配置模型

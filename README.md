@@ -44,17 +44,17 @@ Skill 定义必填参数、执行步骤和结果要求。系统在聊天里收�
 
 ## 本地启动
 
-准备 Docker Compose v2 和 Node.js 22。首次启动请使用独立的 Compose 项目和数据卷。
+准备 Docker Compose v2 和 Node.js 22。首次试用可创建独立数据卷。已有知识库和会话时，先[恢复私有备份并配置数据卷](docs/docker-environment.md#在另一台机器恢复已有数据)，再启动服务。
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # 在 .env 中填写 AUTH_BOOTSTRAP_PASSWORD 和所需模型配置。
 docker compose -p wenyuan-oss up --build -d --wait
 npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-打开 `http://127.0.0.1:5175/`，使用 `.env` 中的管理员登录并修改初始密码。API 文档位于 `http://127.0.0.1:8001/docs`。Linux 和 macOS 可用 `cp .env.example .env` 复制配置。[查看端口与模型配置](docs/docker-environment.md) · [查看 Docker 存储目录与数据卷](docs/docker-environment.md#docker-存储目录与数据卷)
+打开 `http://127.0.0.1:5175/`。首次启动使用 `.env` 中的管理员登录并修改初始密码，恢复数据后使用已有账号登录。API 文档位于 `http://127.0.0.1:8001/docs`。Linux 和 macOS 可在 `.env` 缺失时运行 `cp .env.example .env`。[查看端口与模型配置](docs/docker-environment.md) · [查看 Docker 存储目录与数据卷](docs/docker-environment.md#docker-存储目录与数据卷)
 
 - **试用知识库问答**。配置聊天模型和兼容的 1024 维嵌入服务，上传 DemoMart 费率规则或设备维护样本，确认分块并等待索引就绪。在聊天中选中该知识库，提问后打开引用核对原文。[费率规则](test-data/skill-flows/demomart-fees.md) · [设备维护样本](test-data/txt/01-equipment-record.txt)
 - **试用 SOP 工作流**。使用支持工具调用的聊天模型，启动只读 ERP 演示服务，将示例规则导入知识库并绑定到相应的 Skill，再从聊天输入区选择 Skill 发起任务。[演示环境配置](examples/demo-erp-mcp/README.md)
