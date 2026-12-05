@@ -54,13 +54,14 @@ npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-打开 `http://127.0.0.1:5175/`，使用 `.env` 中的管理员登录并修改初始密码。API 文档位于 `http://127.0.0.1:8001/docs`。Linux 和 macOS 可用 `cp .env.example .env` 复制配置。[查看端口与模型配置](docs/docker-environment.md)
+打开 `http://127.0.0.1:5175/`，使用 `.env` 中的管理员登录并修改初始密码。API 文档位于 `http://127.0.0.1:8001/docs`。Linux 和 macOS 可用 `cp .env.example .env` 复制配置。[查看端口与模型配置](docs/docker-environment.md) · [查看 Docker 存储目录与数据卷](docs/docker-environment.md#docker-存储目录与数据卷)
 
 - **试用知识库问答**。配置聊天模型和兼容的 1024 维嵌入服务，上传 DemoMart 费率规则或设备维护样本，确认分块并等待索引就绪。在聊天中选中该知识库，提问后打开引用核对原文。[费率规则](test-data/skill-flows/demomart-fees.md) · [设备维护样本](test-data/txt/01-equipment-record.txt)
 - **试用 SOP 工作流**。使用支持工具调用的聊天模型，启动只读 ERP 演示服务，将示例规则导入知识库并绑定到相应的 Skill，再从聊天输入区选择 Skill 发起任务。[演示环境配置](examples/demo-erp-mcp/README.md)
 
 ## 开发检查
 
+- 开发入口和按需阅读的文档见[协作说明](AGENTS.md)。
 - 后端支持接口契约检查和定向测试。[后端说明](backend/README.md)
 - 前端使用 `npm --prefix frontend run build` 检查 API 契约和类型并构建。
 
