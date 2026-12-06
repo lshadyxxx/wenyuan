@@ -1,7 +1,8 @@
 """Versioned financial calculations. Model prose has no calculation authority."""
-from datetime import date
-from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_HALF_UP, localcontext
+from datetime import date, timedelta
+from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_DOWN, ROUND_HALF_UP, localcontext
 from functools import wraps
+from math import ceil
 
 
 class InvalidInput(ValueError):
@@ -167,4 +168,146 @@ def quote_compare(inputs):
             'ineligible': ineligible, 'comparisons': comparisons}, 'excluded': [], 'warnings': warnings}
 
 
-CALCULATORS = {'calc.profit': profit, 'calc.quote_compare': quote_compare}
+@calculation
+def reorder_review(inputs):
+    def integer(value, field, minimum=0):
+        if type(value) is not int or value < minimum:
+            raise InvalidInput('invalid_integer', field)
+        return value
+
+    def text(value, field):
+        if not isinstance(value, str) or not value.strip():
+            raise InvalidInput('invalid_string', field)
+        return value
+
+    def signed_number(value, field):
+        try:
+            parsed = Decimal(str(value))
+        except InvalidOperation:
+            raise InvalidInput('invalid_number', field) from None
+        if not parsed.is_finite():
+            raise InvalidInput('invalid_number', field)
+        return parsed
+
+    text(inputs['reorder_id'], 'reorder_id')
+    text(inputs['supplier_id'], 'supplier_id')
+    currency = text(inputs['currency'], 'currency')
+    as_of = date.fromisoformat(inputs['as_of_date'])
+    demand = integer(inputs['demand_quantity'], 'demand_quantity', 1)
+    suggested = inputs['suggested_quantity']
+    if suggested is not None:
+        integer(suggested, 'suggested_quantity', 1)
+    approved = inputs.get('approved_quantity')
+    if approved is not None:
+        integer(approved, 'approved_quantity', 1)
+
+    stock = integer(inputs['stock'], 'stock')
+    total_stock = stock + integer(inputs['in_transit'], 'in_transit') + integer(inputs['undelivered'], 'undelivered')
+    avg_7 = number(inputs['avg_sale_7d'], 'avg_sale_7d')
+    avg_30 = number(inputs['avg_sale_30d'], 'avg_sale_30d')
+    daily = max(avg_7, avg_30)
+    if not daily:
+        raise InvalidInput('no_sales', 'daily_sales')
+    turnover, overall = stock / daily, total_stock / daily
+    lead = sum(integer(inputs[key], key) for key in ('order_days', 'pickup_days', 'safety_days'))
+    gap = turnover - lead
+    coverage = integer(inputs['target_coverage_days'], 'target_coverage_days', 1)
+    moq = integer(inputs['moq'], 'moq', 1)
+    box_quantity = integer(inputs['box_quantity'], 'box_quantity', 1)
+    need = coverage * daily - total_stock
+    computed = ((max(ceil(need), moq) + box_quantity - 1) // box_quantity) * box_quantity if need > 0 else 0
+    decision, quantity_source = demand, 'demand'
+    if approved is not None:
+        decision, quantity_source = approved, 'approved'
+    elif suggested is not None:
+        decision, quantity_source = suggested, 'material_control'
+    variance = Decimal(abs(decision - computed)) / computed * 100 if computed else None
+    variance_threshold = number(inputs['variance_threshold'], 'variance_threshold', rate=True) * 100
+    low_margin = number(inputs['low_margin_rate'], 'low_margin_rate', rate=True) * 100
+
+    unit_price = number(inputs['unit_price'], 'unit_price', positive=True)
+    fx_rate = number(inputs['fx_rate'], 'fx_rate', positive=True)
+    purchase_price = money(unit_price / fx_rate)
+    accounting = inputs['accounting']
+    if not isinstance(accounting, list) or not 1 <= len(accounting) <= 10 or any(not isinstance(row, dict) for row in accounting):
+        raise InvalidInput('invalid_accounting', 'accounting')
+    site_currency = text(accounting[0]['currency'], 'currency')
+    platforms, seen = [], set()
+    lowest = None
+    for row in accounting:
+        platform = text(row['platform'], 'platform')
+        if platform in seen:
+            raise InvalidInput('duplicate_platform', 'accounting')
+        seen.add(platform)
+        if row['currency'] != site_currency:
+            raise InvalidInput('currency_mismatch', 'accounting')
+        estimation = number(row['estimation_price'], 'estimation_price', positive=True)
+        delivered = signed_number(row['gross_profit_delivered'], 'gross_profit_delivered')
+        pickup = signed_number(row['gross_profit_pickup'], 'gross_profit_pickup')
+        basis = 'pickup' if platform in {'Temu', 'Wayfair'} else 'delivered'
+        gross_profit = pickup if basis == 'pickup' else delivered
+        margin = gross_profit / estimation * 100
+        below_purchase = Decimal(money(estimation)) < Decimal(purchase_price)
+        number(row['refund_ratio'], 'refund_ratio', rate=True)
+        number(row['ad_ratio'], 'ad_ratio', rate=True)
+        platforms.append({**row, 'basis': basis, 'gross_profit': money(gross_profit),
+            'margin_pct': money(margin), 'below_purchase': below_purchase})
+        if lowest is None or gross_profit < lowest[1]:
+            lowest = platform, gross_profit, margin, below_purchase
+
+    platform, gross_profit, margin, below_purchase = lowest
+    risks = []
+    if gross_profit < 0:
+        risks.append({'code': 'negative_profit', 'platform': platform})
+    if below_purchase:
+        risks.append({'code': 'price_below_purchase', 'platform': platform})
+    reject = bool(risks)
+    if 0 <= margin < low_margin:
+        risks.append({'code': 'low_margin', 'platform': platform})
+    if variance is not None and variance > variance_threshold:
+        risks.append({'code': 'quantity_variance_high'})
+    if gap >= 0:
+        risks.append({'code': 'replenishment_not_needed'})
+    if decision < moq:
+        risks.append({'code': 'below_moq'})
+
+    batches = inputs['existing_batches']
+    if not isinstance(batches, list) or any(type(batch) is not int for batch in batches):
+        raise InvalidInput('invalid_batches', 'existing_batches')
+    delivery_days = integer(inputs['delivery_days'], 'delivery_days')
+    length, width, height = (number(inputs[key], key, positive=True)
+        for key in ('box_length_cm', 'box_width_cm', 'box_height_cm'))
+    cube_precision = Decimal('0.000001')
+    unit_cube = (length * width * height / 1_000_000).quantize(cube_precision, rounding=ROUND_DOWN)
+    boxes = (decision + box_quantity - 1) // box_quantity
+    contract = {
+        'quantity': decision, 'boxes': boxes, 'unit_cube_m3': format(unit_cube, 'f'),
+        'total_cube_m3': format((unit_cube * boxes).quantize(cube_precision, rounding=ROUND_DOWN), 'f'),
+        'purchase_amount': str((unit_price * decision).quantize(Decimal('0.01'), rounding=ROUND_DOWN)),
+        'currency': currency, 'delivery_date': (as_of + timedelta(days=delivery_days)).isoformat(),
+        'batch_no': max(batches) + 1 if batches else 2,
+    }
+    warnings = []
+    if not computed:
+        warnings.append('computed_quantity_zero')
+    if decision % box_quantity:
+        warnings.append('quantity_not_box_multiple')
+    return {'formula_version': 'reorder-review-v1', 'inputs': inputs, 'outputs': {
+        'daily_sales': str(daily), 'daily_sales_basis': '7d' if avg_7 >= avg_30 else '30d',
+        'stock_turnover_days': money(turnover), 'overall_turnover_days': money(overall),
+        'replenish_lead_days': lead, 'replenish_gap_days': ceil(abs(gap)),
+        'replenish_status': 'needs_replenishment' if gap < 0 else 'normal',
+        'computed_quantity': computed, 'decision_quantity': decision, 'decision_quantity_source': quantity_source,
+        'quantity_variance_pct': money(variance) if variance is not None else None,
+        'purchase_price_site': purchase_price, 'platforms': platforms, 'lowest_profit_platform': platform,
+        'risks': risks, 'verdict': 'reject' if reject else 'manual_review' if risks else 'approve', 'contract_line': contract,
+    }, 'units': {
+        'stock_turnover_days': 'day', 'overall_turnover_days': 'day', 'replenish_lead_days': 'day',
+        'replenish_gap_days': 'day', 'quantity_variance_pct': '%', 'margin_pct': '%',
+        'purchase_price_site': site_currency, 'estimation_price': site_currency, 'gross_profit': site_currency,
+        'gross_profit_delivered': site_currency, 'gross_profit_pickup': site_currency, 'purchase_amount': currency,
+    }, 'excluded': ['gross_profit_formula'], 'warnings': warnings}
+
+
+DATE_INJECTED_CALCULATORS = {'calc.quote_compare', 'calc.reorder_review'}
+CALCULATORS = {'calc.profit': profit, 'calc.quote_compare': quote_compare, 'calc.reorder_review': reorder_review}

@@ -12,6 +12,21 @@ def builtin_entries():
     profit_fields['site_currency'] = {'type': 'string'}
     profit_fields['fulfillment_fee_bands'] = {'type': 'array', 'minItems': 1, 'items': {
         'type': 'object', 'properties': {'max_kg': number, 'fee': number}, 'required': ['max_kg', 'fee']}}
+    accounting_fields = {name: number for name in ('estimation_price', 'gross_profit_delivered',
+        'gross_profit_pickup', 'refund_ratio', 'ad_ratio')}
+    accounting_fields.update({name: {'type': 'string', 'minLength': 1} for name in ('platform', 'currency')})
+    reorder_fields = {name: number for name in ('avg_sale_7d', 'avg_sale_30d', 'unit_price', 'box_length_cm',
+        'box_width_cm', 'box_height_cm', 'fx_rate', 'variance_threshold', 'low_margin_rate')}
+    reorder_fields.update({name: {'type': 'string', 'minLength': 1} for name in ('reorder_id', 'supplier_id', 'currency', 'as_of_date')})
+    reorder_fields.update({name: {'type': 'integer', 'minimum': 0} for name in
+        ('stock', 'in_transit', 'undelivered', 'order_days', 'pickup_days', 'safety_days', 'delivery_days')})
+    reorder_fields.update({name: {'type': 'integer', 'minimum': 1} for name in
+        ('demand_quantity', 'target_coverage_days', 'moq', 'box_quantity')})
+    reorder_fields.update({name: {'type': ['integer', 'null'], 'minimum': 1} for name in
+        ('suggested_quantity', 'approved_quantity')})
+    reorder_fields['existing_batches'] = {'type': 'array', 'items': {'type': 'integer'}}
+    reorder_fields['accounting'] = {'type': 'array', 'minItems': 1, 'maxItems': 10, 'items': {
+        'type': 'object', 'properties': accounting_fields, 'required': list(accounting_fields), 'additionalProperties': False}}
     definitions = [
         ('calc.profit', '新品利润与目标售价核算', {'type': 'object', 'properties': profit_fields,
             'required': [key for key in profit_fields if key != 'target_margin'], 'additionalProperties': False}),
@@ -27,6 +42,8 @@ def builtin_entries():
                     'required': ['min_qty', 'unit_price']}}},
                 'required': ['supplier_id','currency','moq','lead_time_days','valid_until','tiers']}}},
             'required': ['quantity', 'as_of_date', 'quotes'], 'additionalProperties': False}),
+        ('calc.reorder_review', '翻单终审评估核算', {'type': 'object', 'properties': reorder_fields,
+            'required': [key for key in reorder_fields if key != 'approved_quantity'], 'additionalProperties': False}),
         ('kb.search', '冻结范围内的知识检索', {'type': 'object',
             'properties': {'query': {'type': 'string', 'minLength': 1, 'maxLength': 4000}},
             'required': ['query'], 'additionalProperties': False}),

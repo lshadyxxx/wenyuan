@@ -155,7 +155,7 @@ def test_scan_is_idempotent_and_preserves_missing_identity(tmp_path):
         try:
             async with factory() as db:
                 registry = CapabilityRegistry(settings)
-                assert (await registry.scan(db))['added'] == 5
+                assert (await registry.scan(db))['added'] == 6
                 await db.commit()
                 original = await db.scalar(select(CapabilityEntry).where(CapabilityEntry.name == 'new-product-profit'))
                 identity, digest = original.id, original.content_sha256

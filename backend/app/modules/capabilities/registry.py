@@ -12,7 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.modules.accounts.models import Account
 from app.modules.capabilities.models import CapabilityCall, CapabilityEntry, CapabilityGrant
-from app.modules.skill_runtime.calculators import CALCULATORS
+from app.modules.skill_runtime.calculators import CALCULATORS, DATE_INJECTED_CALCULATORS
 from app.modules.skill_runtime.mcp_client import McpConnections
 from app.modules.capabilities.sources import builtin_entries, discover_sources
 from app.modules.skill_runtime.errors import InvocationDisabled, MAX_TOOL_ATTEMPTS, RETRY_DELAYS, exception_code, tool_error
@@ -200,7 +200,7 @@ class CapabilityRegistry:
                 try:
                     if entry.source == 'builtin':
                         attempts = 1
-                        if entry.name == 'calc.quote_compare' and request_date is not None:
+                        if entry.name in DATE_INJECTED_CALCULATORS and request_date is not None:
                             args = {**args, 'as_of_date': request_date}
                         calculator = CALCULATORS.get(entry.name)
                         if entry.name == 'kb.search' and knowledge is not None:

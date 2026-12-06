@@ -22,6 +22,7 @@ from app.modules.qa import retrieval, turn_context
 from app.modules.qa.service import event
 from app.modules.retrieval_agent.contracts import RetrievalRequest, RetrievalDeps
 from app.modules.retrieval_agent.graph import run_retrieval
+from app.modules.skill_runtime.calculators import DATE_INJECTED_CALCULATORS
 from app.modules.skill_runtime.loader import load_package, SkillInvalid, resources_for, resource_receipt
 from app.modules.skill_runtime.mcp_client import McpConnections
 from app.modules.skill_runtime.verify import verify_answer, remove_unverified_sentences
@@ -29,6 +30,14 @@ from app.modules.skill_runtime.tools import ToolPayloads
 from app.modules.skill_runtime.errors import tool_error
 from app.modules.qa.planning_contracts import ResultContext
 from app.integrations.models.chat_budget import inspect_budget, require_budget
+
+
+def model_input_schema(entry):
+    schema = dict(entry.manifest.get('inputSchema', {}))
+    if entry.name in DATE_INJECTED_CALCULATORS:
+        schema = {**schema, 'properties': {key: value for key, value in schema.get('properties', {}).items() if key != 'as_of_date'},
+            'required': [key for key in schema.get('required', []) if key != 'as_of_date']}
+    return schema
 
 
 class State(TypedDict, total=False):
@@ -340,10 +349,7 @@ class SkillExecution:
             entry = self.entries[name]
             safe_name = name.replace('.', '__').replace('-', '_')
             names[safe_name] = name
-            schema = dict(entry.manifest.get('inputSchema',{}))
-            if name == 'calc.quote_compare':
-                schema = {**schema,'properties':{key:value for key,value in schema.get('properties',{}).items() if key != 'as_of_date'},
-                    'required':[key for key in schema.get('required',[]) if key != 'as_of_date']}
+            schema = model_input_schema(entry)
             schemas.append({'type':'function','function':{'name':safe_name,'description':entry.description, 'parameters':schema}})
         schemas.append({'type':'function', 'function':{'name':'user__request',
             'description':'关键条件有歧义或需用户选择时暂停。候选 id 必须逐字来自 source_ref 对应的实际工具结果。',
@@ -466,7 +472,7 @@ class SkillExecution:
                     started = time.monotonic()
                     started_at = datetime.now(ZoneInfo('Asia/Shanghai')).isoformat()
                     await self.step_event(key, kind, tool, 'running')
-                    if tool == 'calc.quote_compare':
+                    if tool in DATE_INJECTED_CALCULATORS:
                         args = {**args, 'as_of_date': self.request_date}
                     from app.modules.skill_runtime.calculation_inputs import input_issues
                     issues = input_issues(tool, args, self.trace['inputs'], self.trace['steps'])
