@@ -10,6 +10,10 @@ def matching(value, expected):
 
 
 def input_issues(tool, args, inputs, steps):
+    if tool == 'calc.reorder_review':
+        expected = inputs.get('approved_quantity')
+        return [] if matching(args.get('approved_quantity'), expected) else [
+            dict(field='approved_quantity', expected=expected, source='user')]
     if tool not in ('calc.profit', 'calc.quote_compare'):
         return []
     fields = ('price', 'target_margin') if tool == 'calc.profit' else ('quantity',)

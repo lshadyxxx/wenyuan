@@ -16,6 +16,10 @@ QUOTE_LABELS = {'总价': 'total', '总额': 'total', '单价': 'unit_price',
     '交期': 'lead_time_days', '剩余天数': 'valid_days_left'}
 COMPARISON_LABELS = {'总差价': 'total_difference', '差价': 'total_difference',
     '差额': 'total_difference', '节省比例': 'savings_pct'}
+REORDER_LABELS = {'计算建议量': 'computed_quantity', '终审数量': 'decision_quantity',
+    '采购金额': 'purchase_amount', '在库周转': 'stock_turnover_days',
+    '补货时效': 'replenish_lead_days', '数量差异': 'quantity_variance_pct'}
+REORDER_VERDICTS = {'建议通过': 'approve', '建议驳回': 'reject', '需人工判断': 'manual_review'}
 
 
 def decimal_value(text):
@@ -145,6 +149,31 @@ def financial_issues(answer, steps):
     return issues
 
 
+def reorder_issues(answer, steps):
+    calculations = {step['id']: step['result'].get('outputs', {}) for step in steps.values()
+        if step.get('tool') == 'calc.reorder_review'}
+    if not calculations:
+        return []
+    issues = []
+    latest = next(reversed(calculations.values()))
+    for line in answer.splitlines():
+        cited = [calculations[key] for key in REFERENCE.findall(line) if key in calculations]
+        outputs = cited[-1] if cited else latest
+        clean = REFERENCE.sub('', line).replace('**', '').replace('`', '')
+        for label, verdict in REORDER_VERDICTS.items():
+            if label in clean and outputs.get('verdict') != verdict:
+                issues.append({'code': 'verdict_mismatch', 'value': label, 'expected': outputs.get('verdict')})
+        for label, field in REORDER_LABELS.items():
+            pattern = (re.escape(label) + r'(?:天数|件数|比例)?\s*(?:为|是|约为|约|等于)?\s*[：:=|]?\s*'
+                r'(?:[A-Z]{3}\s*|[¥￥$]\s*)?(' + NUMBER.pattern + r')')
+            expected = (outputs.get('contract_line', {}).get(field) if field == 'purchase_amount' else outputs.get(field))
+            for match in re.finditer(pattern, clean):
+                issue = bound_amount_issue(match[1], expected, field)
+                if issue:
+                    issues.append(issue)
+    return issues
+
+
 def numeric_values(value):
     values = set()
     if isinstance(value, dict):
@@ -175,6 +204,7 @@ def verify_answer(answer, trace, references):
     knowledge = {f"K{reference['ref_no']}": reference for reference in references}
     issues = []
     issues.extend(financial_issues(answer, steps))
+    issues.extend(reorder_issues(answer, steps))
     profit = next((step['result'] for step in reversed(list(steps.values()))
         if step.get('tool') == 'calc.profit'), None)
     if profit:

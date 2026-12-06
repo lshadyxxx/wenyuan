@@ -48,6 +48,21 @@ def evaluate(package, trace, references, *, verified, blocked=False):
                 missing.append('缺少供应商合同口径：'+str(q.get('supplier_id')))
         if not calc[-1]['result'].get('outputs',{}).get('ranked'):
             missing.append('没有满足数量和有效期的可比报价')
+    if package['name'] == 'reorder-final-review' and calc:
+        result = calc[-1]['result']
+        inputs = result.get('inputs', {})
+        identity = inputs.get('reorder_id')
+        reorders = [row for step in steps if step['tool'] == 'demo-hub.pur_list_reorders'
+            for row in step['result'].get('records', []) if row.get('reorder_id') == identity]
+        if not reorders or any(row.get('state') != 8 for row in reorders):
+            missing.append(f'翻单不在待终审状态：{identity}')
+        accounting_platforms = {row.get('platform') for row in inputs.get('accounting', [])}
+        for row in reorders:
+            for platform in (value.strip() for value in row.get('platforms', '').split(',')):
+                if platform and platform not in accounting_platforms:
+                    missing.append(f'缺少平台核算：{platform}')
+        if not result.get('outputs', {}).get('verdict'):
+            missing.append('缺少翻单终审结论')
     useful = any(s['kind']=='calc' or s['kind']=='mcp' and s.get('result',{}).get('records') for s in steps) or bool(references)
     result = dict(outcome='complete' if not missing else 'partial' if useful else 'blocked',
         sources=[s['id'] for s in steps]+[f"K{r['ref_no']}" for r in references],
