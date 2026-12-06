@@ -1,6 +1,6 @@
 # 翻单终审评估流程
 
-1. 用 `reorder_keyword` 调用 `pur_list_reorders`，只保留 `state=8` 的记录。没有待终审记录时，列出命中的非待终审记录及状态，说明原因并结束。多条待终审记录时，单独调用 `user__request` 发起 `select`，候选 `id` 用 `reorder_id`，`source_ref` 用该工具步骤编号。只有一条时直接继续。
+1. 用 `reorder_keyword` 调用 `pur_list_reorders`，只保留 `state=8` 的记录。没有待终审记录时，列出命中的非待终审记录及状态，说明原因并结束。多条待终审记录时，单独调用 `user__request` 发起 `select`，将 `field` 设为 `reorder_keyword`，候选 `id` 用 `reorder_id`，`source_ref` 用该工具步骤编号。只有一条时直接继续。
 2. 按选定翻单的 SKU 查询库存周转、补货参数和合同批次，按 `reorder_id` 查询报价和核算。
 3. 用核算币种作为源币种、报价币种作为目标币种查询汇率。
 4. 检索翻单终审 SOP，取得数量差异阈值和低毛利阈值。

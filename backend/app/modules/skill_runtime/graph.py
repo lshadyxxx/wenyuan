@@ -228,7 +228,11 @@ class SkillExecution:
             self.end('task_cancelled', '当前业务任务已取消。')
             return
         patch = reply.get('values')
-        if resume.get('at') in ('tool_loop','paused_tool_loop','data_refresh','source_scope') or reply.get('action') == 'confirm' and resume.get('at') == 'act':
+        selected_reorder = (self.skill.name == 'reorder-final-review' and resume.get('at') == 'tool_loop'
+            and reply.get('action') == 'select' and (resume.get('payload') or {}).get('field') == 'reorder_keyword')
+        if selected_reorder:
+            patch = {'reorder_keyword': reply['option_id']}
+        elif resume.get('at') in ('tool_loop','paused_tool_loop','data_refresh','source_scope') or reply.get('action') == 'confirm' and resume.get('at') == 'act':
             patch = {}
         elif not patch:
             patch = await self.structured('逐字段抽取本轮明确提出的业务参数变更，输出 JSON 对象。即使参数不全，也返回本轮已提供的字段。'
@@ -241,7 +245,7 @@ class SkillExecution:
         if set(patch)-set(schema.get('properties', {})):
             raise QAFailure('skill_inputs_invalid', '模型返回了未声明的业务字段。')
         proposed_fields = {key for key, child in patch.items() if key not in self.task_parameters or child != self.task_parameters[key]}
-        if not reply.get('values'):
+        if not reply.get('values') and not selected_reorder:
             from app.modules.skill_runtime.inputs import grounded_patch
             patch = grounded_patch(patch, self.state['question'], schema)
         partial_schema = {**schema, 'required': []}
@@ -253,7 +257,7 @@ class SkillExecution:
             value.pop(key, None)
         dependencies = self.package['manifest'].get('input_dependencies', {})
         for key, invalidated in dependencies.items():
-            if key in patch and patch[key] != value.get(key):
+            if key in patch and patch[key] != value.get(key) and not selected_reorder:
                 for field in invalidated:
                     value.pop(field, None)
         value.update({key:child for key, child in patch.items() if child is not None})
@@ -377,7 +381,10 @@ class SkillExecution:
             if checkpoint['request_date'] != self.request_date:
                 self.end('data_expired', '等待期间已跨过业务日期，请重新开始并读取最新数据。')
                 return
+            inputs = self.trace['inputs']
             self.trace = checkpoint['trace']
+            if self.skill.name == 'reorder-final-review':
+                self.trace['inputs'] = inputs
             self.references = checkpoint['references']
             self.steps = checkpoint['steps']
             self.tool_messages = messages_from_dict(checkpoint['messages'])
@@ -584,6 +591,13 @@ class SkillExecution:
                 if (not source or not all(isinstance(option[key], str) and 0 < len(option[key]) <= 128 for key in ('id','label'))
                         or not contains_value(source['result'], option['id'])):
                     return False
+                if self.skill.name == 'reorder-final-review' and (
+                    args['kind'] != 'select' or field != 'reorder_keyword'
+                    or source['tool'] != 'demo-hub.pur_list_reorders'
+                    or not any(row.get('state') == 8 and row.get('reorder_id') == option['id']
+                        for row in source['result'].get('records', []))
+                ):
+                    return False
                 identities.append(option['id'])
                 option['label'] = option['id']
             if len(identities) != len(set(identities)):
@@ -598,7 +612,8 @@ class SkillExecution:
             task = await tasks.owned_task(db, run)
             await tasks.wait_for_user(db, task, run, self.settings, kind=args['kind'],
                 payload=dict(question=args['question'], options=options,allow_skip=allow_skip,
-                    allow_other=args.get('allow_other') is True and args['kind'] in ('select','multi_select'),field=field), resume_at='tool_loop', checkpoint=checkpoint)
+                    allow_other=self.skill.name != 'reorder-final-review' and args.get('allow_other') is True
+                        and args['kind'] in ('select','multi_select'),field=field), resume_at='tool_loop', checkpoint=checkpoint)
         self.missing_fields = []
         self.end('user_input_required', args['question'], outcome='needs_clarification')
         return True
@@ -624,6 +639,8 @@ class SkillExecution:
             '工具没有提供的差价、比例或换算结果不要自行计算。'
             '比价差价与节省比例只使用 calc.quote_compare.outputs.comparisons，明确 supplier_id 与 compared_to。'
             '未计入项目须说明。只输出最终答案。')
+        if self.skill.name == 'reorder-final-review':
+            instructions += '翻单终审结论、风险、数量与合同行只使用 calc.reorder_review 输出，不自行改判或换算。'
         from app.modules.skill_runtime.completion import evaluate
         application_completion = evaluate(self.package,self.trace,self.references,verified=True,
             blocked=bool(self.blocker or self.outcome!='ready' or getattr(self,'budget_exhausted',False)))
@@ -688,6 +705,8 @@ class SkillExecution:
             self.answer = '本次为部分结果，尚未满足完整业务结论条件。\n\n'+self.answer
         elif not self.ended:
             self.answer = '结果状态：完整（按本次已声明口径）。\n\n'+self.answer
+        if self.trace['verify']['passed'] and self.skill.name == 'reorder-final-review':
+            self.answer = '当前能力仅提供终审建议，不执行审批、驳回或生成合同。\n\n' + self.answer.lstrip()
         if self.failure_detail:
             result['task_results'][0]['error'].update({key: str(value) for key, value in
                 self.failure_detail.items() if key in ('category', 'detail', 'suggestion', 'tool', 'attempts', 'max_attempts', 'remote_detail')})
@@ -714,7 +733,10 @@ class SkillExecution:
             task = await tasks.owned_task(db, message)
             if task is not None:
                 if task.status not in ('waiting','pausing','paused','closed','expired'):
-                    await tasks.end_task(db, task)
+                    if self.skill.name == 'reorder-final-review' and not self.ended and completion['outcome'] in ('complete', 'partial'):
+                        task.status = 'ready'
+                    else:
+                        await tasks.end_task(db, task)
                     if self.outcome == 'ready':
                         task.result_run_id = message.id
                 outcome = completion['outcome']

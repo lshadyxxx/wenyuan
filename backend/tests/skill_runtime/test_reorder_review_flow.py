@@ -1,0 +1,216 @@
+import asyncio
+from datetime import datetime, timedelta
+import json
+from uuid import uuid4
+from zoneinfo import ZoneInfo
+
+from langchain_core.messages import AIMessage
+import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.modules.capabilities.models import CapabilityEntry
+from app.modules.skill_runtime.mcp_client import McpConnections
+from skill_runtime.test_demo_hub_mcp import demo_hub
+from skill_runtime.test_reorder_review_bindings import ROOT, calc_args, reorder_calls
+from support.indexing import Embedding, Store, run, world
+from support.qa import confirmed, execute
+from support.skill_tasks import TaskModel
+
+DISCLAIMER = '当前能力仅提供终审建议，不执行审批、驳回或生成合同。'
+SOP = (ROOT / 'test-data/skill-flows/reorder-review-sop.md').read_bytes().decode('utf-8')
+
+
+@pytest.fixture
+def flow(world, tmp_path, monkeypatch, demo_hub):
+    defaults_url = f'/api/v1/knowledge-bases/{world[3]}/processing-defaults'
+    defaults = world[0].get(defaults_url).json()
+    response = world[0].patch(defaults_url, json=dict(expected_config_version=defaults['config_version'],
+        overrides=dict(parent_child_enabled=False, strategy='legacy', chunk_size=2048, chunk_overlap=0)))
+    assert response.status_code == 200, response.text
+    _, _, step = confirmed(world, tmp_path, SOP)
+    store = Store()
+    run(world, step, Embedding(), store)
+    settings = world[4]
+    settings.qa_routing_policy = 'foundation_v1'
+    settings.qa_chat_budget_admission = 'bounded'
+    settings.qa_compaction_enabled = False
+    settings.chat_model_base_url = 'https://chat.test/v1'
+    settings.chat_model_name = 'test-chat'
+    settings.chat_model_api_key = 'controlled-flow-token'
+    settings.qa_executor_enabled = True
+
+    def search(settings, query, vector, ids, limit):
+        return [[{'id': row['id'], 'entity': row} for row in store.rows.values()], []]
+
+    calls = []
+
+    async def dispatch(self, server_id, name, args, *, before_dispatch=None):
+        assert server_id == 'demo-hub'
+        if before_dispatch:
+            await before_dispatch()
+        calls.append((name, args))
+        return getattr(demo_hub, name)(**args), False
+
+    monkeypatch.setattr(McpConnections, 'call', dispatch)
+    with Session(world[2]) as db, db.begin():
+        skill = db.scalar(select(CapabilityEntry).where(CapabilityEntry.name == 'reorder-final-review'))
+        skill_id = str(skill.id)
+        for name in skill.manifest['tools']:
+            db.add(CapabilityEntry(id=uuid4(), source='mcp', name=name, server_id=name.split('.', 1)[0],
+                access='read', status='registered', manifest={'inputSchema': {'type': 'object'}}))
+
+    client = world[0]
+    sid = client.post('/api/v1/sessions', json={}).json()['id']
+
+    def submit(question, model):
+        return finish(client.post(f'/api/v1/sessions/{sid}/questions', json=dict(request_id=str(uuid4()),
+            skill_id=skill_id, skill_selection='default', question=question, knowledge_base_ids=[world[3]])), model)
+
+    def finish(response, model):
+        assert response.status_code == 202, response.text
+        rid = response.json()['assistant_message']['id']
+        asyncio.run(execute(world, rid, model, search), loop_factory=asyncio.SelectorEventLoop)
+        message = client.get('/api/v1/runs/' + rid).json()
+        assert message['run_state'] == 'succeeded', message
+        return message
+
+    return client, submit, finish, calls
+
+
+class ReorderModel(TaskModel):
+    def __init__(self, patch, rounds, answer='', intent='start'):
+        super().__init__(patch, tool_calls=rounds)
+        self.patch, self.answer, self.intent = patch, answer, intent
+
+    async def invoke(self, messages, **kwargs):
+        data = json.loads(messages[-1].content)
+        if data.get('purpose') == 'skill_intent':
+            return json.dumps({'intent': self.intent})
+        if 'schema' in data:
+            return json.dumps(self.patch)
+        assert '翻单终审结论、风险、数量与合同行只使用 calc.reorder_review 输出' in messages[0].content
+        return self.answer
+
+
+def batch(*calls):
+    return AIMessage(content='', tool_calls=[dict(name=name, args=args, id=str(uuid4()), type='tool_call')
+        for name, args in calls])
+
+
+def run_calls(reorder_id, sku, *, selected=False, no_quote=False):
+    calls = [(f'demo_hub__{name}', args) for name, args in reorder_calls(reorder_id, sku)]
+    if selected:
+        calls = calls[1:]
+    if no_quote:
+        calls = calls[:-1]
+    return batch(*calls, ('kb__search', {'query': '翻单终审 SOP 数量差异阈值和低毛利阈值'}))
+
+
+def trace(message):
+    return message['turn_context']['skill_trace']
+
+
+def calculation(message):
+    step, = [step for step in trace(message)['steps'] if step['kind'] == 'calc']
+    assert step['status'] == 'ran', (step['result'], step['source_binding']['issues'])
+    assert not step['source_binding']['issues'] and not step['source_binding']['scope_confirmation']
+    return step['result']
+
+
+@pytest.mark.parametrize('reorder_id,sku,word,verdict,days', [
+    ('RO-2604', 'SHELF-B5-OAK', '建议通过', 'approve', 28),
+    ('RO-2603', 'STOOL-F2-WHT', '建议驳回', 'reject', 25),
+])
+def test_reorder_review_complete(flow, demo_hub, reorder_id, sku, word, verdict, days):
+    _, submit, _, _ = flow
+    args = calc_args(demo_hub, reorder_id, sku)
+    message = submit(f'评估 {reorder_id} 的翻单', ReorderModel({'reorder_keyword': reorder_id}, [
+        run_calls(reorder_id, sku), batch(('calc__reorder_review', args))],
+        f'{reorder_id} {word}。[E1][C1] 演示数据。规则见 [K1]。'))
+    result = calculation(message)
+    assert trace(message)['completion']['outcome'] == 'complete', trace(message)['completion']
+    assert message['content'].startswith(DISCLAIMER)
+    assert result['outputs']['verdict'] == verdict
+    today = datetime.now(ZoneInfo('Asia/Shanghai')).date()
+    assert result['outputs']['contract_line']['delivery_date'] == (today + timedelta(days=days)).isoformat()
+    assert message['knowledge_references'][0]['actual_text'] == SOP
+
+
+def test_missing_quote_returns_partial_without_calculating(flow):
+    _, submit, _, _ = flow
+    message = submit('评估 RO-2605 的翻单', ReorderModel({'reorder_keyword': 'RO-2605'}, [
+        run_calls('RO-2605', 'DESK-L1-BLK', no_quote=True)], 'RO-2605 未查到工厂报价，无法核算。[E1][E5]'))
+    completion = trace(message)['completion']
+    assert completion['outcome'] == 'partial'
+    assert '缺少有效计算结果' in completion['missing_requirements']
+    assert not any(step['kind'] == 'calc' for step in trace(message)['steps'])
+
+
+def select_sofa(flow, demo_hub, *, attempt_historical=False):
+    client, submit, finish, _ = flow
+    candidates = ['RO-2601', 'RO-2602']
+
+    def selection(identities):
+        return batch(('user__request', dict(kind='select', question='请选择待终审翻单', field='reorder_keyword',
+            options=[dict(id=identity, label=identity, source_ref='E1') for identity in identities])))
+
+    rounds = [batch(('demo_hub__pur_list_reorders', {'keyword': 'SOFA-M3'}))]
+    if attempt_historical:
+        rounds.append(selection([*candidates, 'RO-2606']))
+    message = submit('评估 SOFA-M3 的翻单', ReorderModel({'reorder_keyword': 'SOFA-M3'}, [*rounds, selection(candidates)]))
+    task = message['result_context']['skill_task']
+    assert task['status'] == 'waiting'
+    assert task['interaction']['kind'] == 'select'
+    assert [row['id'] for row in task['interaction']['payload']['options']] == candidates
+    assert len(trace(message)['steps']) == 1
+    args = calc_args(demo_hub, 'RO-2601', 'SOFA-M3-GRY')
+    response = client.post(f"/api/v1/skill-tasks/{task['id']}/respond", json=dict(request_id=str(uuid4()),
+        expected_version=task['version'], interaction_id=task['interaction']['id'], action='select', option_id='RO-2601'))
+    complete = finish(response, ReorderModel({}, [run_calls('RO-2601', 'SOFA-M3-GRY', selected=True),
+        batch(('calc__reorder_review', args))], 'RO-2601 建议通过。[E1][C1]'))
+    assert trace(complete)['completion']['outcome'] == 'complete', trace(complete)['completion']
+    assert complete['result_context']['skill_task']['id'] == task['id']
+    assert complete['result_context']['skill_task']['parameters']['reorder_keyword'] == 'RO-2601'
+    assert calculation(complete)['outputs']['decision_quantity'] == 400
+    return task['id']
+
+
+def test_select_pending_reorder_then_resume(flow, demo_hub):
+    select_sofa(flow, demo_hub, attempt_historical=True)
+
+
+def test_chat_revision_recalculates_selected_reorder(flow, demo_hub):
+    task_id = select_sofa(flow, demo_hub)
+    _, submit, _, _ = flow
+    args = calc_args(demo_hub, 'RO-2601', 'SOFA-M3-GRY') | {'approved_quantity': 300}
+    message = submit('按 300 件通过', ReorderModel({'approved_quantity': 300}, [
+        run_calls('RO-2601', 'SOFA-M3-GRY'), batch(('calc__reorder_review', args))],
+        'RO-2601 建议通过。终审数量 300 件。[E1][C1]', intent='update'))
+    assert trace(message)['completion']['outcome'] == 'complete', trace(message)['completion']
+    task = message['result_context']['skill_task']
+    assert task['id'] == task_id
+    assert task['parameters'] == {'reorder_keyword': 'RO-2601', 'approved_quantity': 300}
+    result = calculation(message)
+    assert result['inputs']['reorder_id'] == 'RO-2601'
+    assert result['outputs']['decision_quantity'] == 300
+    assert result['outputs']['decision_quantity_source'] == 'approved'
+
+
+def test_connection_failure_reports_gap_without_business_numbers(flow, monkeypatch):
+    _, submit, _, _ = flow
+
+    async def unavailable(*args, **kwargs):
+        raise ConnectionError('controlled offline service')
+
+    monkeypatch.setattr(McpConnections, 'call', unavailable)
+    message = submit('评估 RO-2604 的翻单', ReorderModel({'reorder_keyword': 'RO-2604'}, [
+        batch(('demo_hub__pur_list_reorders', {'keyword': 'RO-2604'}))]))
+    context = message['result_context']
+    result = context['task_results'][0]
+    assert result['outcome'] == 'capability_gap'
+    assert result['error']['code'] == 'connector_unavailable'
+    assert context['external_sources'] == []
+    assert trace(message)['completion']['outcome'] == 'blocked'
+    assert '连接' in message['content']
+    assert all(value not in message['content'] for value in ('RO-2604', '58400', '365.00', '160 件'))

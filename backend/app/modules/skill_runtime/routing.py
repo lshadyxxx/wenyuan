@@ -171,6 +171,13 @@ async def explain(execution, state, identity, *, read_only=False):
                         '总成本包括采购成本换汇、头程运费换汇、配送费、佣金、广告预留和退货预留。\n\n'
                         f"该版售价 {inputs.get('price')}，总成本 {outputs.get('total_cost')}，"
                         f"利润 {outputs.get('profit')}，毛利率 {outputs.get('margin_pct')}%。\n\n")
+                elif calculation.get('formula_version') == 'reorder-review-v1':
+                    detail += ('日均销量取近 7 天与近 30 天日均销量中的较大值。在库周转用在库库存除以日均销量，'
+                        '整体周转还计入在途与未交数量。补货时效等于下单、提货和安全天数之和，'
+                        '在库周转低于补货时效时待补货。计算建议量等于目标覆盖天数乘以日均销量，减去在库、在途和未交数量，'
+                        '正值向上取整到整箱并满足起订量。终审数量依次取拟通过数量、物控建议量、销售需求量。'
+                        '最低毛利平台出现负毛利或售价低于换算采购价时建议驳回。'
+                        '否则低毛利、数量超差、无需补货或低于起订量时需人工判断，其余建议通过。\n\n')
                 else:
                     detail += '报价总价 = 适用数量档位的单价 × 采购数量。排序前核对起订量和报价有效期。\n\n'
             detail += '冻结的计算输入与输出\n```json\n'+json.dumps(calculations, ensure_ascii=False, indent=2)+'\n```\n\n'
