@@ -1,0 +1,10 @@
+cases:
+  - id: greeting
+    messages: [你好, 这个技能能做什么]
+    expect: no_task_mutation
+  - id: field_help
+    messages: [评估 SOFA-M3 的翻单, 什么是物控建议数量, 继续选择翻单]
+    expect: preserve_pending_interaction
+  - id: recovery
+    messages: [暂停, 在新会话继续]
+    expect: same_task_expiry_and_budget

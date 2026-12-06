@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "required": [
+    "outcome",
+    "sources",
+    "missing_requirements"
+  ],
+  "properties": {
+    "outcome": {
+      "enum": [
+        "complete",
+        "partial",
+        "blocked"
+      ]
+    },
+    "sources": {
+      "type": "array"
+    },
+    "missing_requirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

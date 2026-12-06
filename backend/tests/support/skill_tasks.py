@@ -15,7 +15,7 @@ def setup(world, tmp_path):
     with Session(world[2]) as db, db.begin():
         skills = db.scalars(select(CapabilityEntry).where(CapabilityEntry.source == 'skill')).all()
         for name in {name for skill in skills for name in skill.manifest['tools']}:
-            db.add(CapabilityEntry(id=uuid4(), source='mcp', name=name, server_id='demo-erp',
+            db.add(CapabilityEntry(id=uuid4(), source='mcp', name=name, server_id=name.split('.', 1)[0],
                 access='read', status='registered', manifest={'inputSchema': {'type':'object'}}))
         ids = {skill.name: str(skill.id) for skill in skills}
     sid = world[0].post('/api/v1/sessions', json={}).json()['id']

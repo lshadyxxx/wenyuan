@@ -1,0 +1,53 @@
+display_name: 翻单终审评估
+domain: supply_chain
+inputs:
+  type: object
+  properties:
+    reorder_keyword: {type: string, minLength: 1, description: 翻单号、SKU 或型号}
+    approved_quantity: {type: integer, minimum: 1, description: 用户拟通过数量}
+  required: [reorder_keyword]
+  additionalProperties: false
+tools:
+  - demo-hub.pur_list_reorders
+  - demo-hub.wms_get_stock_turnover
+  - demo-hub.scm_get_replenish_params
+  - demo-hub.fac_get_quotes
+  - demo-hub.fin_get_reorder_accounting
+  - demo-hub.fin_get_fx_rate
+  - demo-hub.pur_get_contract_batches
+builtins: [calc.reorder_review]
+knowledge: true
+input_dependencies:
+  reorder_keyword: [approved_quantity]
+
+manifest_version: 2
+operation_dependencies:
+  demo-hub.pur_list_reorders: [reorder_keyword]
+  demo-hub.wms_get_stock_turnover: [reorder_keyword]
+  demo-hub.scm_get_replenish_params: [reorder_keyword]
+  demo-hub.fac_get_quotes: [reorder_keyword]
+  demo-hub.fin_get_reorder_accounting: [reorder_keyword]
+  demo-hub.fin_get_fx_rate: [reorder_keyword]
+  demo-hub.pur_get_contract_batches: [reorder_keyword]
+  kb.search: [reorder_keyword]
+  calc.reorder_review: [reorder_keyword, approved_quantity]
+stages:
+  - {id: inputs, resources: [inputs], allowed_tools: [], dependencies: [], required_inputs: [reorder_keyword], resumable_at: collect_inputs}
+  - id: act
+    resources: [act]
+    allowed_tools: [demo-hub.pur_list_reorders, demo-hub.wms_get_stock_turnover, demo-hub.scm_get_replenish_params, demo-hub.fac_get_quotes, demo-hub.fin_get_reorder_accounting, demo-hub.fin_get_fx_rate, demo-hub.pur_get_contract_batches, kb.search, calc.reorder_review]
+    dependencies: [inputs]
+    resumable_at: tool_loop
+  - {id: compose, resources: [compose], allowed_tools: [], dependencies: [act], resumable_at: compose}
+  - {id: verify, resources: [compose], allowed_tools: [], dependencies: [compose], completion_checks: [sources, calculation, required_tools], resumable_at: verify}
+completion:
+  source_binding: strict-v1
+  required_tools: [demo-hub.pur_list_reorders, demo-hub.wms_get_stock_turnover, demo-hub.scm_get_replenish_params, demo-hub.fac_get_quotes, demo-hub.fin_get_reorder_accounting, demo-hub.fin_get_fx_rate, demo-hub.pur_get_contract_batches, calc.reorder_review]
+  knowledge_required: true
+  result_schema: schemas/result.schema.json
+resources:
+  consult: [references/glossary.md, references/clarification.md]
+  inputs: [references/glossary.md, references/clarification.md]
+  act: [references/sop.md]
+  compose: [assets/report-template.md, schemas/result.schema.json]
+  recovery: [references/recovery.md]
