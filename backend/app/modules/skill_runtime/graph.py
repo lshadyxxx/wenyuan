@@ -16,7 +16,7 @@ from app.core.qa_errors import QAFailure
 from app.core.errors import ApiError
 from app.modules.accounts.models import Account
 from app.modules.capabilities.models import CapabilityEntry, CapabilityCall
-from app.modules.capabilities.registry import CapabilityRegistry, executable, granted, fingerprint
+from app.modules.capabilities.registry import CapabilityRegistry, executable, granted, fingerprint, invocation_disabled
 from app.modules.capabilities.service import list_entries
 from app.modules.qa import retrieval, turn_context
 from app.modules.qa.service import event
@@ -105,6 +105,10 @@ class SkillExecution:
                 code = 'connector_unavailable' if entry and entry.status == 'unavailable' else 'tool_unavailable'
                 if entry and entry.access != 'read':
                     code = 'tool_write_forbidden'
+                if not self.skill.enabled:
+                    code, name = 'skill_disabled', self.skill.name
+                elif entry and not entry.enabled:
+                    code = 'tool_disabled'
                 self.end_tool(tool_error(code), name)
                 return
             try:
@@ -394,6 +398,12 @@ class SkillExecution:
                 if not await self.fresh_grant():
                     self.end_tool(tool_error('grant_revoked'), self.skill.name)
                     return
+                async with self.execution.factory() as db:
+                    disabled = set(await db.scalars(select(CapabilityEntry.name).where(
+                        CapabilityEntry.name.in_([self.skill.name, *allowed]), CapabilityEntry.enabled.is_(False))))
+                if self.skill.name in disabled:
+                    self.end_tool(tool_error('skill_disabled'), self.skill.name)
+                    return
                 if pending_calls:
                     calls, pending_calls = pending_calls, []
                 else:
@@ -404,9 +414,10 @@ class SkillExecution:
                     async with self.execution.factory() as db, db.begin():
                         owned = await tasks.owned_task(db, await self.execution.locked(db))
                         owned.runtime = {**owned.runtime,'model_rounds':round_no+1}
-                    budget_messages = [HumanMessage(content=json.dumps(dict(messages=messages_to_dict(self.tool_messages),tools=schemas),ensure_ascii=False))]
+                    active_schemas = [schema for schema in schemas if names.get(schema['function']['name']) not in disabled]
+                    budget_messages = [HumanMessage(content=json.dumps(dict(messages=messages_to_dict(self.tool_messages),tools=active_schemas),ensure_ascii=False))]
                     require_budget(await inspect_budget(self.models,self.settings,budget_messages,purpose='plan'))
-                    response = await asyncio.wait_for(self.models.invoke_tools(self.tool_messages,schemas),max(.01,self.deadline-time.monotonic()))
+                    response = await asyncio.wait_for(self.models.invoke_tools(self.tool_messages,active_schemas),max(.01,self.deadline-time.monotonic()))
                     self.tool_messages.append(response)
                     calls = response.tool_calls
                 if not calls:
@@ -642,6 +653,11 @@ class SkillExecution:
             self.end('verification_failed', '业务结果未通过来源核对，请检查数据后重试。', outcome='technical_error')
 
     async def persist(self):
+        if self.skill and not self.ended:
+            async with self.execution.factory() as db:
+                disabled = await invocation_disabled(db, self.skill.id, self.skill.id)
+            if disabled:
+                self.end_tool(tool_error(disabled), self.skill.name)
         if self.blocker == 'grant_revoked':
             self.trace['steps'],self.references = [],[]
             self.final_messages = []

@@ -64,7 +64,7 @@ export async function runQaRoutingRegression(keepMounted = false) {
   try {
     app.mount(root)
     await until(() => !!root.querySelector('.related-questions button'))
-    check(root.querySelectorAll('.task-results').length === 1 && root.textContent?.includes('需要澄清'), 'a lone completed task summary is hidden; a non-ready task stays visible')
+    check(root.querySelectorAll('.task-result-details').length === 1 && root.textContent?.includes('哪个平台？'), 'a lone completed task summary is hidden; a non-ready task stays visible')
     await fill('保留中的用户草稿')
     button('适用条件有哪些？').click(); await nextTick()
     check(draft().value === '保留中的用户草稿' && requests.length === 0, 'suggestion click preserves nonempty draft and makes no request')
@@ -73,7 +73,7 @@ export async function runQaRoutingRegression(keepMounted = false) {
     button('适用条件有哪些？').click(); await nextTick(); button('替换为此问题').click(); await nextTick()
     check(draft().value === '适用条件有哪些？' && requests.length === 0, 'explicit replace fills without posting')
     await fill('编辑后：资料乙的适用范围？')
-    root.querySelector<HTMLButtonElement>('[aria-label="选择本轮知识库"]')!.click(); await nextTick()
+    root.querySelector<HTMLButtonElement>('.composer-add-trigger')!.click(); await nextTick(); root.querySelector<HTMLButtonElement>('[role=menuitem][data-category=kb]')!.click(); await nextTick()
     const boxes = [...root.querySelectorAll<HTMLInputElement>('.chat-upload-options input')]
     boxes[0]!.click(); await nextTick(); boxes[1]!.click(); await nextTick(); button('完成选择').click(); await nextTick()
     root.querySelector<HTMLButtonElement>('[aria-label="发送问题"]')!.click()
@@ -82,9 +82,9 @@ export async function runQaRoutingRegression(keepMounted = false) {
     check(requests[0]!.suggestion_of.run_id === rid && requests[0]!.suggestion_of.suggestion_id === candidateId, 'suggestion origin travels only on explicit send')
     const context = { version: 1, task_results: [{ task_id: 't1', outcome: 'needs_source', limitations: [] }] }
     emit('task_result', 1, { result_context: context }); await nextTick()
-    const count = root.querySelectorAll('.task-results').length
+    const count = root.querySelectorAll('.task-result-details').length
     emit('task_result', 1, { result_context: { version: 1, task_results: [] } }); await nextTick()
-    check(root.querySelectorAll('.task-results').length === count && root.textContent?.includes('需要资料'), 'task_result sequence updates once and ignores duplicate events')
+    check(root.querySelectorAll('.task-result-details').length === count && root.textContent?.includes('还需要相关资料'), 'task_result sequence updates once and ignores duplicate events')
     current = { ...current, run_state: 'succeeded', stage: 'finished', last_seq: 3, result_context: context, content: '当前资料不足。' }
     messages[messages.length - 1] = current
     emit('answer_delta', 3, { delta: 'must not append across a sequence gap' })
@@ -105,7 +105,7 @@ export async function runQaRoutingRegression(keepMounted = false) {
     check(requests[0]!.request_id !== requests[1]!.request_id, 'distinct explicit sends use distinct idempotency keys')
     await router.push('/chat'); await nextTick(); await router.push('/chat/' + sid)
     await until(() => root.textContent?.includes('平台条件已进入本次规划。'))
-    check(root.textContent?.includes('需要资料') && requests.length === 2, 'refresh restores saved task outcomes without creating a request')
+    check(root.textContent?.includes('还需要相关资料') && requests.length === 2, 'refresh restores saved task outcomes without creating a request')
     if (keepMounted) (window as any).__qaRoutingDispose = dispose
     return { passed: checks.length, checks, requests, runReads, scope: 'actual Vue components, controlled HTTP/SSE only' }
   } finally { if (!keepMounted) dispose() }

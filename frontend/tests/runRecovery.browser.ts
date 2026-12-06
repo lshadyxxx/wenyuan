@@ -25,6 +25,8 @@ export async function runRecoveryRegression() {
   window.EventSource = FakeEvents as unknown as typeof EventSource
   window.fetch = async (input, init) => {
     const path = new URL(String(input), location.origin).pathname
+    if (path === '/api/v1/skills') return response({ items: [] })
+    if (path.endsWith('/skill-tasks')) return response({ items: [], active_task: null, selection_revision: 0 })
     if (path === '/api/v1/knowledge-bases') return response([{ id: 'kb-a', name: '原库' }, { id: 'kb-b', name: '新库' }])
     if (path === '/api/v1/sessions') return response({ items: [session], next_cursor: null })
     if (path === '/api/v1/sessions/' + sid) return response(session)
@@ -62,8 +64,9 @@ export async function runRecoveryRegression() {
     app.mount(root); await until(() => streams.length === 1)
     click('[aria-label="停止生成"]'); await until(() => root.textContent?.includes('已停止'))
     check(root.textContent?.includes('已保存部分') && streams[0].closed, 'stop preserves committed partial answer and closes its subscription')
-    click('[aria-label="选择本轮知识库"]'); await nextTick()
-    for (const input of root.querySelectorAll<HTMLInputElement>('.scope-options input')) { input.checked = input.value === 'kb-b'; input.dispatchEvent(new Event('change', { bubbles: true })) }
+    click('.composer-add-trigger'); await nextTick(); click('[role=menuitem][data-category=kb]'); await nextTick()
+    for (const input of root.querySelectorAll<HTMLInputElement>('.kb-panel input[type=checkbox]')) { input.checked = input.value === 'kb-b'; input.dispatchEvent(new Event('change', { bubbles: true })) }
+    click('.kb-done'); await nextTick()
     click('[aria-label="重试回答"]'); await until(() => root.textContent?.includes('无法连接后端服务'))
     click('[aria-label="重试回答"]'); await until(() => streams.length === 2)
     check(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requests[2].body.request_id), 'retry sends a nonempty UUID request identity')

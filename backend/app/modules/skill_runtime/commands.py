@@ -128,6 +128,9 @@ async def apply(db, task_id, payload, settings):
         source_session_id=session.id, action=payload.action, payload_hash=digest, result={})
     db.add(command)
     if payload.action in ('resume','transfer_to_new_session'):
+        from app.modules.capabilities.service import get_entry, require_executable_skill
+        entry = await get_entry(db, task.skill_id, skill_only=True)
+        await require_executable_skill(db, entry)
         snapshot = (task.runtime or {}).get('fingerprint')
         try:
             current = await tasks.context_fingerprint(db, task, settings)

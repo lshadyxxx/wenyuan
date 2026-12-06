@@ -4,7 +4,7 @@ from uuid import uuid4
 from sqlalchemy import select
 from app.modules.skill_runtime.models import SkillOperation
 from app.modules.skill_runtime import tasks
-from app.modules.capabilities.registry import CapabilityRegistry, fingerprint
+from app.modules.capabilities.registry import CapabilityRegistry, fingerprint, invocation_disabled
 from app.modules.skill_runtime.errors import tool_error
 
 
@@ -24,6 +24,11 @@ async def invoke(runtime, tool, args, *, invalid=None):
             task = await tasks.owned_task(db, run)
             if task.status == 'pausing':
                 return {'status':'paused', 'content':{}, 'attempts':0}
+            disabled = await invocation_disabled(db, runtime.entries[tool].id, runtime.skill.id)
+            if disabled:
+                error = tool_error(disabled)
+                return dict(status='denied', content={'error':error}, attempts=0, result_ref='',
+                    result_sha256=fingerprint(error), attempt_history=[])
             state = dict(task.runtime or {})
             # Identity fields distinguish actual records (e.g. two suppliers), not
             # arbitrary model call IDs or cosmetic changes to other arguments.

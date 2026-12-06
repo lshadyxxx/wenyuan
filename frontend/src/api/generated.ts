@@ -1,5 +1,5 @@
 // Generated from contracts/openapi.json. Do not edit by hand.
-// schema-sha256: e3f7471f0f8b6d28b4453ae29f37caabeb53f85caf7cdd36f38e3cc97b52425d
+// schema-sha256: 087c997ed6d2c5df3c55f55ad6c07dbdfc6ec2968bd941192f626462f7b20db0
 export interface ApiSchemas {
   "AccountPage": { "items": Array<ApiSchemas["AccountView"]> }
   "AccountView": { "id": string; "username": string; "role": "admin" | "member"; "enabled": boolean; "must_change_password": boolean; "created_at": string }
@@ -43,6 +43,7 @@ export interface ApiSchemas {
   "DuplicateMatch": { "file_index": number; "filename": string; "reasons": Array<string> }
   "EnabledInput": { "enabled": boolean }
   "EnabledRequest": { "enabled": boolean; "expected_toggle_version": number }
+  "EnabledUpdate": { "enabled": boolean }
   "EngineCapability": { "engine": "lightweight" | "builtin" | "markitdown" | "mineru_cloud"; "available": boolean; "reason": string | null; "options"?: { [key: string]: ApiSchemas["EngineOption"] } }
   "EngineOption": { "values": Array<string>; "default": string }
   "ErrorResponse": { "code": string; "message": string; "request_id": string; "details": { [key: string]: unknown } }
@@ -239,6 +240,17 @@ export interface ApiPaths {
     "get": {
       responses: {
         "200": unknown
+        "404": ApiSchemas["ErrorResponse"]
+        "422": ApiSchemas["ErrorResponse"]
+        "500": ApiSchemas["ErrorResponse"]
+      }
+    }
+  }
+  "/api/v1/capabilities/{entry_id}/enabled": {
+    "put": {
+      body: ApiSchemas["EnabledUpdate"]
+      responses: {
+        "200": ApiSchemas["EnabledUpdate"]
         "404": ApiSchemas["ErrorResponse"]
         "422": ApiSchemas["ErrorResponse"]
         "500": ApiSchemas["ErrorResponse"]

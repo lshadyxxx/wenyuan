@@ -8,6 +8,12 @@ from mcp.types import CONNECTION_CLOSED, REQUEST_TIMEOUT
 MAX_TOOL_ATTEMPTS = 3
 RETRY_DELAYS = (0.25, 0.75)
 
+
+class InvocationDisabled(PermissionError):
+    def __init__(self, code):
+        super().__init__(code)
+        self.code = code
+
 # category, retryable, summary, explanation, next action
 ERRORS = {
     'connector_unavailable': ('connection', True, '远程服务连接失败。',
@@ -26,6 +32,10 @@ ERRORS = {
         '直接测试工具需要有效的管理员账号。', '请使用管理员账号，或在聊天中执行已授权的 Skill。'),
     'tool_not_declared': ('permission', False, '此 Skill 未获准调用该工具。',
         '工具不在当前 Skill 声明的允许清单中。', '请联系管理员核对 Skill 的工具声明。'),
+    'tool_disabled': ('permission', False, '此工具已被管理员停用。',
+        '停用期间问源会阻止新的调用。', '请联系管理员在能力中心启用工具。'),
+    'skill_disabled': ('permission', False, '此 Skill 已被管理员停用。',
+        '停用期间无法启动或恢复此流程。', '请联系管理员在能力中心启用 Skill。'),
     'tool_write_forbidden': ('permission', False, '当前工具涉及写入，无法执行。',
         '当前业务执行仅允许已声明的只读工具。', '请使用只读工具完成查询和分析。'),
     'connector_not_configured': ('configuration', False, '远程连接尚未配置。',
@@ -56,6 +66,8 @@ def tool_error(code, *, attempts=0):
 
 
 def exception_code(error):
+    if isinstance(error, InvocationDisabled):
+        return error.code
     """Inspect structured exceptions only. Raw remote messages may contain secrets."""
     if isinstance(error, BaseExceptionGroup):
         codes = [exception_code(child) for child in error.exceptions]

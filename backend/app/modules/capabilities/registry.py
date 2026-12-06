@@ -15,7 +15,7 @@ from app.modules.capabilities.models import CapabilityCall, CapabilityEntry, Cap
 from app.modules.skill_runtime.calculators import CALCULATORS
 from app.modules.skill_runtime.mcp_client import McpConnections
 from app.modules.capabilities.sources import builtin_entries, discover_sources
-from app.modules.skill_runtime.errors import MAX_TOOL_ATTEMPTS, RETRY_DELAYS, exception_code, tool_error
+from app.modules.skill_runtime.errors import InvocationDisabled, MAX_TOOL_ATTEMPTS, RETRY_DELAYS, exception_code, tool_error
 from app.modules.skill_runtime.tools import ToolPayloads
 
 GAP_KIND = 'capability_gap'
@@ -32,13 +32,27 @@ async def granted(db, account, entry_id):
 
 
 def executable(entry, entries):
+    if entry.source != 'skill':
+        return bool(entry.enabled and entry.status == 'registered' and entry.access == 'read'), []
     manifest = entry.manifest or {}
     missing = []
     for name in [*manifest.get('tools', []), *manifest.get('builtins', [])]:
         tool = entries.get(name)
-        if tool is None or tool.status != 'registered' or tool.access != 'read':
+        if tool is None or not tool.enabled or tool.status != 'registered' or tool.access != 'read':
             missing.append(name)
-    return entry.status == 'registered' and not missing, missing
+    return bool(entry.enabled and entry.status == 'registered' and not missing), missing
+
+
+async def invocation_disabled(db, entry_id, skill_id=None):
+    """Read live policy even when a run has a cached capability or receipt."""
+    ids = [entry_id, skill_id] if skill_id else [entry_id]
+    disabled = set(await db.scalars(select(CapabilityEntry.id).where(
+        CapabilityEntry.id.in_(ids), CapabilityEntry.enabled.is_(False))))
+    if skill_id in disabled:
+        return 'skill_disabled'
+    if entry_id in disabled:
+        return 'tool_disabled'
+    return None
 
 
 class CapabilityRegistry:
@@ -57,12 +71,23 @@ class CapabilityRegistry:
                     return None, tool_error('grant_revoked', attempts=len(history)), history
             if release_for_io:
                 await db.commit()
+            disabled = await invocation_disabled(db, entry.id, skill.id if skill else None)
+            if disabled:
+                return None, tool_error(disabled, attempts=len(history)), history
             try:
+                async def before_dispatch():
+                    disabled = await invocation_disabled(db, entry.id, skill.id if skill else None)
+                    if disabled:
+                        raise InvocationDisabled(disabled)
+                    if release_for_io:
+                        await db.commit()
+
                 async def call():
+                    params = (entry.server_id, entry.name.split('.', 1)[1], args)
                     if connections is not None:
-                        return await connections.call(entry.server_id, entry.name.split('.', 1)[1], args)
+                        return await connections.call(*params, before_dispatch=before_dispatch)
                     async with McpConnections(self.settings, account.id, run_id) as own:
-                        return await own.call(entry.server_id, entry.name.split('.', 1)[1], args)
+                        return await own.call(*params, before_dispatch=before_dispatch)
 
                 async with asyncio.timeout_at(deadline):
                     content, failed = await call()
@@ -85,7 +110,10 @@ class CapabilityRegistry:
             except SQLAlchemyError:
                 raise
             except Exception as cause:
-                error = tool_error(exception_code(cause), attempts=attempt)
+                code = exception_code(cause)
+                if code in ('tool_disabled', 'skill_disabled'):
+                    return None, tool_error(code, attempts=len(history)), history
+                error = tool_error(code, attempts=attempt)
             delay = RETRY_DELAYS[min(attempt - 1, len(RETRY_DELAYS) - 1)]
             retrying = (error['retryable'] and attempt < min(MAX_TOOL_ATTEMPTS, max_attempts)
                 and (deadline is None or time.monotonic() + delay < deadline))
@@ -155,6 +183,10 @@ class CapabilityRegistry:
             status, code = 'denied', 'tool_not_declared'
         elif skill is None and (account is None or account.role != 'admin' or not account.enabled or account.must_change_password):
             status, code = 'denied', 'admin_required'
+        elif skill is not None and not skill.enabled:
+            status, code = 'denied', 'skill_disabled'
+        elif entry is not None and not entry.enabled:
+            status, code = 'denied', 'tool_disabled'
         elif entry is not None and entry.access != 'read':
             status, code = 'denied', 'tool_write_forbidden'
         elif entry is None or entry.source == 'skill' or entry.status != 'registered':

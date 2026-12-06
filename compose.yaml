@@ -21,7 +21,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
-    restart: unless-stopped
+    restart: "no"
     stop_grace_period: 1m
 
   redis:
@@ -38,7 +38,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 15
-    restart: always
+    restart: "no"
 
   migrate:
     build:
@@ -138,7 +138,7 @@ services:
         required: false
     ports:
       - "127.0.0.1:${DEMO_ERP_PORT:-8765}:8765"
-    restart: unless-stopped
+    restart: "no"
 
   minio:
     image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
@@ -156,7 +156,7 @@ services:
       interval: 30s
       timeout: 20s
       retries: 3
-    restart: unless-stopped
+    restart: "no"
 
   etcd:
     # Keep the existing embedded-etcd metadata; only this process opens that directory.
@@ -170,7 +170,7 @@ services:
       timeout: 3s
       retries: 12
       start_period: 10s
-    restart: unless-stopped
+    restart: "no"
 
   milvus:
     image: milvusdb/milvus:v2.6.13
@@ -197,7 +197,7 @@ services:
       timeout: 5s
       retries: 12
       start_period: 90s
-    restart: unless-stopped
+    restart: "no"
 
 volumes:
   milvus_data:

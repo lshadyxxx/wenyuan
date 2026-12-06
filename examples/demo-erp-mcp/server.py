@@ -28,32 +28,32 @@ def pack(rows, record_type, identity):
         'as_of': BASE_DATE.isoformat() + 'T00:00:00+08:00', 'truncated': False, 'data_label': 'demo'}
 
 
-@server.tool(annotations=READ, title='查询商品资料')
+@server.tool(annotations=READ, title='查询商品资料', description='按 SKU 查询演示商品的名称、重量和包装尺寸。')
 def get_product(sku: str) -> dict:
     return pack(records('SELECT * FROM products WHERE sku=?', (sku,)), 'product', 'sku')
 
 
-@server.tool(annotations=READ, title='搜索商品')
+@server.tool(annotations=READ, title='搜索商品', description='按商品名称关键词搜索演示商品，最多返回 20 条。')
 def search_products(keyword: str, limit: int = 20) -> dict:
     return pack(records('SELECT * FROM products WHERE name LIKE ? LIMIT ?', ('%' + keyword + '%', max(1, min(limit, 20)))), 'product', 'sku')
 
 
-@server.tool(annotations=READ, title='查询采购成本')
+@server.tool(annotations=READ, title='查询采购成本', description='按 SKU 查询演示商品的单位采购成本及币种。')
 def get_purchase_cost(sku: str) -> dict:
     return pack(records('SELECT * FROM costs WHERE sku=?', (sku,)), 'purchase_cost', 'sku')
 
 
-@server.tool(annotations=READ, title='查询头程运费')
+@server.tool(annotations=READ, title='查询头程运费', description='按物流渠道和目的地查询演示头程运费及其计费规则。')
 def get_freight_rate(channel: str, destination: str) -> dict:
     return pack(records('SELECT *,channel AS record_key FROM freight WHERE channel=? AND destination=?', (channel, destination)), 'freight_rate', 'record_key')
 
 
-@server.tool(annotations=READ, title='查询汇率')
+@server.tool(annotations=READ, title='查询汇率', description='按源币种和目标币种查询演示换算汇率。')
 def get_fx_rate(from_currency: str, to_currency: str) -> dict:
     return pack(records('SELECT *,from_currency AS record_key FROM fx WHERE from_currency=? AND to_currency=?', (from_currency, to_currency)), 'fx_rate', 'record_key')
 
 
-@server.tool(annotations=READ, title='查询供应商')
+@server.tool(annotations=READ, title='查询供应商', description='按品项关键词查找演示供应商，返回供应商评级及是否首次合作。')
 def list_suppliers(item_keyword: str) -> dict:
     rows = records('SELECT * FROM suppliers WHERE item_keyword LIKE ?', ('%' + item_keyword + '%',))
     for row in rows:
@@ -61,7 +61,7 @@ def list_suppliers(item_keyword: str) -> dict:
     return pack(rows, 'supplier', 'supplier_id')
 
 
-@server.tool(annotations=READ, title='查询供应商报价')
+@server.tool(annotations=READ, title='查询供应商报价', description='按品项关键词查询演示报价，包括起订量、交期、阶梯单价和有效期。')
 def get_supplier_quotes(item_keyword: str) -> dict:
     rows = records('SELECT q.* FROM quotes q JOIN suppliers s USING(supplier_id) WHERE s.item_keyword LIKE ?', ('%' + item_keyword + '%',))
     for row in rows:
@@ -70,7 +70,7 @@ def get_supplier_quotes(item_keyword: str) -> dict:
     return pack(rows, 'supplier_quote', 'supplier_id')
 
 
-@server.tool(annotations=READ, title='查询框架合同')
+@server.tool(annotations=READ, title='查询框架合同', description='按供应商编号查询演示框架合同，返回合同状态、付款与验收条款及到期日。')
 def get_purchase_contract(supplier_id: str) -> dict:
     rows = records('SELECT * FROM contracts WHERE supplier_id=?', (supplier_id,))
     for row in rows:

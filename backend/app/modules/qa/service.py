@@ -123,6 +123,11 @@ async def question(db, sid, payload, settings):
         user_row = await db.get(Message, previous.user_message_id)
         return (user_row, await db.get(Message, previous.assistant_message_id),
                 await db.scalar(select(MemoryReceipt).where(MemoryReceipt.message_id == user_row.id)))
+    turn_requested = payload.skill_turn
+    read_or_close = turn_requested and (turn_requested.action in ('explain', 'exit')
+        or turn_requested.action == 'respond' and turn_requested.response.get('action') == 'cancel')
+    if skill_id is not None and not read_or_close:
+        await capabilities.require_executable_skill(db, entry)
     if continuation and settings.qa_routing_policy == 'legacy':
         raise ApiError(409, 'qa_continuation_not_enabled', '当前流程尚未启用续问关联。')
     await validate_continuation(db, sid, continuation)
@@ -308,13 +313,14 @@ async def retry_run(db, rid, request_id, settings):
         if settings.qa_routing_policy != 'foundation_v1':
             raise ApiError(409, 'skill_not_enabled', '当前路由策略尚未启用 Skill。')
         from app.modules.capabilities.registry import granted
-        from app.modules.capabilities.models import CapabilityEntry
+        from app.modules.capabilities import service as capabilities
         from app.modules.accounts.models import Account
         frozen = original_context['skill']
         account = await db.get(Account, session.principal_id)
         if not await granted(db, account, UUID(frozen['entry_id'])):
             raise ApiError(403, 'capability_not_granted', '当前账号尚未获授权使用此 Skill。')
-        entry = await db.get(CapabilityEntry, UUID(frozen['entry_id']))
+        entry = await capabilities.get_entry(db, UUID(frozen['entry_id']), skill_only=True)
+        await capabilities.require_executable_skill(db, entry)
         from app.modules.skill_runtime.loader import task_package, SkillInvalid
         from app.modules.skill_runtime.models import SkillTask
         identity=previous.execution_context.get('skill_task') or {}

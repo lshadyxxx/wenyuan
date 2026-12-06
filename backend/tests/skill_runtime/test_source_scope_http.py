@@ -18,7 +18,7 @@ def test_unscoped_rules_pause_before_calculation_and_confirm_restores_same_data(
     inputs['price']=19.99
     sid,payload,search,_=setup(world,tmp_path);payload['question']+='，售价19.99'
     calls=[]
-    async def remote(self,server,name,arguments):
+    async def remote(self,server,name,arguments, **kwargs):
         calls.append(name)
         return next(s['result'] for s in steps if s['tool']=='demo-erp.'+name),False
     original=SkillExecution.act

@@ -25,14 +25,16 @@ export async function runSkillFlowsRegression() {
       externalSources: sources.map(source => ({ ...source })),
       onExternal: (key: string) => { selected = key; revision.value++ },
       'data-revision': revision.value }),
-    h(ChatComposer, { skillSelected: true, modelValue: '', kbIds: [], knowledgeBases: [],
+    h(ChatComposer, { skillId: 'demo-skill', modelValue: '', kbIds: [], knowledgeBases: [],
       attachments: [], now: Date.now(), canSend: false, busy: false, active: false, stopping: false, notice: '' }),
   ]) }))
   function check(value: unknown, label: string) { if (!value) throw new Error(label); checks.push(label) }
   try {
     app.mount(root)
     await nextTick()
-    check(root.querySelector('[aria-label=添加附件]')?.hasAttribute('disabled'), 'selected Skill disables attachments')
+    root.querySelector<HTMLButtonElement>('.composer-add-trigger')!.click(); await nextTick()
+    check(root.querySelector('[role=menuitem]')?.getAttribute('aria-disabled') === 'true' && root.querySelector<HTMLInputElement>('input[type=file]')?.disabled, 'selected Skill disables attachments')
+    root.querySelector<HTMLButtonElement>('.composer-add-trigger')!.click(); await nextTick()
     check(root.innerText.includes('执行中'), 'running agent step appears')
     steps.value = [{ step_id: 'E1', label: 'ERP 查询', status: 'ran', elapsed_ms: 42 }]
     await nextTick()

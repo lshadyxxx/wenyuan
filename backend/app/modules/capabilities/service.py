@@ -30,9 +30,42 @@ async def describe(db, entry, tools):
     grants = list((await db.scalars(select(CapabilityGrant.account_id).where(CapabilityGrant.entry_id == entry.id))).all())
     return {field: getattr(entry, field) for field in ('id', 'source', 'name', 'origin_path',
         'origin_version', 'schema_fingerprint', 'description', 'status', 'server_id', 'access', 'status_reason',
-        'content_sha256')} | {'display_name': manifest.get('display_name', entry.name),
+        'content_sha256', 'enabled')} | {'display_name': manifest.get('display_name') or manifest.get('title') or entry.name,
         'domain': manifest.get('domain'), 'executable': ready, 'missing_tools': missing,
+        'required_tools': manifest.get('tools', []) if entry.source == 'skill' else [],
+        'unavailable_reason': availability_reason(entry, tools, missing),
         'grant_count': len(grants), 'bound_kb_ids': ids, 'inputs': manifest.get('inputs', {})}
+
+
+def availability_reason(entry, tools, missing):
+    if not entry.enabled:
+        return '此 Skill 已被管理员停用' if entry.source == 'skill' else '此工具已被管理员停用'
+    if entry.status != 'registered':
+        return {'missing': '来源缺失', 'unavailable': '来源不可用', 'invalid': '来源配置无效'}.get(entry.status, '当前不可用')
+    if entry.source != 'skill' and entry.access != 'read':
+        return '问源仅执行只读工具'
+    for name in missing:
+        tool = tools.get(name)
+        if tool is not None and not tool.enabled:
+            manifest = tool.manifest or {}
+            label = manifest.get('title') or (manifest.get('annotations') or {}).get('title') or name
+            return f'{label}已停用'
+    if missing:
+        return f'所需工具 {missing[0]} 不可用'
+    return None
+
+
+async def require_executable_skill(db, entry):
+    if not entry.enabled:
+        raise ApiError(409, 'skill_disabled', '此 Skill 已被管理员停用。')
+    manifest = entry.manifest or {}
+    names = [*manifest.get('tools', []), *manifest.get('builtins', [])]
+    tools = {tool.name: tool for tool in await db.scalars(select(CapabilityEntry).where(
+        CapabilityEntry.source != 'skill', CapabilityEntry.name.in_(names)
+    ).execution_options(populate_existing=True))}
+    ready, missing = executable(entry, tools)
+    if not ready:
+        raise ApiError(409, 'skill_unavailable', availability_reason(entry, tools, missing))
 
 
 async def list_views(db, account=None):
@@ -47,7 +80,7 @@ async def list_views(db, account=None):
 
 
 async def get_entry(db, entry_id, *, skill_only=False):
-    entry = await db.get(CapabilityEntry, entry_id)
+    entry = await db.get(CapabilityEntry, entry_id, populate_existing=True)
     if entry is None:
         raise ApiError(404, 'capability_not_found', '能力不存在。')
     if skill_only and entry.source != 'skill':
@@ -59,6 +92,17 @@ async def scan(db, settings):
     result = await CapabilityRegistry(settings).scan(db)
     await db.commit()
     return result
+
+
+async def set_enabled(db, entry_id, enabled):
+    entry = await db.get(CapabilityEntry, entry_id, with_for_update=True, populate_existing=True)
+    if entry is None:
+        raise ApiError(404, 'capability_not_found', '能力不存在。')
+    if entry.source not in ('mcp', 'skill'):
+        raise ApiError(422, 'capability_toggle_unsupported', '仅支持启停 MCP 工具和 Skill。')
+    entry.enabled = enabled
+    await db.commit()
+    return {'enabled': enabled}
 
 
 async def detail(db, entry_id, settings):

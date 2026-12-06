@@ -14,7 +14,7 @@ fingerprints), never as loose plaintext, matching the reference-only discipline.
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint, Uuid, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, UniqueConstraint, Uuid, func, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -36,6 +36,7 @@ class CapabilityEntry(Base):
     description: Mapped[str] = mapped_column(String(512), nullable=False, default='')
     # Status the agent runtime reports to the planner.
     status: Mapped[str] = mapped_column(String(24), nullable=False, default='registered')
+    enabled: Mapped[bool] = mapped_column(Boolean(), nullable=False, default=True, server_default=true())
     # Historical mock marker retained for migration/data compatibility only.
     mock_payload: Mapped[str | None] = mapped_column(String(32))
     server_id: Mapped[str | None] = mapped_column(String(64))

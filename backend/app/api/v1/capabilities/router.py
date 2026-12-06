@@ -26,14 +26,21 @@ class BindingUpdate(BaseModel):
     knowledge_base_ids: list[UUID] = Field(max_length=100)
 
 
+class EnabledUpdate(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    enabled: bool
+
+
 @router.get('/api/v1/skills')
 async def skills(account=Depends(require_ready), db=Depends(get_session)):
     return {'items': await service.list_views(db, account)}
 
 
 @router.get('/api/v1/capabilities')
-async def list_capabilities(admin=Depends(require_admin), db=Depends(get_session)):
-    return {'items': await service.list_views(db)}
+async def list_capabilities(request: Request, admin=Depends(require_admin), db=Depends(get_session)):
+    servers = [{'id': config['id'], 'url': config['url'], 'label': config.get('label') or config['id']}
+               for config in request.app.state.settings.mcp_servers]
+    return {'items': await service.list_views(db), 'servers': servers}
 
 
 @router.post('/api/v1/capabilities/scan')
@@ -44,6 +51,11 @@ async def scan_capabilities(request: Request, admin=Depends(require_admin), db=D
 @router.get('/api/v1/capabilities/{entry_id}')
 async def detail(entry_id: UUID, request: Request, admin=Depends(require_admin), db=Depends(get_session)):
     return await service.detail(db, entry_id, request.app.state.settings)
+
+
+@router.put('/api/v1/capabilities/{entry_id}/enabled', response_model=EnabledUpdate)
+async def put_enabled(entry_id: UUID, payload: EnabledUpdate, admin=Depends(require_admin), db=Depends(get_session)):
+    return await service.set_enabled(db, entry_id, payload.enabled)
 
 
 @router.get('/api/v1/capabilities/{entry_id}/grants')

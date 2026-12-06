@@ -69,6 +69,7 @@ async function test() {
       <p v-if="error" role="alert">{{ error }}</p>
       <p v-if="saved" role="status">授权与知识库绑定已保存。</p>
       <div v-if="detail" class="cap-result-body">
+        <p v-if="detail.unavailable_reason" role="status">{{ detail.unavailable_reason }}</p>
         <p>{{ detail.status }} · {{ detail.access === 'read' ? '只读' : '写入' }} <span v-if="detail.status_reason">· {{ detail.status_reason }}</span></p>
         <template v-if="detail.source === 'skill'">
           <h3>业务步骤</h3><pre>{{ detail.body }}</pre>
@@ -78,9 +79,16 @@ async function test() {
           <button type="button" :disabled="busy" @click="save">保存授权与绑定</button>
         </template>
         <template v-else>
-          <h3>工具测试</h3><form @submit.prevent="test"><label v-for="[key, schema] in fields" :key="key">{{ schema.description || key }}{{ required.includes(key) ? ' *' : '' }}<textarea v-if="['array','object'].includes(schema.type)" v-model="values[key]" :required="required.includes(key)" rows="3"/><input v-else v-model="values[key]" :required="required.includes(key)" :aria-label="key"></label><button type="submit" :disabled="busy || detail.access !== 'read' || detail.name === 'kb.search'">执行测试</button></form>
+          <h3>工具测试</h3><form @submit.prevent="test"><label v-for="[key, schema] in fields" :key="key">{{ schema.description || key }}{{ required.includes(key) ? ' *' : '' }}<textarea v-if="['array','object'].includes(schema.type)" v-model="values[key]" :required="required.includes(key)" rows="3"/><input v-else v-model="values[key]" :required="required.includes(key)" :aria-label="key"></label><button type="submit" :disabled="busy || !detail.executable || detail.access !== 'read' || detail.name === 'kb.search'">执行测试</button></form>
           <pre v-if="result">{{ JSON.stringify(result, null, 2) }}</pre>
         </template>
+        <details v-if="detail.origin_path || detail.origin_version" class="capability-origin">
+          <summary>来源与版本</summary>
+          <dl>
+            <template v-if="detail.origin_path"><dt>来源</dt><dd><code>{{ detail.origin_path }}</code></dd></template>
+            <template v-if="detail.origin_version"><dt>版本</dt><dd><code>{{ detail.origin_version }}</code></dd></template>
+          </dl>
+        </details>
         <details><summary>接口定义</summary><pre>{{ JSON.stringify(detail.manifest, null, 2) }}</pre></details>
       </div>
     </section>
@@ -95,4 +103,6 @@ async function test() {
 .capability-detail input[type=checkbox] { margin-right:8px; }
 .capability-detail fieldset { border:1px solid #dbe3dc; border-radius:8px; padding:12px; }
 .capability-detail button { padding:8px 14px; }
+.capability-origin dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px 10px; }
+.capability-origin dd { margin:0; overflow-wrap:anywhere; }
 </style>

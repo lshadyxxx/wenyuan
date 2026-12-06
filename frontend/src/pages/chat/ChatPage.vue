@@ -7,7 +7,6 @@ import { listSkills, type CapabilityEntry } from '../../api/capabilities'
 import SkillSources from '../../components/chat/SkillSources.vue'
 import SkillTaskPanel from '../../components/chat/SkillTaskPanel.vue'
 import SkillTaskDock from '../../components/chat/SkillTaskDock.vue'
-import SkillPicker from '../../components/chat/SkillPicker.vue'
 import { getSkillTasks, getSkillTask, respondSkillTask, controlSkillTask, getSkillCommand, type SkillTaskView } from '../../api/qa'
 import type { ApiSchemas } from '../../api/generated'
 import WorkspaceShell from '../../components/shared/WorkspaceShell.vue'
@@ -42,6 +41,7 @@ const route = useRoute(), router = useRouter()
 const isWide = useWideRef()
 const sessions = ref<ChatSession[]>([]), items = ref<ChatMessage[]>([]), kbs = ref<KnowledgeBase[]>([])
 const skills = ref<CapabilityEntry[]>([]), skillId = ref('')
+const skillCatalogLoading = ref(false), skillCatalogError = ref('')
 const activeSkillTask = ref<SkillTaskView | null>(null), skillTaskError = ref('')
 const skillSelection = ref<'explicit' | 'default'>('default')
 const skillTasks = ref<SkillTaskView[]>([]), taskSelectionRevision = ref(0), taskControlBusy = ref(false), plainConsult = ref(false)
@@ -1154,7 +1154,21 @@ watch(isWide, async (wide, wasWide) => {
 }, { immediate: false })
 onMounted(() => { taskTimer = setInterval(() => { if (session.value && !taskControlBusy.value) void refreshSkillTask() },5000) })
 onBeforeUnmount(() => { if (taskTimer) clearInterval(taskTimer) })
-onMounted(async () => { try { const [libraries, catalog] = await Promise.all([listKnowledgeBases(), listSkills(), refreshSessions()]); kbs.value = libraries; skills.value = catalog.items } catch (e) { error.value = e instanceof Error ? e.message : '读取列表失败' } })
+async function refreshSkillCatalog() {
+  if (skillCatalogLoading.value) return
+  skillCatalogLoading.value = true
+  skillCatalogError.value = ''
+  try { skills.value = (await listSkills()).items }
+  catch (cause) { skillCatalogError.value = cause instanceof Error ? cause.message : '读取技能列表失败' }
+  finally { skillCatalogLoading.value = false }
+}
+onMounted(() => {
+  void refreshSkillCatalog()
+  window.addEventListener('focus', refreshSkillCatalog)
+  void Promise.all([listKnowledgeBases(), refreshSessions()]).then(([libraries]) => { kbs.value = libraries })
+    .catch(cause => { error.value = cause instanceof Error ? cause.message : '读取列表失败' })
+})
+onBeforeUnmount(() => window.removeEventListener('focus', refreshSkillCatalog))
 onBeforeUnmount(() => { epoch++; historyEpoch++; disconnect(); resetEvidenceState() })
 </script>
 
@@ -1245,11 +1259,11 @@ onBeforeUnmount(() => { epoch++; historyEpoch++; disconnect(); resetEvidenceStat
       </div>
       <div v-if="offered" class="live-chat-notice" role="status">当前草稿已保留。是否改用相关问题？<button type="button" class="text-button" @click="chooseRelated(offered.runId, offered.item, true)">替换为此问题</button><button type="button" class="text-button" @click="offered = null">保留草稿</button></div>
       <div v-if="continuation" class="live-chat-notice" role="status">{{ 'clarification_of' in continuation ? '本次发送将补充所选任务条件；主题改变时请取消关联。' : '相关问题草稿；可以编辑、换库，发送时重新核验资料。' }}<button type="button" class="text-button" @click="continuation = null">取消关联，作为新问题</button></div>
-      <ChatComposer :skill-selected="!!skillId" ref="composer" v-model="question" v-model:kb-ids="kbIds" :knowledge-bases="kbs" :attachments="drafts" :now="attachmentNow" :can-send="canSend" :busy="sending || loading" :active="active" :stopping="!!actionBusy" :notice="attachmentNotice || (uploads.blocked.value ? '请重试或移除不可用附件后发送；解析中的附件可直接提交。' : '')" @files="uploads.add" @remove="uploads.remove" @retry="uploads.retry" @send="send" @stop="items.find(isActive) && stopAnswer(items.find(isActive)!)">
-        <template #skills><SkillPicker :model-value="skillId" :skills="skills" :disabled="active || sending || loading" @update:model-value="changeSkill" /></template>
+      <ChatComposer ref="composer" v-model="question" v-model:kb-ids="kbIds" :knowledge-bases="kbs" :attachments="drafts" :now="attachmentNow" :can-send="canSend" :busy="sending || loading" :active="active" :stopping="!!actionBusy" :notice="attachmentNotice || (uploads.blocked.value ? '请重试或移除不可用附件后发送；解析中的附件可直接提交。' : '')"
+        :skill-id="skillId" :skills="skills" :skills-loading="skillCatalogLoading" :skills-error="skillCatalogError" @update:skill-id="changeSkill" @refresh-skills="refreshSkillCatalog"
+        @files="uploads.add" @remove="uploads.remove" @retry="uploads.retry" @send="send" @stop="items.find(isActive) && stopAnswer(items.find(isActive)!)">
         <template #notice>
-          <p v-if="skillId && !selectedSkill?.executable" class="chat-upload-notice" role="status">之前选择的技能已不可用，请重新选择或取消技能选择。</p>
-          <p v-else-if="skillId && drafts.length" class="chat-upload-notice" role="status">请移除附件后发送技能任务。</p>
+          <p v-if="skillId && selectedSkill?.executable && drafts.length" class="chat-upload-notice" role="status">请移除附件后发送技能任务。</p>
         </template>
       </ChatComposer>
     </section></main>

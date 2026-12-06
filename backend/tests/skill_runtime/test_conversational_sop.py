@@ -52,6 +52,23 @@ def test_pause_resume_transfer_preserves_identity_expiry_and_old_history(world,t
     assert stale.json()['code']=='task_transferred'
 
 
+def test_disabled_skill_blocks_paused_resume_and_transfer(world, tmp_path):
+    sid, payload, search, _ = setup(world, tmp_path)
+    task = start(world, sid, payload, search)
+    response, _ = command(world, task, 'pause')
+    paused = response.json()['task']
+    client = world[0]
+    switch = f"/api/v1/capabilities/{task['skill_id']}/enabled"
+    assert client.put(switch, json={'enabled': False}).status_code == 200
+    for action in ('resume', 'transfer_to_new_session'):
+        denied, _ = command(world, paused, action)
+        assert denied.status_code == 409 and denied.json()['code'] == 'skill_disabled'
+    assert client.get(f"/api/v1/skill-tasks/{task['id']}").json()['status'] == 'paused'
+    assert client.put(switch, json={'enabled': True}).status_code == 200
+    resumed, _ = command(world, paused, 'resume')
+    assert resumed.status_code == 202, resumed.text
+
+
 def test_five_task_capacity_and_expiry_release(world,tmp_path):
     from app.modules.skill_runtime.models import SkillTask
     from app.modules.skill_runtime.tasks import now
@@ -113,7 +130,7 @@ def test_inflight_pause_saves_checkpoint_and_does_not_call_next_tool(world,tmp_p
     payload['question']+='，售价20'
     response=world[0].post(f'/api/v1/sessions/{sid}/questions',json=payload)
     calls=[]
-    async def remote(connection, server_id,name,args):
+    async def remote(connection, server_id,name,args, **kwargs):
         calls.append(name)
         with Session(world[2]) as db,db.begin():
             task=db.scalar(select(SkillTask).where(SkillTask.session_id==UUID(sid)))

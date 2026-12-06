@@ -64,13 +64,15 @@ class McpConnections:
                 raise ValueError('invalid_tools_pagination')
             seen.add(cursor)
 
-    async def call(self, server_id, name, args):
+    async def call(self, server_id, name, args, *, before_dispatch=None):
         async def request():
             # SDK task groups and their cancellation scopes belong to this
             # attempt's task. Close them before returning a result or error.
             async with McpConnections(self.settings, self.account_id, self.run_id) as connection:
                 session = await connection.session(server_id)
                 config = next(item for item in self.settings.mcp_servers if item['id'] == server_id)
+                if before_dispatch is not None:
+                    await before_dispatch()
                 response = await asyncio.wait_for(session.call_tool(name, args), float(config.get('timeout_seconds', 15)))
                 content = response.structured_content
                 if content is None:

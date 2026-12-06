@@ -64,6 +64,9 @@ async def prepare(execution, state):
         account = await db.get(Account, UUID(run.execution_context['principal_id']))
         if not entry or not await granted(db, account, entry.id):
             raise ApiError(403, 'grant_revoked', '当前账号已无权使用此技能。')
+        if (pending or {}).get('action') not in ('explain', 'exit'):
+            from app.modules.capabilities.service import require_executable_skill
+            await require_executable_skill(db, entry)
         from app.modules.skill_runtime.loader import task_package
         package = task_package(entry, task, execution.settings.skill_max_bytes)
         if package['content_sha256'] != execution.skill_context['content_sha256']:

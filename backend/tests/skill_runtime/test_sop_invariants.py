@@ -15,7 +15,7 @@ def test_three_attempts_survive_changed_model_arguments_and_transfer(world,tmp_p
     sid,payload,search,_=setup(world,tmp_path)
     payload['question']+='，售价20'
     calls=[]
-    async def fail(self,server,name,args):
+    async def fail(self,server,name,args, **kwargs):
         calls.append(args)
         raise TimeoutError('controlled')
     monkeypatch.setattr(McpConnections,'call',fail)
@@ -69,7 +69,7 @@ def test_inflight_command_pause_retains_second_call_and_resumes_without_repeatin
     sid,payload,search,_=setup(world,tmp_path)
     payload['question']+='，售价20'
     calls=[]
-    async def remote(self,server,name,args):
+    async def remote(self,server,name,args, **kwargs):
         calls.append(name)
         if len(calls)==1:
             task=world[0].get('/api/v1/sessions/'+sid+'/skill-tasks').json()['active_task']
@@ -107,7 +107,7 @@ def test_stale_resume_reads_new_data_before_presenting_difference_confirmation(w
     from skill_runtime.test_execution import profit_args
     sid,payload,search,_=setup(world,tmp_path);payload['question']+='，售价20'
     value={'cost':'18.50'}
-    async def remote(self,server,name,args):
+    async def remote(self,server,name,args, **kwargs):
         return {'records':[{'sku':'LAMP-001','purchase_cost':value['cost']}],'data_label':'demo','as_of':'2026-11-13'},False
     monkeypatch.setattr(McpConnections,'call',remote)
     def model(calc=False):

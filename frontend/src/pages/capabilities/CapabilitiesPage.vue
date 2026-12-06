@@ -1,15 +1,24 @@
 <script setup lang="ts">
 import CapabilityDetail from './CapabilityDetail.vue'
+import CapabilitySwitch from './CapabilitySwitch.vue'
+import McpServiceDirectory from './McpServiceDirectory.vue'
 import { nextTick, onBeforeUnmount, onMounted, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import WorkspaceShell from '../../components/shared/WorkspaceShell.vue'
 import ModalSurface from '../../components/shared/ModalSurface.vue'
 import AppIcon from '../../components/shared/AppIcon.vue'
-import { listCapabilities, scanCapabilities, testCapability, type CapabilityEntry, type CapabilityTestResult } from '../../api/capabilities'
+import { listCapabilities, scanCapabilities, setCapabilityEnabled, testCapability, type CapabilityEntry, type CapabilityTestResult, type McpServer } from '../../api/capabilities'
 
 const router = useRouter()
 const detailId = ref('')
 const items = ref<CapabilityEntry[]>([])
+const servers = ref<McpServer[]>([])
+const disableTarget = ref<CapabilityEntry>()
+const togglePendingId = ref('')
+const toggleError = ref('')
+const toggleFeedback = ref<{ id: string; text: string; error?: boolean } | null>(null)
+const toggleConfirm = ref<HTMLButtonElement>()
+let toggleOpener: HTMLElement | null = null
 const loading = ref(true)
 const busy = ref('')
 const error = ref('')
@@ -22,13 +31,17 @@ let opener: HTMLElement | null = null
 let disposed = false
 let testSeq = 0
 
-const groups = computed(() => (['skill', 'mcp', 'builtin'] as const).map(source => ({ source, entries: items.value.filter(item => item.source === source) })))
+const skills = computed(() => items.value.filter(item => item.source === 'skill'))
+const builtins = computed(() => items.value.filter(item => item.source === 'builtin'))
+const mcpTools = computed(() => items.value.filter(item => item.source === 'mcp'))
+const affectedSkills = computed(() => disableTarget.value?.source === 'mcp' ? items.value.filter(item =>
+  item.source === 'skill' && item.required_tools?.includes(disableTarget.value!.name)) : [])
 const sourceLabels: Record<string, string> = { mcp: 'MCP 工具', skill: 'Skill 能力', builtin: '内置工具' }
 const kindLabels: Record<string, string> = { erp: 'ERP 结果', calc: '计算结果', kb: '知识检索', capability_gap: '工具不可用', error: '执行异常' }
 const kindClasses: Record<string, string> = { erp: 'good', calc: 'good', kb: 'good', capability_gap: 'warning', error: 'danger' }
 
 function sourceOf(entry: CapabilityEntry) { return sourceLabels[entry.source] || entry.source }
-function entryStatusLabel(entry: CapabilityEntry) { return entry.status === 'registered' ? '已注册' : entry.status }
+function entryStatusLabel(entry: CapabilityEntry) { return !entry.enabled ? '已禁用' : entry.status === 'registered' ? '已注册' : entry.status }
 function labelOf(value: CapabilityTestResult) { return kindLabels[value.result_kind] || value.result_kind }
 function kindClass(value: CapabilityTestResult) { return kindClasses[value.result_kind] || 'neutral' }
 function payloadOf(value: CapabilityTestResult): string {
@@ -63,6 +76,7 @@ async function load() {
     const page = await listCapabilities()
     if (disposed) return
     items.value = page.items
+    servers.value = page.servers || []
   } catch (cause) {
     if (!disposed) { error.value = messageOf(cause, '读取能力列表失败。'); errorKind.value = 'load' }
   } finally {
@@ -72,6 +86,7 @@ async function load() {
 
 async function scan() {
   if (busy.value || loading.value) return
+  toggleFeedback.value = null
   busy.value = 'scan'; error.value = ''; errorKind.value = ''; notice.value = ''
   try {
     const page = await scanCapabilities()
@@ -81,6 +96,7 @@ async function scan() {
       const list = await listCapabilities()
       if (disposed) return
       items.value = list.items
+      servers.value = list.servers || []
       notice.value = scanned > 0
         ? `扫描完成。新增 ${page.added}，更新 ${page.updated}，缺失 ${page.missing}，无效 ${page.invalid}，不可用 ${page.unavailable}。`
         : `扫描完成：未发现新的或变更的能力，当前列表 ${items.value.length} 项。`
@@ -91,6 +107,66 @@ async function scan() {
     if (!disposed) { error.value = messageOf(cause, '重新扫描失败。'); errorKind.value = 'scan' }
   } finally {
     if (!disposed) busy.value = ''
+  }
+}
+
+function requestToggle(entry: CapabilityEntry) {
+  if (busy.value) return
+  toggleError.value = ''
+  toggleFeedback.value = null
+  if (entry.enabled) {
+    toggleOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    disableTarget.value = entry
+  }
+  else void updateEnabled(entry, true)
+}
+
+async function closeToggle() {
+  const target = toggleOpener
+  toggleOpener = null
+  disableTarget.value = undefined
+  toggleError.value = ''
+  await nextTick()
+  if (target?.isConnected && target.getClientRects().length) focusWithVisibility(target)
+  else focusFallback()
+}
+
+async function updateEnabled(entry: CapabilityEntry, enabled: boolean) {
+  if (busy.value) return
+  const target = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null
+  togglePendingId.value = entry.id
+  busy.value = 'toggle'
+  toggleError.value = ''
+  let saved = false
+  try {
+    const result = await setCapabilityEnabled(entry.id, enabled)
+    if (disposed) return
+    saved = true
+    items.value = items.value.map(item => item.id === entry.id
+      ? { ...item, enabled: result.enabled, executable: result.enabled && item.executable } : item)
+    await load()
+    if (disposed) return
+    const current = items.value.find(item => item.id === entry.id)
+    const reason = enabled && !error.value && !current?.executable
+      ? current?.source === 'mcp' && current.status !== 'registered' ? '来源仍不可用' : current?.unavailable_reason : ''
+    toggleFeedback.value = { id: entry.id, text: `${entry.display_name}已${enabled ? '启用' : '禁用'}${reason ? `，${reason}` : ''}。` }
+  } catch (cause) {
+    if (disposed) return
+    const message = messageOf(cause, '更新失败，请重试。')
+    if (disableTarget.value) toggleError.value = message
+    else toggleFeedback.value = { id: entry.id, text: message, error: true }
+  } finally {
+    if (!disposed) {
+      busy.value = ''
+      togglePendingId.value = ''
+      if (saved && disableTarget.value) await closeToggle()
+      else {
+        await nextTick()
+        if (disableTarget.value) toggleConfirm.value?.focus()
+        else if (target?.isConnected) focusWithVisibility(target)
+        else focusFallback()
+      }
+    }
   }
 }
 
@@ -184,23 +260,46 @@ onBeforeUnmount(() => {
 
       <p v-if="loading && !items.length" class="sc-loading" role="status">正在读取能力列表…</p>
 
-      <template v-else-if="items.length">
-        <section v-for="group in groups" :key="group.source" class="cap-list-section" :aria-label="sourceLabels[group.source]">
+      <template v-else-if="items.length || servers.length">
+        <McpServiceDirectory :entries="mcpTools" :servers="servers" :busy="!!busy" :pending-id="togglePendingId" :feedback="toggleFeedback"
+          @detail="detailId = $event" @toggle="requestToggle" @scan="scan" />
+        <section v-if="skills.length" class="cap-list-section" aria-labelledby="cap-skill-heading">
+          <div class="sc-list-head"><h2 id="cap-skill-heading">Skill 能力</h2><p>{{ skills.length }} 项</p></div>
+          <ul class="cap-skill-list">
+            <li v-for="entry in skills" :key="entry.id" class="cap-skill-row">
+              <div class="cap-skill-copy">
+                <strong>{{ entry.display_name }}</strong><code v-if="entry.display_name !== entry.name">{{ entry.name }}</code>
+                <p v-if="entry.description || entry.unavailable_reason">{{ entry.unavailable_reason || entry.description }}</p>
+              </div>
+              <div class="cap-skill-states">
+                <span :class="['sc-pill', 'sc-pill-small', entry.enabled ? 'good' : 'neutral']">{{ entry.enabled ? '已启用' : '已禁用' }}</span>
+                <span v-if="entry.enabled" :class="['sc-pill', 'sc-pill-small', entry.executable ? 'good' : 'warning']">{{ entry.executable ? '可用' : entry.status === 'registered' ? '依赖不可用' : '来源不可用' }}</span>
+              </div>
+              <div class="cap-skill-actions">
+                <button type="button" class="cap-skill-detail" :disabled="!!busy" :aria-label="`查看详情：${entry.display_name}`" @click="detailId = entry.id">详情</button>
+                <CapabilitySwitch :label="entry.display_name" :enabled="entry.enabled" :busy="!!busy" :pending="togglePendingId === entry.id" @toggle="requestToggle(entry)" />
+              </div>
+              <p v-if="toggleFeedback?.id === entry.id" :class="['cap-skill-feedback', { 'is-error': toggleFeedback.error }]"
+                :role="toggleFeedback.error ? 'alert' : 'status'">{{ toggleFeedback.text }}</p>
+            </li>
+          </ul>
+        </section>
+        <section v-if="builtins.length" class="cap-list-section" aria-label="内置工具">
           <div class="sc-list-head">
-            <h2>{{ sourceLabels[group.source] }}</h2>
-            <p>{{ group.entries.length }} 项 · 来源与版本来自当前扫描结果</p>
+            <h2>内置工具</h2>
+            <p>{{ builtins.length }} 项 · 来源与版本来自当前扫描结果</p>
           </div>
           <div class="cap-table-wrap" role="region" aria-label="能力列表，可左右滚动" tabindex="0" :aria-busy="busy ? 'true' : 'false'">
             <table class="cap-table">
-              <caption>{{ sourceLabels[group.source] }} · {{ group.entries.length }} 项</caption>
+              <caption>内置工具 · {{ builtins.length }} 项</caption>
               <thead><tr><th scope="col">名称</th><th scope="col">来源</th><th scope="col">说明</th><th scope="col" class="cap-numeric">版本</th><th scope="col" class="cap-col-status">状态</th><th scope="col" class="cap-col-actions">操作</th></tr></thead>
               <tbody>
-                <tr v-for="entry in group.entries" :key="entry.id">
+                <tr v-for="entry in builtins" :key="entry.id">
                   <th scope="row"><span class="cap-name">{{ entry.name }}</span></th>
                   <td><span class="cap-source">{{ sourceOf(entry) }}</span><small class="cap-origin">{{ entry.origin_path }}</small></td>
                   <td class="cap-desc">{{ entry.description || '—' }}</td>
                   <td class="cap-numeric"><span class="cap-version">{{ entry.origin_version || '—' }}</span></td>
-                  <td class="cap-col-status"><span :class="['sc-pill', 'sc-pill-small', entry.status === 'registered' ? 'good' : 'neutral']">{{ entryStatusLabel(entry) }}</span><small>{{ entry.access === 'read' ? '只读' : '写入' }} {{ entry.status_reason }}</small></td>
+                  <td class="cap-col-status"><span :class="['sc-pill', 'sc-pill-small', entry.executable ? 'good' : 'neutral']">{{ entryStatusLabel(entry) }}</span><small>{{ entry.unavailable_reason || entry.status_reason }}</small></td>
                   <td class="cap-col-actions"><div class="cap-row-actions"><button type="button" class="cap-test-button" :disabled="!!busy || loading" :aria-label="`查看详情：${entry.name}`" @click="detailId = entry.id">查看详情</button></div></td>
                 </tr>
               </tbody>
@@ -218,6 +317,37 @@ onBeforeUnmount(() => {
       <p class="sc-footnote">Skill 执行使用已授权的只读工具，示例服务的业务结果标记为演示数据。</p>
 
       <CapabilityDetail v-if="detailId" :entry-id="detailId" @close="detailId = ''" @saved="notice = '授权与知识库绑定已保存。'; load()"/>
+
+      <ModalSurface v-if="disableTarget" overlay-class="cap-result-overlay" initial-focus=".cap-toggle-cancel" @close="!busy && closeToggle()">
+        <section class="cap-toggle-dialog" role="dialog" aria-modal="true" aria-labelledby="cap-toggle-title">
+          <header class="cap-toggle-header">
+            <span class="cap-toggle-icon"><AppIcon name="warning" :size="19" /></span>
+            <div><h2 id="cap-toggle-title">禁用「{{ disableTarget.display_name }}」？</h2><code>{{ disableTarget.name }}</code></div>
+          </header>
+          <div class="cap-toggle-body">
+            <p class="cap-toggle-muted">作用范围为当前问源实例</p>
+            <template v-if="disableTarget.source === 'skill'">
+              <div class="cap-toggle-impact"><h3>禁用后的影响</h3><p>聊天中此 Skill 将置灰，无法启动或恢复此流程。</p></div>
+              <p class="cap-toggle-muted">已有对话和结果仍可查看。</p>
+            </template>
+            <template v-else>
+              <div class="cap-toggle-impact">
+                <h3>受影响的 Skill</h3>
+                <ul v-if="affectedSkills.length"><li v-for="skill in affectedSkills" :key="skill.id"><strong>{{ skill.display_name }}</strong><small>依赖此工具，聊天中将不可选。</small></li></ul>
+                <p v-else>当前没有 Skill 依赖此工具。</p>
+              </div>
+              <p class="cap-toggle-muted">已发出的调用可以返回，新的调用、重试和工具测试将被拦截。</p>
+            </template>
+            <p v-if="toggleError" class="cap-toggle-error" role="alert">{{ toggleError }}</p>
+          </div>
+          <footer class="cap-toggle-actions">
+            <button type="button" class="cap-toggle-cancel" :disabled="!!busy" @click="closeToggle">取消</button>
+            <button ref="toggleConfirm" type="button" class="cap-toggle-danger" :aria-disabled="!!busy" :aria-busy="!!busy" @click="updateEnabled(disableTarget, false)">
+              {{ busy ? '正在禁用…' : disableTarget.source === 'skill' ? '禁用 Skill' : '禁用工具' }}
+            </button>
+          </footer>
+        </section>
+      </ModalSurface>
       <ModalSurface v-if="result" overlay-class="cap-result-overlay" initial-focus=".cap-dialog-close" @close="closeResult">
         <section class="cap-result-dialog" role="dialog" aria-modal="true" aria-labelledby="cap-result-title" tabindex="-1">
           <header class="cap-dialog-head">
@@ -253,3 +383,43 @@ onBeforeUnmount(() => {
     </main>
   </WorkspaceShell>
 </template>
+
+<style scoped>
+.cap-skill-list { margin:0; padding:0 12px; list-style:none; border:1px solid #dce5de; border-radius:9px; background:#fff; }
+.cap-skill-row { display:grid; grid-template-columns:minmax(0,1fr) 100px 84px; gap:5px 10px; align-items:center; padding:9px 0; border-bottom:1px solid #dce5de; }
+.cap-skill-row:last-child { border-bottom:0; }
+.cap-skill-copy { min-width:0; overflow-wrap:anywhere; }
+.cap-skill-copy code { margin-inline-start:8px; color:#526458; font-size:12px; }
+.cap-skill-copy p { margin:2px 0 0; color:#526458; }
+.cap-skill-states { display:grid; gap:3px; justify-items:start; }
+.cap-skill-actions { display:flex; align-items:center; justify-content:end; gap:4px; }
+.cap-skill-detail { color:#176347; padding:5px; border-radius:5px; white-space:nowrap; }
+.cap-skill-detail:hover:enabled { background:#e9f3ec; }
+.cap-skill-feedback { grid-column:1/-1; margin:0; color:#176347; }
+.cap-skill-feedback.is-error { color:#9d3b30; }
+.cap-toggle-dialog { display:flex; flex-direction:column; width:min(100%,462px); max-height:calc(100dvh - 32px); overflow:auto; border-radius:12px; background:#fff; color:#1e2c25; box-shadow:0 16px 40px #122d2140; }
+.cap-toggle-header { display:flex; align-items:start; gap:11px; padding:17px 18px 0; }
+.cap-toggle-header h2 { margin:0; font-size:20px; line-height:1.35; overflow-wrap:anywhere; }
+.cap-toggle-header code { display:block; margin-top:3px; color:#526458; font-size:12px; overflow-wrap:anywhere; }
+.cap-toggle-icon { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:8px; color:#8d3029; background:#faeeeb; }
+.cap-toggle-body { padding:13px 18px 16px; }
+.cap-toggle-body p { margin:0; }
+.cap-toggle-muted { color:#526458; }
+.cap-toggle-impact { margin:11px 0; padding:9px 11px; border-radius:7px; background:#f3f7f4; }
+.cap-toggle-impact h3 { margin:0 0 4px; font-size:14px; }
+.cap-toggle-impact ul { display:grid; gap:5px; margin:0; padding-inline-start:18px; }
+.cap-toggle-impact small { display:block; color:#526458; }
+.cap-toggle-body .cap-toggle-error { margin-top:10px; padding:8px; border-radius:6px; background:#faeeeb; color:#8d3029; }
+.cap-toggle-actions { display:flex; justify-content:end; flex-wrap:wrap; gap:8px; padding:11px 18px; border-top:1px solid #dce5de; }
+.cap-toggle-actions button { min-height:36px; padding:5px 11px; border:1px solid #dce5de; border-radius:6px; }
+.cap-toggle-cancel:hover:enabled { background:#eef5f0; }
+.cap-toggle-actions .cap-toggle-danger { background:#a13b33; border-color:#a13b33; color:#fff; }
+.cap-toggle-actions .cap-toggle-danger:hover:not([aria-disabled=true]) { background:#892f29; }
+.cap-toggle-danger[aria-disabled=true] { opacity:.7; cursor:wait; }
+.cap-toggle-actions button:focus-visible { outline:2px solid #176347; outline-offset:2px; }
+@media (max-width:700px) {
+  .cap-skill-row { grid-template-columns:minmax(0,1fr) auto; }
+  .cap-skill-copy { grid-column:1/-1; }
+  .cap-skill-states { display:flex; flex-wrap:wrap; }
+}
+</style>

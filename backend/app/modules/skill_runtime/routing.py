@@ -119,6 +119,7 @@ async def resolve_turn(execution, state):
                     from app.core.qa_errors import QAFailure
                     raise QAFailure('grant_revoked', '目标 Skill 授权已撤销。')
                 entry = await capabilities.get_entry(db, target_id, skill_only=True)
+                await capabilities.require_executable_skill(db, entry)
                 context['skill'] = dict(entry_id=str(entry.id), name=entry.name,
                     content_sha256=entry.content_sha256,
                     bound_kb_ids=list(map(str, await capabilities.bindings(db, entry.id))))

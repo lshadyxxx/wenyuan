@@ -23,6 +23,28 @@ def test_missing_parameters_survive_reload_as_a_versioned_task(world, tmp_path):
     assert reloaded['active_task']['id'] == task_id
 
 
+def test_disabled_skill_blocks_new_and_waiting_turns_without_consuming_form(world, tmp_path):
+    client = world[0]
+    sid, payload, search, _ = setup(world, tmp_path)
+    url = f'/api/v1/sessions/{sid}/questions'
+    rid = client.post(url, json=payload).json()['assistant_message']['id']
+    asyncio.run(execute(world, rid, TaskModel(), search), loop_factory=asyncio.SelectorEventLoop)
+    task = client.get(f'/api/v1/sessions/{sid}/skill-tasks').json()['active_task']
+    switch = f"/api/v1/capabilities/{task['skill_id']}/enabled"
+    assert client.put(switch, json={'enabled': False}).status_code == 200
+    denied = client.post(url, json={**payload, 'request_id': str(uuid4())})
+    assert denied.status_code == 409 and denied.json()['code'] == 'skill_disabled'
+    reply = dict(request_id=str(uuid4()), expected_version=task['version'],
+        interaction_id=task['interaction']['id'], action='submit', values={'price': 19.99})
+    reply_url = f"/api/v1/skill-tasks/{task['id']}/respond"
+    denied = client.post(reply_url, json=reply)
+    assert denied.status_code == 409 and denied.json()['code'] == 'skill_disabled'
+    current = client.get(f"/api/v1/skill-tasks/{task['id']}").json()
+    assert current['interaction']['id'] == reply['interaction_id']
+    assert client.put(switch, json={'enabled': True}).status_code == 200
+    assert client.post(reply_url, json=reply).status_code == 202
+
+
 def test_parameter_reply_merges_once_and_rejects_stale_task_version(world, tmp_path):
     sid, payload, search, _ = setup(world, tmp_path)
     rid = world[0].post(f'/api/v1/sessions/{sid}/questions', json=payload).json()['assistant_message']['id']
@@ -116,7 +138,7 @@ def test_tool_choice_survives_execution_restart_and_only_accepts_offered_option(
     from app.modules.skill_runtime.mcp_client import McpConnections
     sid, payload, search, _ = setup(world, tmp_path)
     payload['question'] += '，售价19.99'
-    async def call(*args):
+    async def call(*args, **kwargs):
         return {'records':[{'record_id':'LAMP-001','sku':'LAMP-001'}], 'data_label':'demo'}, False
     monkeypatch.setattr(McpConnections, 'call', call)
     model = TaskModel({'sku':'LAMP-001','site':'demomart-us','price':19.99}, tool_calls=[

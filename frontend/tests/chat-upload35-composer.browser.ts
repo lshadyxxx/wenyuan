@@ -120,7 +120,7 @@ export async function runChat35ComposerRegression() {
   const uploadCalls = () => fixture.calls.filter(row => row.path.endsWith('/attachments') && row.method === 'POST')
   const stop = async () => { button('停止生成').click(); await ready(() => !fixture.messages.some(row => row.run_state === 'running')); await nextTick() }
   try {
-    check(!root.querySelector('input[type=checkbox]') && root.textContent?.includes('普通对话'), '新会话默认空知识库，显示普通对话')
+    check(!root.querySelector('input[type=checkbox]') && root.textContent?.includes('直接聊聊'), '新会话默认空知识库，显示普通对话')
     check(root.querySelector('.chat-upload-empty .chat-upload-composer'), '首问使用居中共享输入组件')
     check(document.documentElement.scrollWidth <= innerWidth + 1 && root.querySelector('.composer')!.getBoundingClientRect().right <= innerWidth + 1, '当前视口输入区无横向溢出')
     await type('比较这两个文件'); await add(['good.txt', 'bad.txt'])
@@ -134,17 +134,19 @@ export async function runChat35ComposerRegression() {
     fixture.failUpload = false; button('重试附件 bad.txt').click()
     await ready(() => !button('发送问题').disabled)
     check(uploadCalls().length === 2 && uploadCalls()[1]!.body.filenames.join() === 'bad.txt' && fixture.createCount === 1, '单项重试不重传成功项，不重复创建会话')
-    button('选择本轮知识库').focus(); button('选择本轮知识库').click(); await nextTick()
+    const addTrigger = root.querySelector<HTMLButtonElement>('.composer-add-trigger')!
+    addTrigger.focus(); addTrigger.click(); await nextTick()
+    const kbItem = root.querySelector<HTMLButtonElement>('[role=menuitem][data-category=kb]')!
+    kbItem.click(); await nextTick()
     const search = root.querySelector<HTMLInputElement>('[aria-label="搜索知识库"]')!
     search.value = '产品'; search.dispatchEvent(new Event('input', { bubbles: true })); await nextTick()
     check(root.querySelectorAll('.chat-upload-options label').length === 1, '知识库搜索过滤可连续复选')
     const checkbox = root.querySelector<HTMLInputElement>('.chat-upload-options input')!; checkbox.click(); await nextTick()
-    const dialog = root.querySelector<HTMLElement>('.chat-upload-picker')!
-    const closePicker = button('关闭知识库选择')
-    closePicker.focus(); closePicker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }))
-    check(document.activeElement === root.querySelector('.chat-upload-picker footer .t-button'), '知识库弹窗 Shift+Tab 循环到末项')
-    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await nextTick()
-    check(document.activeElement === button('选择本轮知识库'), '知识库弹窗 Escape 关闭并还原焦点')
+    const escape = () => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    escape(); await nextTick()
+    check(!root.querySelector('.kb-panel') && document.activeElement === kbItem, '知识库列表 Escape 返回一级菜单并聚焦类别')
+    escape(); await nextTick()
+    check(!root.querySelector('[role=menu]') && document.activeElement === addTrigger, '再次 Escape 收起菜单并还原入口焦点')
     check(root.textContent?.includes('产品文档'), '已选知识库显示标签')
     fixture.failQuestion = true; button('发送问题').click()
     await ready(() => root.textContent?.includes('问题请求失败'))
@@ -154,7 +156,7 @@ export async function runChat35ComposerRegression() {
     check(questionCalls()[1]!.body.request_id === failedRequest.request_id && questionCalls()[1]!.body.attachment_ids.length === 2, '问题失败同 payload 复用幂等 request_id 和附件 ID')
     check(!root.querySelector('.chat-upload-empty') && root.querySelectorAll('.chat-upload-composer').length === 1 && !root.querySelector('[aria-label="待发送附件"]'), '首问成功后输入移到底部，清空待发附件并保留消息卡片')
     button('移除知识库 产品文档').click(); await nextTick()
-    check((fixture.messages[0]!.execution_context.knowledge_base_ids as string[]).length === 1 && root.textContent?.includes('本轮知识库：产品文档'), '草稿选择变化不修改已提交本轮冻结范围')
+    check((fixture.messages[0]!.execution_context.knowledge_base_ids as string[]).length === 1 && !root.querySelector('[aria-label="本轮已选"]'), '草稿选择变化不修改已提交本轮冻结范围')
     const stream = fixture.streams.at(-1)!
     stream.emit('attachment_parsing', { attachment_ids: failedRequest.attachment_ids, ready_ids: [], skipped: [], waiting: true, timeout_seconds: 60 }); await nextTick()
     check(root.textContent?.includes('正在等待附件解析（最多 60 秒）'), 'SSE 附件等待事件中文展示，不冒充已经读完')
@@ -186,15 +188,15 @@ export async function runChat35ComposerRegression() {
     button(`再次用于本轮 ${filename}`).click(); await ready(() => root.textContent?.includes('文件已过期，请移除后重新上传'))
     check(!root.querySelector('[aria-label="待发送附件"]'), '服务端 410 到期阻止复用并明确提示重传')
     await fixture.reset(); await fixture.router.push('/chat/' + uuid(1)); await ready(() => !!root.querySelector('.chat-turn'))
-    check(root.textContent?.includes('本轮知识库：产品文档') && root.textContent?.includes('停止'), '重开会话恢复历史冻结范围和已停止状态')
+    check((fixture.messages[0]!.execution_context.knowledge_base_ids as string[]).length === 1 && !root.querySelector('[aria-label="本轮已选"]') && root.textContent?.includes('停止'), '重开会话恢复上一问草稿范围，历史冻结范围和已停止状态不变')
     await type('你好，普通聊天'); fixture.questionDelay = 120
         button('发送问题').click(); input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); button('发送问题').click()
-    button('选择本轮知识库').click(); await nextTick()
+    root.querySelector<HTMLButtonElement>('.composer-add-trigger')!.click(); await nextTick(); root.querySelector<HTMLButtonElement>('[role=menuitem][data-category=kb]')!.click(); await nextTick()
     root.querySelector<HTMLInputElement>('.chat-upload-options input')!.click(); await nextTick()
-    root.querySelector<HTMLButtonElement>('.chat-upload-picker footer .t-button')!.click(); await nextTick()
+    root.querySelector<HTMLButtonElement>('.kb-done')!.click(); await nextTick()
     await ready(() => fixture.messages.length === 6)
     check(questionCalls().length === 4 && questionCalls().at(-1)!.body.attachment_ids.length === 0 && questionCalls().at(-1)!.body.knowledge_base_ids.length === 0, '无附件空知识库完全普通聊天，重复发送只提交一次')
-        check(root.querySelector('[aria-label="已选知识库"]')?.textContent?.includes('产品文档'), '请求进行中修改草稿知识库保留到下一问，当前请求仍为空范围')
+        check(root.querySelector('[aria-label="本轮已选"]')?.textContent?.includes('产品文档'), '请求进行中修改草稿知识库保留到下一问，当前请求仍为空范围')
     button('移除知识库 产品文档').click(); await nextTick()
     await stop(); fixture.questionDelay = 0
     await add(['failure.txt']); await ready(() => [...fixture.attachments.values()].some(item => item.filename === 'failure.txt'))

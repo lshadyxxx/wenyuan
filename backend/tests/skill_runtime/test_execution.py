@@ -62,7 +62,7 @@ def selected(world, tmp_path):
 
 def test_skill_entry_rejects_calculation_without_complete_sources_and_persists_trace(world, tmp_path, monkeypatch):
     sid, payload, search = selected(world, tmp_path)
-    async def call(self, server_id, name, args):
+    async def call(self, server_id, name, args, **kwargs):
         return {'records':[{'record_id':'LAMP-001','record_type':'product','sku':'LAMP-001'}],
             'data_label':'demo','as_of':'2026-11-11T00:00:00+08:00'}, False
     monkeypatch.setattr(McpConnections, 'call', call)
@@ -105,7 +105,7 @@ def test_missing_inputs_clarify_and_keep_same_skill(world, tmp_path):
 
 def test_wrong_number_repaired_once_then_removed(world, tmp_path, monkeypatch):
     sid, payload, search = selected(world, tmp_path)
-    async def call(*args):
+    async def call(*args, **kwargs):
         return {'records':[{'sku':'LAMP-001'}]}, False
     monkeypatch.setattr(McpConnections, 'call', call)
     response = world[0].post(f'/api/v1/sessions/{sid}/questions', json=payload)
@@ -152,7 +152,7 @@ def test_placeholder_citations_are_rejected_and_markdown_fallback_keeps_whole_cl
 def test_tool_loop_limit_stops_and_records_limit(world,tmp_path,monkeypatch):
     sid,payload,search=selected(world,tmp_path)
     world[4].skill_max_steps=2
-    async def call(*args):
+    async def call(*args, **kwargs):
         return {'records':[{'sku':'LAMP-001'}]},False
     monkeypatch.setattr(McpConnections,'call',call)
     model=SkillModel(endless=True)
@@ -179,7 +179,7 @@ def test_model_tool_gate_before_business_calls(world,tmp_path):
 def test_connector_failure_returns_gap_without_business_numbers(world,tmp_path,monkeypatch):
     sid,payload,search=selected(world,tmp_path)
     calls = []
-    async def unavailable(*args):
+    async def unavailable(*args, **kwargs):
         calls.append(args)
         raise ConnectionError('fixture offline')
     monkeypatch.setattr(McpConnections,'call',unavailable)
@@ -204,7 +204,7 @@ def test_remote_permission_failure_is_specific_and_not_retried(world, tmp_path, 
     import httpx
     sid, payload, search = selected(world, tmp_path)
     calls = []
-    async def forbidden(*args):
+    async def forbidden(*args, **kwargs):
         calls.append(args)
         request = httpx.Request('POST', 'https://fixture.invalid/mcp')
         raise httpx.HTTPStatusError('private token', request=request,
@@ -228,7 +228,7 @@ def test_skill_save_failure_is_reported_as_storage_failure(world, tmp_path, monk
     async def failed_save(self):
         raise OperationalError('private SQL', {}, RuntimeError('private credentials'))
     monkeypatch.setattr(SkillExecution, 'persist', failed_save)
-    async def call(*args):
+    async def call(*args, **kwargs):
         return {'records': [{'sku': 'LAMP-001'}]}, False
     monkeypatch.setattr(McpConnections, 'call', call)
     rid = world[0].post(f'/api/v1/sessions/{sid}/questions', json=payload).json()['assistant_message']['id']
@@ -247,7 +247,7 @@ def test_configured_connector_token_is_redacted_from_run_and_events(world, tmp_p
     monkeypatch.setenv('SKILL_RUNTIME_TEST_TOKEN', token)
     world[4].mcp_servers = [{'id': 'demo-erp', 'url': 'http://fixture.invalid/mcp',
         'auth_env': 'SKILL_RUNTIME_TEST_TOKEN'}]
-    async def call(*args):
+    async def call(*args, **kwargs):
         return {'records': [{'sku': 'LAMP-001', 'note': token}]}, False
     monkeypatch.setattr(McpConnections, 'call', call)
     rid = world[0].post(f'/api/v1/sessions/{sid}/questions', json=payload).json()['assistant_message']['id']
@@ -331,7 +331,7 @@ def test_revoke_during_call_hides_erp_and_audits_denial(world,tmp_path,monkeypat
     world[0].headers['X-CSRF-Token']=response.json()['csrf_token']
     sid=world[0].post('/api/v1/sessions',json={}).json()['id']
     calls=0
-    async def call(*args):
+    async def call(*args, **kwargs):
         nonlocal calls
         calls+=1
         with Session(world[2]) as db,db.begin():
