@@ -14,6 +14,8 @@ backend/.venv/Scripts/python.exe examples/demo-erp-mcp/server.py
 
 ## 接入问源
 
+翻单终审评估使用另一套只读演示数据，接入步骤见[演示中台说明](../demo-hub-mcp/README.md)。
+
 根目录 `.env` 是配置入口。先配置支持原生工具调用的聊天模型和嵌入模型，然后补充以下配置。使用当前仓库的 Compose 迁移服务初始化数据库。
 
 ```dotenv

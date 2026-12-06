@@ -24,6 +24,6 @@ MCP_SERVERS=[{"id":"demo-erp","url":"http://demo-erp:8765/mcp","auth_env":"DEMO_
 docker compose --profile demo up --build -d --wait
 ```
 
-在工作台上传 `test-data/skill-flows/reorder-review-sop.md`，审阅并确认分块，等待索引就绪。管理员在能力中心点击「重新扫描来源」，启用「翻单终审评估」并绑定该知识库。普通账号需要 Skill、相关工具和知识库的使用权限。
+在工作台上传 `test-data/skill-flows/reorder-review-sop.md`。可为该文档关闭父子分块，使用 Legacy 策略、分块大小 2048、重叠 0，将两条阈值规则保留在同一分块。审阅并确认分块，等待索引就绪。管理员在能力中心点击「重新扫描来源」，启用「翻单终审评估」并绑定该知识库。普通账号需要获得 Skill 授权并能访问该知识库。
 
 在聊天中显式选择「翻单终审评估」，可输入 `评估 SOFA-M3 的翻单` 后选择 `RO-2601`，也可直接输入 `评估 STOOL-F2 的翻单` 或 `评估 DESK-L1 的翻单`。

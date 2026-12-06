@@ -82,7 +82,7 @@ def test_skill_details_grants_and_bindings(env):
     admin = login_admin(client)
     client.post('/api/v1/capabilities/scan')
     items = client.get('/api/v1/skills').json()['items']
-    assert {item['name'] for item in items} == {'new-product-profit', 'supplier-quote-compare'}
+    assert {item['name'] for item in items} == {'new-product-profit', 'supplier-quote-compare', 'reorder-final-review'}
     entry_id = items[0]['id']
     detail = client.get(f'/api/v1/capabilities/{entry_id}').json()
     assert detail['body'] and detail['manifest']['inputs']
