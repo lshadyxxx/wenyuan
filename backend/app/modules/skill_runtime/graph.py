@@ -733,10 +733,7 @@ class SkillExecution:
             task = await tasks.owned_task(db, message)
             if task is not None:
                 if task.status not in ('waiting','pausing','paused','closed','expired'):
-                    if self.skill.name == 'reorder-final-review' and not self.ended and completion['outcome'] in ('complete', 'partial'):
-                        task.status = 'ready'
-                    else:
-                        await tasks.end_task(db, task)
+                    await tasks.end_task(db, task)
                     if self.outcome == 'ready':
                         task.result_run_id = message.id
                 outcome = completion['outcome']

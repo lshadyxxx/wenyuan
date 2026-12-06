@@ -63,9 +63,10 @@ def flow(world, tmp_path, monkeypatch, demo_hub):
     client = world[0]
     sid = client.post('/api/v1/sessions', json={}).json()['id']
 
-    def submit(question, model):
-        return finish(client.post(f'/api/v1/sessions/{sid}/questions', json=dict(request_id=str(uuid4()),
-            skill_id=skill_id, skill_selection='default', question=question, knowledge_base_ids=[world[3]])), model)
+    def submit(question, model, **overrides):
+        payload = dict(request_id=str(uuid4()), skill_id=skill_id, skill_selection='default',
+            question=question, knowledge_base_ids=[world[3]]) | overrides
+        return finish(client.post(f'/api/v1/sessions/{sid}/questions', json=payload), model)
 
     def finish(response, model):
         assert response.status_code == 202, response.text
@@ -130,6 +131,7 @@ def test_reorder_review_complete(flow, demo_hub, reorder_id, sku, word, verdict,
         f'{reorder_id} {word}。[E1][C1] 演示数据。规则见 [K1]。'))
     result = calculation(message)
     assert trace(message)['completion']['outcome'] == 'complete', trace(message)['completion']
+    assert message['result_context']['skill_task']['status'] == 'ended'
     assert message['content'].startswith(DISCLAIMER)
     assert result['outputs']['verdict'] == verdict
     today = datetime.now(ZoneInfo('Asia/Shanghai')).date()
@@ -143,6 +145,7 @@ def test_missing_quote_returns_partial_without_calculating(flow):
         run_calls('RO-2605', 'DESK-L1-BLK', no_quote=True)], 'RO-2605 未查到工厂报价，无法核算。[E1][E5]'))
     completion = trace(message)['completion']
     assert completion['outcome'] == 'partial'
+    assert message['result_context']['skill_task']['status'] == 'ended'
     assert '缺少有效计算结果' in completion['missing_requirements']
     assert not any(step['kind'] == 'calc' for step in trace(message)['steps'])
 
@@ -180,16 +183,37 @@ def test_select_pending_reorder_then_resume(flow, demo_hub):
     select_sofa(flow, demo_hub, attempt_historical=True)
 
 
+def test_six_completed_evaluations_in_one_session(flow, demo_hub):
+    client, submit, _, _ = flow
+    reorder_id, sku = 'RO-2604', 'SHELF-B5-OAK'
+    ids = []
+    for _ in range(6):
+        message = submit(f'评估 {reorder_id} 的翻单', ReorderModel({'reorder_keyword': reorder_id}, [
+            run_calls(reorder_id, sku), batch(('calc__reorder_review', calc_args(demo_hub, reorder_id, sku)))],
+            f'{reorder_id} 建议通过。[E1][C1]'), skill_selection='explicit')
+        assert message['run_state'] == 'succeeded'
+        assert trace(message)['completion']['outcome'] == 'complete'
+        assert calculation(message)['outputs']['verdict'] == 'approve'
+        ids.append(message['result_context']['skill_task']['id'])
+    assert len(set(ids)) == 6
+    listing = client.get(f"/api/v1/sessions/{message['session_id']}/skill-tasks").json()
+    assert len(listing['items']) == 5
+    assert [task['id'] for task in listing['items']] == ids[1:]
+    assert all(task['status'] == 'ended' for task in listing['items'])
+    assert listing['active_task'] is None
+
+
 def test_chat_revision_recalculates_selected_reorder(flow, demo_hub):
     task_id = select_sofa(flow, demo_hub)
     _, submit, _, _ = flow
     args = calc_args(demo_hub, 'RO-2601', 'SOFA-M3-GRY') | {'approved_quantity': 300}
     message = submit('按 300 件通过', ReorderModel({'approved_quantity': 300}, [
         run_calls('RO-2601', 'SOFA-M3-GRY'), batch(('calc__reorder_review', args))],
-        'RO-2601 建议通过。终审数量 300 件。[E1][C1]', intent='update'))
+        'RO-2601 建议通过。终审数量 300 件。[E1][C1]', intent='update'), skill_id=None)
     assert trace(message)['completion']['outcome'] == 'complete', trace(message)['completion']
     task = message['result_context']['skill_task']
     assert task['id'] == task_id
+    assert task['status'] == 'ended'
     assert task['parameters'] == {'reorder_keyword': 'RO-2601', 'approved_quantity': 300}
     result = calculation(message)
     assert result['inputs']['reorder_id'] == 'RO-2601'

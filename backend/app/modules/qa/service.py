@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from app.modules.conversations.service import get_session
 import hashlib
 import json
+import re
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 from sqlalchemy import select, or_, and_
@@ -17,6 +18,9 @@ from app.modules.qa.planning_context import (PLANNING_KEYS, continuation_payload
 
 ACTIVE = ('queued', 'running', 'stopping')
 TERMINAL = ('succeeded', 'failed', 'cancelled', 'interrupted')
+REORDER_QUANTITY_REPLY = re.compile(
+    r'(?:请\s*)?(?:按|改按|改为|改成|调整为|(?:终审数量|拟通过数量)\s*(?:改为|改成|调整为|为)\s*[：:]?)'
+    r'\s*[1-9][0-9]*\s*件\s*(?:通过|重新评估|重算)?[。！!]?')
 
 
 def config_hash(settings, mode='knowledge_base'):
@@ -92,6 +96,25 @@ async def question(db, sid, payload, settings):
             if skill_id is not None and str(skill_id) != prior_skill['entry_id']:
                 raise ApiError(409, 'skill_continuation_mismatch', '补充条件必须沿用原 Skill。')
             skill_id = UUID(prior_skill['entry_id'])
+    request_skill_id = skill_id
+    reorder_turn = None
+    selected_task_id = (session.last_request_state or {}).get('skill_task_id')
+    if (payload.skill_turn is None and continuation is None and payload.skill_selection == 'default'
+            and not payload.attachment_ids and selected_task_id and REORDER_QUANTITY_REPLY.fullmatch(payload.question.strip())):
+        from app.modules.capabilities.models import CapabilityEntry
+        from app.modules.skill_runtime.models import SkillTask
+        from app.modules.skill_runtime.contracts import SkillTurn
+        candidate = await db.scalar(select(SkillTask).join(CapabilityEntry).where(
+            SkillTask.id == UUID(selected_task_id), SkillTask.session_id == sid,
+            SkillTask.principal_id == session.principal_id, CapabilityEntry.name == 'reorder-final-review',
+            SkillTask.status == 'ended', SkillTask.dock_hidden_at.is_(None), SkillTask.expires_at > now(),
+            SkillTask.result_run_id == SkillTask.last_run_id))
+        if candidate is not None and skill_id in (None, candidate.skill_id):
+            latest_run = await db.scalar(select(Message.id).where(Message.session_id == sid, Message.role == 'assistant')
+                .order_by(Message.created_at.desc(), Message.id.desc()).limit(1))
+            if latest_run == candidate.last_run_id:
+                skill_id = candidate.skill_id
+                reorder_turn = SkillTurn(task_id=candidate.id, expected_version=candidate.version)
     skill_context = None
     skill_usage = False
     if skill_id is not None:
@@ -111,7 +134,7 @@ async def question(db, sid, payload, settings):
             'bound_kb_ids': [str(value) for value in await capabilities.bindings(db, entry.id)]}
     digest = question_digest(payload.question, payload.knowledge_base_ids, payload.attachment_ids,
         continuation=continuation, memory_topic_id=payload.memory_topic_id,
-        clear_memory_topic=payload.clear_memory_topic, skill_id=skill_id,
+        clear_memory_topic=payload.clear_memory_topic, skill_id=request_skill_id,
         skill_turn=payload.skill_turn.model_dump(mode='json') if payload.skill_turn else None,
         skill_selection=payload.skill_selection)
     mode = chat_mode(body['knowledge_base_ids'], body['attachment_ids'])
@@ -131,7 +154,7 @@ async def question(db, sid, payload, settings):
     if continuation and settings.qa_routing_policy == 'legacy':
         raise ApiError(409, 'qa_continuation_not_enabled', '当前流程尚未启用续问关联。')
     await validate_continuation(db, sid, continuation)
-    turn = payload.skill_turn
+    turn = payload.skill_turn or reorder_turn
     from app.modules.skill_runtime.contracts import SkillTurn
     if turn is None and payload.clarification_of:
         previous = await db.get(Message, payload.clarification_of)
