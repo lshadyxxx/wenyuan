@@ -161,7 +161,7 @@ def reorder_issues(answer, steps):
         outputs = cited[-1] if cited else latest
         clean = REFERENCE.sub('', line).replace('**', '').replace('`', '')
         for label, verdict in REORDER_VERDICTS.items():
-            if label in clean and outputs.get('verdict') != verdict:
+            if outputs.get('verdict') != verdict and re.search(r'(?<!不)' + re.escape(label), clean):
                 issues.append({'code': 'verdict_mismatch', 'value': label, 'expected': outputs.get('verdict')})
         for label, field in REORDER_LABELS.items():
             pattern = (re.escape(label) + r'(?:天数|件数|比例)?\s*(?:为|是|约为|约|等于)?\s*[：:=|]?\s*'

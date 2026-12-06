@@ -143,3 +143,19 @@ def test_verifies_reorder_verdict_and_label_values(evidence):
     rejection = deepcopy(trace)
     rejection['steps'][-1]['result']['outputs']['verdict'] = 'reject'
     assert any(issue['code'] == 'verdict_mismatch' for issue in verify_answer(answer, rejection, references))
+
+
+@pytest.mark.parametrize('verdict,answer,expected', [
+    ('reject', 'RO-2603 不建议通过，建议驳回。', []),
+    ('approve', '建议驳回。', ['建议驳回']),
+    ('reject', '建议通过。', ['建议通过']),
+    ('reject', '不建议通过。结论：建议通过。', ['建议通过']),
+])
+def test_reorder_verdict_matches_affirmative_labels(evidence, verdict, answer, expected):
+    args, inputs, steps, references = evidence
+    steps[0]['result']['records'].append({'reorder_id': 'RO-2603', 'record_id': 'RO-2603'})
+    result = reorder_review(args)
+    result['outputs']['verdict'] = verdict
+    steps.append(dict(id='C1', kind='calc', tool=TOOL, status='ran', result=result))
+    issues = verify_answer(answer, dict(inputs=inputs, steps=steps), references)
+    assert issues == [dict(code='verdict_mismatch', value=label, expected=verdict) for label in expected]
