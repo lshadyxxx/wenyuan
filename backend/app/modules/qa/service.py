@@ -27,7 +27,8 @@ def config_hash(settings, mode='knowledge_base'):
     from app.modules.indexing.policy import fingerprint
     values = {key: value for key, value in settings.model_dump().items()
               if key.startswith(('qa_', 'chat_model_', 'rerank_model_'))
-              and 'api_key' not in key and key != 'qa_executor_enabled' and key not in PLANNING_KEYS}
+              and 'api_key' not in key and key != 'qa_executor_enabled' and key not in PLANNING_KEYS
+              and (not key.startswith('qa_tokenizer_') or settings.qa_chat_budget_admission == 'tokenizer')}
     if mode in ('plain', 'attachment'):
         values = {key: value for key, value in values.items() if not key.startswith('rerank_model_')
                   and (mode != 'attachment' or key not in ('qa_rerank_timeout_seconds', 'qa_retrieval_timeout_seconds', 'qa_rewrite_timeout_seconds'))}

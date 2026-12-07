@@ -22,6 +22,7 @@ from app.modules.conversations.models import Message, QASession
 from app.core.errors import ApiError
 from app.modules.qa import retrieval, attachment_context, turn_context
 from app.integrations.models.chat import Models
+from app.integrations.models.chat_budget import prompt_cost, text_cost, tokenizer_context_available
 from app.core.qa_errors import QAFailure
 from app.modules.qa.models import RunEvent
 from app.modules.qa.service import ACTIVE, TERMINAL, config_hash, event, get_run, now
@@ -174,8 +175,8 @@ class Execution:
             return [{'role': 'system', 'content': '【个人记忆范围提示】' + packet.notice}]
         return []
 
-    def memory_reserve_bytes(self):
-        return sum(len(message['content'].encode('utf-8')) + 64 for message in self.memory_messages())
+    def memory_reserve_cost(self):
+        return sum(text_cost(self.settings, message['content']) + 64 for message in self.memory_messages())
 
     def inject_memory(self, messages):
         extra = self.memory_messages()
@@ -485,11 +486,11 @@ class Execution:
             question=item['question'], answer=item['answer'],
             created_at=stamps.get(UUID(item['user_id']))) for item in entries]
 
-    def _pressure(self, state, window, summary):
+    def _pressure(self, state, window, summary, *, summary_reserve=0):
         pairs = [(item['question'], item['answer']) for item in window]
         messages = retrieval.prompt(state['question'], pairs, [], mode=state.get('mode', 'plain'),
             summary=summary or None)
-        used = sum(len(item.content.encode('utf-8')) + 64 for item in messages)
+        used = prompt_cost(self.settings, messages, message_overhead_only=True) + summary_reserve
         used += self.settings.qa_output_max_tokens + self.settings.qa_safety_tokens
         return used / max(1, self.settings.qa_model_context_tokens)
 
@@ -549,7 +550,13 @@ class Execution:
             # Project a full-size replacement summary, then drop the oldest
             # window rounds until the prompt falls under the target ratio.
             projected = 'x' * (self.settings.qa_compaction_output_max_tokens * 4)
-            while keep > 1 and self._pressure(state, window[len(window) - keep:], projected) \
+            summary_reserve = 0
+            if tokenizer_context_available(self.settings):
+                # Include the summary's prompt framing, then reserve actual output tokens.
+                projected = ' '
+                summary_reserve = self.settings.qa_compaction_output_max_tokens
+            while keep > 1 and self._pressure(state, window[len(window) - keep:], projected,
+                    summary_reserve=summary_reserve) \
                     > self.settings.qa_compaction_target_ratio:
                 keep -= 1
         kept = window[len(window) - keep:]
@@ -1046,7 +1053,7 @@ class Execution:
                         state = {**state, 'reviewed_answer': answer}
                 if not state.get('reviewed_answer') and prepared['budget_input'] and (state.get('task_states') or all(item['status'] in ('not_required', 'verified')
                         for item in self.review_result['task_assessments'])):
-                    report = await inspect_budget(self.models, self.settings, prepared['budget_input'], purpose='answer')
+                    report = await inspect_budget(self.models, self.settings, prepared['budget_input'], purpose='answer', stream=True)
                     await self.write('stage_changed', {'stage': 'check_answer_budget'},
                         diagnostics={**state['diagnostics'], 'chat_budget': report})
                     require_budget(report)
@@ -1065,7 +1072,7 @@ class Execution:
         if 'budget_input' not in prepared:
             return prepared
         # snapshot_phase has closed its DB session before any counter wait.
-        report = await inspect_budget(self.models, self.settings, prepared['budget_input'], purpose='answer')
+        report = await inspect_budget(self.models, self.settings, prepared['budget_input'], purpose='answer', stream=True)
         await self.write('stage_changed', {'stage': 'check_answer_budget'},
             diagnostics={**state['diagnostics'], 'chat_budget': report})
         require_budget(report)
@@ -1150,7 +1157,7 @@ class Execution:
                     shared[identifier]['task_ids'].append(task_id)
             included, _, excluded = retrieval.joint_budget(ordered, [], state['question'],
                 self.settings, mode='combined', clock=clock,
-                reserved_bytes=self.memory_reserve_bytes())
+                reserved_cost=self.memory_reserve_cost())
             coverages = {}
             for child, row in zip(state['task_states'], rows):
                 task_id = child['plan_task']['task_id']
@@ -1317,10 +1324,10 @@ class Execution:
                     'summary_id', 'sha256', 'generation', 'covered_rounds', 'covered_through')}
             else:
                 coverage_summary = None
-            memory_reserved = self.memory_reserve_bytes()
+            memory_reserved = self.memory_reserve_cost()
             included, history, budget_skipped = retrieval.joint_budget(refs, state['history'], state['question'],
                 self.settings, mode=answer_mode, notices=notices, clock=clock, summary=summary,
-                reserved_bytes=memory_reserved)
+                reserved_cost=memory_reserved)
             skipped += budget_skipped
             coverage, notices, answer = attachment_context.coverage_result(question=state['question'],
                 selections=state['selections'], candidates=state.get('candidates', []), included=included, skipped=skipped, kb_ids=scope_kb_ids, section_scope=section_scope, full_document=full_document)
@@ -1330,10 +1337,10 @@ class Execution:
             # Notices can grow when candidates are omitted; always enforce the final cost.
             ceiling = self.settings.qa_model_context_tokens - self.settings.qa_output_max_tokens - self.settings.qa_safety_tokens
             while True:
-                estimate = retrieval.prompt_budget_bytes(retrieval.prompt(
+                estimate = prompt_cost(self.settings, retrieval.prompt(
                     state['question'], history, included, mode=answer_mode, notices=notices, clock=clock, summary=summary))
-                if not answer and self.memory_reserve_bytes():
-                    estimate += self.memory_reserve_bytes()
+                remaining_memory = self.memory_reserve_cost() if not answer else 0
+                estimate += remaining_memory
                 if estimate <= ceiling:
                     break
                 if history:
@@ -1342,7 +1349,7 @@ class Execution:
                     skipped.append({**included.pop(), 'reason': 'context_budget', 'message': '最终提示预算不足。'})
                     coverage, notices, answer = attachment_context.coverage_result(question=state['question'],
                         selections=state['selections'], candidates=state.get('candidates', []), included=included, skipped=skipped, kb_ids=scope_kb_ids, section_scope=section_scope, full_document=full_document)
-                elif not answer and self.memory_reserve_bytes():
+                elif remaining_memory:
                     self.memory_dropped_for_budget = True
                     self.memory_budget_excluded = True
                     self.memory_prompt_active = False

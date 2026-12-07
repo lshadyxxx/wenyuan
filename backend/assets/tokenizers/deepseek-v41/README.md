@@ -1,4 +1,4 @@
-# DeepSeek V4.1 diagnostic tokenizer
+# DeepSeek V4.1 local tokenizer
 
 `tokenizer.json` retains the original bytes of
 [`deepseek-ai/deepseek-recipe`](https://github.com/deepseek-ai/deepseek-recipe/blob/935817c66f5d6e64838f419692545f06787e485f/static/tokenizers/v41/tokenizer.json),
@@ -16,14 +16,19 @@ The recipe identifies this asset as a modified copy of
 `<｜image｜>` with `special=true`. Its original import revision was not recorded.
 This product does not support images in the diagnostic counter.
 
-`app/integrations/models/deepseek_count.py` adapts the plain-text subset of
-`deepseek-recipe-encoding/src/v4/dsv41.rs` and `src/tokenizer.rs` from that recipe
-commit. It uses the existing pinned `tokenizers==0.23.3`; the official recipe
-wheel is not a runtime dependency. Every count checks the asset bytes. Added
-tokens are removed only from the in-memory plain tokenizer; template control
-tokens use explicit added-token IDs. Plain user spellings remain plain text.
+`app/integrations/models/deepseek_count.py` adapts the text and OpenAI Chat
+Completions function-tool rendering from `deepseek-recipe-encoding/src/v4/dsv41.rs`,
+its tool instructions from `src/v4/mod.rs`, and the explicit special-token
+encoding from `src/tokenizer.rs` at the pinned recipe commit. The port covers
+DSML tool definitions and calls, tool result ordering, assistant reasoning in
+tool history, and the JSON response-format templates represented in the replay.
+The port is covered by `LICENSE.recipe`. It uses the existing pinned
+`tokenizers==0.23.3`. The first use of the bundled asset verifies the checksum
+and caches the plain tokenizer and added-token IDs for the process. The plain
+tokenizer has its added tokens removed in memory. Template control tokens use
+explicit added-token IDs, while their spellings in user text remain plain text.
 
-The cloud alias `deepseek-flash` is mapped to local `DeepSeek-V4.1-Flash` for
-diagnostics only. There is no immutable cloud preprocessing revision binding;
-finite official-binding/cloud matches do not grant provider-exact counting.
-`exact=false` and production budget rejection remain mandatory.
+The cloud alias `deepseek-flash` maps to local `DeepSeek-V4.1-Flash` for offline
+diagnostics and opt-in `tokenizer` budget admission. Local counts carry
+`exact=false`. Admission adds a configurable margin and switches back to the
+byte guard when the request shape is unsupported or the process detects drift.

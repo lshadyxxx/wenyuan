@@ -177,7 +177,8 @@ class PlanningCall(Contract):
     error: str | None
     elapsed_ms: float
     usage: dict[str, Any] | None = None
-    count_method: Literal['utf8_bytes_conservative_not_exact', 'utf8_bytes_guard_not_exact', 'provider_exact'] = 'utf8_bytes_conservative_not_exact'
+    count_method: Literal['utf8_bytes_conservative_not_exact', 'utf8_bytes_guard_not_exact',
+        'provider_exact', 'deepseek_v41_local_tokenizer'] = 'utf8_bytes_conservative_not_exact'
     budget: dict[str, Any] | None = None
 
 

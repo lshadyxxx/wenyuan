@@ -93,6 +93,7 @@ class Models:
         return await asyncio.to_thread(diagnose_request, payload, endpoint)
 
     async def invoke(self, messages, *, max_output_tokens=None):
+        from app.integrations.models.chat_budget import completion_budget, prompt_usage, require_budget, tokenizer_drift
         from app.integrations.models.memory_transport import async_boundary
         boundary = async_boundary.get()
         if boundary is not None:
@@ -101,7 +102,14 @@ class Models:
         if max_output_tokens is not None:
             options['max_tokens'] = max_output_tokens
         chat = self._private_chat() if boundary is not None else self.chat
-        return await chat.ainvoke(messages, **options)
+        report = None
+        if self.settings.qa_chat_budget_admission == 'tokenizer':
+            report = require_budget(await asyncio.to_thread(completion_budget, chat, self.settings, messages,
+                output_limit=max_output_tokens or chat.max_tokens, options=options))
+        response = await chat.ainvoke(messages, **options)
+        if report is not None:
+            tokenizer_drift.observe(self.settings, report, prompt_usage(response))
+        return response
 
     def invoke_sync(self, messages, *, max_output_tokens=None, timeout=None, response_format=None):
         """Synchronous structured call for Celery workers.
@@ -110,6 +118,7 @@ class Models:
         LangChain client and provider configuration are used so tests and
         production share one transport contract.
         """
+        from app.integrations.models.chat_budget import completion_budget, prompt_usage, require_budget, tokenizer_drift
         from app.integrations.models.memory_transport import sync_boundary
         boundary = sync_boundary.get()
         if boundary is not None:
@@ -122,7 +131,16 @@ class Models:
         if response_format is not None:
             options['response_format'] = response_format
         chat = self._private_chat() if boundary is not None else self.chat
-        return chat.invoke(messages, **options)
+        report = None
+        if self.settings.qa_chat_budget_admission == 'tokenizer':
+            # timeout is a transport option consumed by the SDK, not sent in the JSON body.
+            report = require_budget(completion_budget(chat, self.settings, messages,
+                output_limit=max_output_tokens or chat.max_tokens,
+                options={key: value for key, value in options.items() if key != 'timeout'}))
+        response = chat.invoke(messages, **options)
+        if report is not None:
+            tokenizer_drift.observe(self.settings, report, prompt_usage(response))
+        return response
 
     def close_sync(self):
         self.sync_http.close()
@@ -140,11 +158,18 @@ class Models:
             pass
 
     async def invoke_tools(self, messages, tools, *, max_output_tokens=None):
-        from app.integrations.models.chat_budget import require_tool_budget
+        from app.integrations.models.chat_budget import prompt_usage, require_tool_budget, tokenizer_drift
         limit = max_output_tokens or self.settings.qa_output_max_tokens
-        require_tool_budget(self.chat, self.settings, messages, tools, limit)
+        if self.settings.qa_chat_budget_admission == 'tokenizer':
+            report = await asyncio.to_thread(require_tool_budget, self.chat, self.settings, messages, tools, limit,
+                options=self.structured_options)
+        else:
+            report = require_tool_budget(self.chat, self.settings, messages, tools, limit)
         model = self.chat.bind(tools=tools, tool_choice='auto')
-        return await model.ainvoke(messages, max_tokens=limit, **self.structured_options)
+        response = await model.ainvoke(messages, max_tokens=limit, **self.structured_options)
+        if report['admission'] == 'tokenizer_margin':
+            tokenizer_drift.observe(self.settings, report, prompt_usage(response))
+        return response
 
     async def supports_native_tools(self):
         from app.modules.skill_runtime.model_tools import supported
@@ -155,14 +180,26 @@ class Models:
         return await self.invoke(messages, max_output_tokens=max_output_tokens)
 
     async def stream(self, messages, *, max_output_tokens=None):
+        from app.integrations.models.chat_budget import (completion_budget, completion_options,
+            prompt_usage, require_budget, tokenizer_drift)
         from app.integrations.models.memory_transport import async_boundary
         boundary = async_boundary.get()
         if boundary is not None:
             boundary.prepare(messages, self.settings.chat_model_name, True)
         chat = self._private_chat() if boundary is not None else self.chat
-        async for part in chat.astream(messages, **({'max_tokens': max_output_tokens} if max_output_tokens is not None else {})):
+        options = {'max_tokens': max_output_tokens} if max_output_tokens is not None else {}
+        report, provider_tokens = None, None
+        if self.settings.qa_chat_budget_admission == 'tokenizer':
+            options = completion_options(self.settings, stream=True, options=options)
+            report = require_budget(await asyncio.to_thread(completion_budget, chat, self.settings, messages,
+                output_limit=max_output_tokens or chat.max_tokens, options=options, stream=True))
+        async for part in chat.astream(messages, **options):
+            if report is not None:
+                provider_tokens = prompt_usage(part) or provider_tokens
             if isinstance(part.content, str) and part.content:
                 yield part.content
+        if report is not None:
+            tokenizer_drift.observe(self.settings, report, provider_tokens)
 
     async def rerank(self, query, records):
         import httpx

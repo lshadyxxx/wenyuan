@@ -26,6 +26,9 @@ def base_config_hash(settings):
         'qa_planning_max_tasks','qa_planning_max_depth','qa_planning_max_input_bytes',
         'qa_planning_output_max_tokens','qa_rewrite_output_max_tokens',
         'qa_review_output_max_tokens','qa_review_timeout_seconds','qa_review_protocol')
+    if settings.qa_chat_budget_admission == 'tokenizer':
+        keys += ('qa_chat_budget_admission', 'qa_tokenizer_margin_ratio', 'qa_tokenizer_margin_tokens',
+            'qa_tokenizer_drift_ratio')
     return fingerprint({**{key: getattr(settings, key) for key in keys},
         'chat_endpoint_hash': hashlib.sha256(settings.chat_model_base_url.encode()).hexdigest(),
         'policy_version': 'foundation_v1'})

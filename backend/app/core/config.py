@@ -146,7 +146,10 @@ class Settings(BaseSettings):
     # exact: only a verified provider count may admit a foundation call.
     # bounded: admit when the UTF-8 byte upper bound plus reserves fits; this is
     # conservative, not an exact token count, and may reject usable input.
-    qa_chat_budget_admission: Literal['exact', 'bounded'] = 'exact'
+    qa_chat_budget_admission: Literal['exact', 'bounded', 'tokenizer'] = 'exact'
+    qa_tokenizer_margin_ratio: float = Field(default=0.05, ge=0, le=0.5)
+    qa_tokenizer_margin_tokens: int = Field(default=256, ge=0, le=8192)
+    qa_tokenizer_drift_ratio: float = Field(default=0.03, ge=0.001, le=0.5)
     rerank_model_base_url: str = ""
     rerank_model_name: str = ""
     rerank_model_api_key: str = ""

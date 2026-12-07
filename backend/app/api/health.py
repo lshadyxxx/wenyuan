@@ -163,4 +163,9 @@ async def _qa_status(request):
             raise RuntimeError()
     except Exception:
         return {'status': 'unavailable', 'message': '问答数据库尚未迁移或暂不可用'}
-    return {'status': 'ready', 'message': '单库问答接口与执行器已接入，配置齐全；实际模型可用性以回答结果为准，检查未调用付费模型'}
+    message = '单库问答接口与执行器已接入，配置齐全；实际模型可用性以回答结果为准，检查未调用付费模型'
+    if request.app.state.settings.qa_chat_budget_admission == 'tokenizer':
+        import json
+        from app.integrations.models.chat_budget import tokenizer_drift
+        message += '。当前 API 进程 tokenizer 漂移闸门 ' + json.dumps(tokenizer_drift.status(), separators=(',', ':'))
+    return {'status': 'ready', 'message': message}

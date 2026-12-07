@@ -428,8 +428,9 @@ class SkillExecution:
                         owned = await tasks.owned_task(db, await self.execution.locked(db))
                         owned.runtime = {**owned.runtime,'model_rounds':round_no+1}
                     active_schemas = [schema for schema in schemas if names.get(schema['function']['name']) not in disabled]
-                    budget_messages = [HumanMessage(content=json.dumps(dict(messages=messages_to_dict(self.tool_messages),tools=active_schemas),ensure_ascii=False))]
-                    require_budget(await inspect_budget(self.models,self.settings,budget_messages,purpose='plan'))
+                    if self.settings.qa_chat_budget_admission != 'tokenizer':
+                        budget_messages = [HumanMessage(content=json.dumps(dict(messages=messages_to_dict(self.tool_messages),tools=active_schemas),ensure_ascii=False))]
+                        require_budget(await inspect_budget(self.models,self.settings,budget_messages,purpose='plan'))
                     response = await asyncio.wait_for(self.models.invoke_tools(self.tool_messages,active_schemas),max(.01,self.deadline-time.monotonic()))
                     self.tool_messages.append(response)
                     calls = response.tool_calls

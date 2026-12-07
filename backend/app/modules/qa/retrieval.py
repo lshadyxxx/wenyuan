@@ -181,10 +181,12 @@ async def expand(db, records, kb_ids, settings):
 
 
 def budget(records, history, query, settings, *, mode='knowledge_base', summary=None):
-    """Conservative byte budget, including message/template overhead; never cut a revision."""
+    """Budget retrieval history and whole revisions, including template overhead."""
+    from app.integrations.models.chat_budget import prompt_cost, text_cost
     history = list(history)
     def overhead():
-        return sum(conservative_tokens(str(m.content)) + 64 for m in prompt(query, history, [], mode=mode, summary=summary))
+        return prompt_cost(settings, prompt(query, history, [], mode=mode, summary=summary),
+            message_overhead_only=True)
     while history and overhead() + settings.qa_output_max_tokens + settings.qa_safety_tokens >= settings.qa_model_context_tokens:
         history.pop(0)
     remaining = min(settings.qa_evidence_max_tokens, settings.qa_model_context_tokens - overhead()
@@ -194,7 +196,8 @@ def budget(records, history, query, settings, *, mode='knowledge_base', summary=
     selected, skipped, groups = [], 0, set()
     for item in records:
         group = item.get('parent_id') or item['chunk_id']
-        cost = conservative_tokens(item['text']) + conservative_tokens(item.get('document_name', '')) + conservative_tokens(item.get('knowledge_base_name', '')) + 128
+        cost = sum(text_cost(settings, value) for value in (
+            item['text'], item.get('document_name', ''), item.get('knowledge_base_name', ''))) + 128
         if (group not in groups and len(groups) >= 10) or cost > remaining:
             skipped += 1; continue
         groups.add(group); remaining -= cost; selected.append(item)
@@ -390,59 +393,85 @@ def attachment_locations(reference, *, include_legend=True):
     return chr(10) + (legend + chr(10) if include_legend else '') + json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
 
 
+def _render_reference(reference, *, include_legend):
+    locations = attachment_locations(reference, include_legend=include_legend)
+    label = ('附件：' + reference['filename'] if reference.get('source_kind') == 'attachment'
+        else '知识库：' + reference['knowledge_base_name'] + '；文档：' + reference['document_name'])
+    rendered = f'[{reference["ref_no"]}] {label}\n' + reference['actual_text'] + locations
+    strips = reference.get('retrieval_strips', [])
+    if strips:
+        rendered += '\n\n本片段检索重点（均为上方原文子串）\n' + '\n'.join(
+            text for text in strips if text in reference['actual_text'])
+    return rendered, bool(locations)
+
+
 def render_evidence(references):
     parts, legend_added = [], False
     for reference in references:
-        locations = attachment_locations(reference, include_legend=not legend_added)
-        legend_added = legend_added or bool(locations)
-        label = ('附件：' + reference['filename'] if reference.get('source_kind') == 'attachment'
-            else '知识库：' + reference['knowledge_base_name'] + '；文档：' + reference['document_name'])
-        parts.append('[' + str(reference['ref_no']) + '] ' + label + chr(10) + reference['actual_text'] + locations)
-        strips = reference.get('retrieval_strips', [])
-        if strips:
-            parts.append('本片段检索重点（均为上方原文子串）' + chr(10) + chr(10).join(
-                text for text in strips if text in reference['actual_text']))
-    return (chr(10)*2).join(parts)
-
-
-def prompt_budget_bytes(messages):
-    from app.integrations.models.chat_budget import logical_messages
-    logical = logical_messages(messages)
-    # Preserve the existing template allowance, but never undercount JSON escapes
-    # used by bounded admission (tables, quotes and backslashes can expand).
-    return max(len(json.dumps(logical, ensure_ascii=False).encode('utf-8')),
-        sum(conservative_tokens(item['content']) + 64 for item in logical))
+        rendered, located = _render_reference(reference, include_legend=not legend_added)
+        parts.append(rendered)
+        legend_added = legend_added or located
+    return '\n\n'.join(parts)
 
 
 def joint_budget(references, history, query, settings, *, mode, notices=(), clock=None, summary=None,
-                 reserved_bytes=0):
+                 reserved_cost=0):
     """Fit whole KB revisions and exact attachment spans without source quotas.
 
-    ``reserved_bytes`` accounts for optional context compiled outside this
-    helper (currently private memory).  It is a conservative UTF-8 byte reserve
-    and never lets the caller exceed the model's context ceiling.
+    ``reserved_cost`` accounts for optional context compiled outside this
+    helper (currently private memory).
     """
-    from app.modules.qa.attachment_context import relevance
+    from app.integrations.models.chat_budget import prompt_cost, text_cost, tokenizer_context_available
     history = list(history)
+    original_history = list(history)
     def cost(refs):
-        return prompt_budget_bytes(prompt(query, history, refs, mode=mode, notices=notices, clock=clock, summary=summary))
-    ceiling = settings.qa_model_context_tokens - settings.qa_output_max_tokens - settings.qa_safety_tokens - max(0, int(reserved_bytes or 0))
-    while history and cost([]) >= ceiling:
+        return prompt_cost(settings, prompt(query, history, refs, mode=mode, notices=notices, clock=clock, summary=summary))
+    ceiling = settings.qa_model_context_tokens - settings.qa_output_max_tokens - settings.qa_safety_tokens - max(0, int(reserved_cost or 0))
+    incremental = tokenizer_context_available(settings)
+    base_cost = cost([])
+    while history and base_cost >= ceiling:
         history.pop(0)
-    if cost([]) >= ceiling:
+        base_cost = cost([])
+    if base_cost >= ceiling:
         raise QAFailure('question_budget_exceeded', '问题超出上下文预算，请缩短问题后重试。')
     # The caller has already established the retrieval/rerank order. Budgeting
     # may remove a reference, but it must not silently replace that order with
     # lexical overlap from the original question.
     ordered = list(references)
-    selected, skipped = [], []
-    for ref in ordered:
+    selected, selected_positions, skipped = [], [], []
+    fixed_margin = settings.qa_tokenizer_margin_tokens if incremental else 0
+    evidence_cost = 0
+    legend_added = False
+    for position, ref in enumerate(ordered):
         candidate = {**ref, 'ref_no': len(selected)+1,
                      'selection_reason': ref.get('selection_reason', 'ranked_evidence')}
-        if (conservative_tokens(render_evidence(selected + [candidate])) > settings.qa_evidence_max_tokens
-                or cost(selected + [candidate]) > ceiling):
-            skipped.append({**ref, 'reason': 'context_budget', 'message': '本轮上下文预算不足，未采用此片段。',
-                            'selection_reason': 'budget_excluded'})
+        if incremental:
+            rendered, located = _render_reference(candidate, include_legend=not legend_added)
+            delta = text_cost(settings, ('\n\n' if selected else '') + rendered, include_fixed_margin=False)
+            next_cost = evidence_cost + delta
+            over = (next_cost + fixed_margin > settings.qa_evidence_max_tokens
+                or base_cost + next_cost > ceiling)
+        else:
+            over = (text_cost(settings, render_evidence(selected + [candidate])) > settings.qa_evidence_max_tokens
+                or cost(selected + [candidate]) > ceiling)
+        if over:
+            skipped.append((position, ref))
         else:
             selected.append(candidate)
-    return selected, history, skipped
+            selected_positions.append(position)
+            if incremental:
+                evidence_cost = next_cost
+                legend_added = legend_added or located
+    if incremental:
+        # Token merges at fragment boundaries may differ from the standalone estimates.
+        while selected and (text_cost(settings, render_evidence(selected)) > settings.qa_evidence_max_tokens
+                or cost(selected) > ceiling):
+            position = selected_positions.pop()
+            skipped.append((position, ordered[position]))
+            selected.pop()
+        if not tokenizer_context_available(settings):
+            return joint_budget(ordered, original_history, query, settings, mode=mode, notices=notices,
+                clock=clock, summary=summary, reserved_cost=reserved_cost)
+    return selected, history, [
+        {**ref, 'reason': 'context_budget', 'message': '本轮上下文预算不足，未采用此片段。', 'selection_reason': 'budget_excluded'}
+        for _, ref in sorted(skipped)]
