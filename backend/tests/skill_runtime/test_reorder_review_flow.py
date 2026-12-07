@@ -66,17 +66,17 @@ def flow(world, tmp_path, monkeypatch, demo_hub):
     client = world[0]
     sid = client.post('/api/v1/sessions', json={}).json()['id']
 
-    def submit(question, model, **overrides):
+    def submit(question, model, *, expected_state='succeeded', **overrides):
         payload = dict(request_id=str(uuid4()), skill_id=skill_id, skill_selection='default',
             question=question, knowledge_base_ids=[world[3]]) | overrides
-        return finish(client.post(f'/api/v1/sessions/{sid}/questions', json=payload), model)
+        return finish(client.post(f'/api/v1/sessions/{sid}/questions', json=payload), model, expected_state=expected_state)
 
-    def finish(response, model):
+    def finish(response, model, *, expected_state='succeeded'):
         assert response.status_code == 202, response.text
         rid = response.json()['assistant_message']['id']
         asyncio.run(execute(world, rid, model, search), loop_factory=asyncio.SelectorEventLoop)
         message = client.get('/api/v1/runs/' + rid).json()
-        assert message['run_state'] == 'succeeded', message
+        assert message['run_state'] == expected_state, message
         return message
 
     return client, submit, finish, calls
@@ -302,21 +302,22 @@ def test_quantity_reply_checks_latest_result_skill_and_dock(flow, demo_hub, worl
 
 
 def test_explicit_plain_consult_does_not_reopen_ended_reorder(flow, demo_hub):
-    from qa_routing.planning_fixtures import concept
-
     class PlainModel(FakeModels):
+        planned = False
+
         async def invoke(self, messages, **kwargs):
-            proposal = concept()
-            proposal['tasks'][0].update(action='converse', target='回应普通问题',
-                standalone_question='按 300 件通过', constraints=[], input_refs=[])
-            return json.dumps(proposal)
+            message = messages[1]
+            self.planned = 'schema' in json.loads(message['content'] if isinstance(message, dict) else message.content)
+            return '{"version":1,"tasks":[]}'
 
     task_id = select_sofa(flow, demo_hub)
     client, submit, _, calls = flow
     before = client.get(f'/api/v1/skill-tasks/{task_id}').json()
     call_count = len(calls)
-    answer = submit('按 300 件通过', PlainModel(), skill_selection='explicit',
-        skill_id=None, knowledge_base_ids=[])
+    model = PlainModel()
+    answer = submit('按 300 件通过', model, skill_selection='explicit',
+        skill_id=None, knowledge_base_ids=[], expected_state='failed')
+    assert model.planned and answer['error']['code'] == 'plan_invalid'
     assert not answer['execution_context'].get('skill')
     assert not answer['execution_context'].get('skill_pending_turn')
     assert not answer['result_context'].get('skill_task')
