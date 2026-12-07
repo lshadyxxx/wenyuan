@@ -72,6 +72,8 @@ $env:PYTHONPATH='.'
 214 passed, 23 skipped, 1 warning in 657.26s (0:10:57)
 ```
 
+以上两项测试结果对应 `8ffe695`。
+
 `git diff --exit-code 252463b -- contracts/openapi.json frontend` 无输出，退出码为 0。与本轮基线相比新增 5 项通过，跳过数仍为 23。
 
 ## 真实服务验证

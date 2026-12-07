@@ -316,6 +316,7 @@ RO-2603 的 Amazon 毛利率 7.75% 低于 10%，但 Amazon 不是判定平台，
 | `skill_runtime/verify.py` | 新增结论与关键数量的标签核对（下节） |
 | `skill_runtime/graph.py` | 撰写提示补充一行翻单口径；verify 通过后加只读声明前缀 |
 | `skill_runtime/routing.py` | 解释旧结果时补充 `reorder-review-v1` 的公式说明 |
+| `qa/service.py` | 改量回复续接本会话最近一次已结束的翻单任务 |
 | `compose.yaml`、`.env.example`、示例 README | 新增 `demo-hub` 服务及接入说明 |
 
 ### 来源绑定（strict-v1）
