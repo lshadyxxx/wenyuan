@@ -333,3 +333,380 @@ SOFA-M3 命中 2 条待终审翻单（另 1 条 RO-2606 状态为「翻单成功
 - missing_requirements —。
 - 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.fac_get_quotes (ran)`、`E5 demo-hub.fin_get_reorder_accounting (ran)`、`E6 demo-hub.pur_get_contract_batches (ran)`、`E7 demo-hub.fin_get_fx_rate (ran)`、`B1 kb.search (ran)`、`E8 demo-hub.fin_get_fx_rate (ran)`、`C1 calc.reorder_review (ran)`。
 - 答案摘录 —。
+
+## 2026-12-07 1M 窗口与 tokenizer 复验
+
+被测提交 `80b3c24`，`deepseek-flash`，本机真实 Docker 服务。`api` 与 `worker` 运行 `QA_MODEL_CONTEXT_TOKENS=1048576`、`QA_CHAT_BUDGET_ADMISSION=tokenizer`。沿用 `demo-hub` 和「翻单终审 SOP（演示）」`d621e08f-2b55-4a45-8d77-b4d243eecf69`，通过管理员 HTTP API 提问、选单并读取终态。S1、S3、S4、S5 每次新建会话，S2 在取得完整 S1 的会话中回复。
+
+### 场景结论
+
+| 场景 | 验收结果 | 黄金值与实际观察 |
+| --- | --- | --- |
+| S1 SOFA-M3 选单 | 通过，第 3 次 | 3 次均列出 RO-2601、RO-2602。第 1 次因汇率方向进入澄清，第 2 次缺少计算器输出。第 3 次选择 RO-2601 后 `complete`、`approve`、计算 396 件、决策 400 件、392000.00 CNY、批次 4。 |
+| S2 同会话改量 | 部分通过，3 次 | 均在取得完整 S1 的会话发送「按 300 件通过」。前两次沿用同一任务并持久化 `approved_quantity=300`。第 1 次缺汇率、规则来源和计算，第 2 次没有有效工具或知识库结果，第 3 次 `plan_invalid`。未取得 `decision_quantity=300`、`decision_quantity_source=approved`。 |
+| S3 STOOL-F2 | 通过，第 2 次 | 第 1 次查 CNY→USD、CNY→CNY 后没有有效汇率及计算。第 2 次 `complete`、`reject`，计算器给出 Temu 的 `negative_profit` 和 `price_below_purchase`，答案建议驳回。 |
+| S4 DESK-L1 缺报价 | 通过，第 1 次 | `partial`，明确 RO-2605 报价为空，缺汇率和终审计算，未给终审建议。正文另称批次应为 2，该表述未取得计算结果。 |
+| S5 RO-2602（可选） | 未通过，3 次 | 3 次均为 `partial`，均曾请求 CNY→USD。第 1、3 次取得 USD→CNY 后询问是否取倒数，第 2 次重复查 CNY→USD 且结果为空。未取得 `manual_review`、`quantity_variance_high` 或 269.23%。 |
+
+运行均未以 `chat_context_budget_exceeded` 结束。部分结果、汇率查询方向、参数与答复中的偏差按业务验收记录。[准入对照与逐调用偏差](../tokenizer-budget/README.md)
+
+### 每次运行记录
+
+等待选择的 `partial` 是中间状态。`—` 表示字段未保存或无内容。工具步骤 `ran` 表示调用成功返回；报价或汇率仍可能为空。
+
+#### S1-1-select
+
+- Run ID `852b1e2c-400c-4102-96e2-f532b712eea2`，会话 `da4f02a4-3b64-450c-a2b3-d4b30db7c883`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `d15acc91-33d2-42e7-9484-20c5ab4ba105`，状态 `waiting`，verify.passed `false`，repairs `0`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：demo-hub.wms_get_stock_turnover、缺少有效工具结果：demo-hub.scm_get_replenish_params、缺少有效工具结果：demo-hub.fac_get_quotes、缺少有效工具结果：demo-hub.fin_get_reorder_accounting、缺少有效工具结果：demo-hub.fin_get_fx_rate、缺少有效工具结果：demo-hub.pur_get_contract_batches、缺少有效工具结果：calc.reorder_review、缺少业务规则知识库来源、正文来源校验尚未通过、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`。
+- 候选 `RO-2601`、`RO-2602`。
+
+答案摘录
+
+```text
+SOFA-M3 命中两条“待终审”翻单记录，请选择要评估的一条（RO-2606 为“翻单成功”状态，不在终审范围）。
+```
+
+#### S1-1-reply
+
+- Run ID `807655ad-8119-4968-927f-38b6cd6b05d0`，会话 `da4f02a4-3b64-450c-a2b3-d4b30db7c883`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `d15acc91-33d2-42e7-9484-20c5ab4ba105`，状态 `waiting`，verify.passed `false`，repairs `0`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：calc.reorder_review、正文来源校验尚未通过、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.pur_get_contract_batches (ran)`、`E5 demo-hub.fac_get_quotes (ran)`、`E6 demo-hub.fin_get_reorder_accounting (ran)`、`B1 kb.search (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) CNY→USD`、`E8 demo-hub.fin_get_fx_rate (ran) USD→CNY`。
+
+答案摘录
+
+```text
+汇率工具直接查询 CNY→USD 返回空记录（E7），仅查到反向 USD→CNY = 7.20（E8）。SOP 规定源币种为核算币种(CNY)、目标币种为报价币种(USD)。请确认如何处理汇率，再继续终审核算？
+```
+
+#### S1-2-select
+
+- Run ID `92891c2d-99b9-4b1a-bcc2-39a4a1931c7d`，会话 `00ac6ee2-9b6e-4bbe-9e27-036cf066e9d1`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `5e929015-4d62-4e0f-9ead-b08c3aa14fab`，状态 `waiting`，verify.passed `false`，repairs `0`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：demo-hub.wms_get_stock_turnover、缺少有效工具结果：demo-hub.scm_get_replenish_params、缺少有效工具结果：demo-hub.fac_get_quotes、缺少有效工具结果：demo-hub.fin_get_reorder_accounting、缺少有效工具结果：demo-hub.fin_get_fx_rate、缺少有效工具结果：demo-hub.pur_get_contract_batches、缺少有效工具结果：calc.reorder_review、缺少业务规则知识库来源、正文来源校验尚未通过、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`。
+- 候选 `RO-2601`、`RO-2602`。
+
+答案摘录
+
+```text
+SOFA-M3 命中两条待终审翻单，请选择要评估的一条（RO-2606 状态为「翻单成功」，不在终审范围内）。
+```
+
+#### S1-2-reply
+
+- Run ID `c2703ed5-d4f0-4462-9e3f-5d94e6049c22`，会话 `00ac6ee2-9b6e-4bbe-9e27-036cf066e9d1`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `5e929015-4d62-4e0f-9ead-b08c3aa14fab`，状态 `ended`，verify.passed `true`，repairs `1`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：calc.reorder_review、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.pur_get_contract_batches (ran)`、`E5 demo-hub.fac_get_quotes (ran)`、`E6 demo-hub.fin_get_reorder_accounting (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) CNY→USD`、`B1 kb.search (ran)`、`E8 demo-hub.fin_get_fx_rate (ran) CNY→USD`、`E9 demo-hub.fin_get_fx_rate (ran) USD→CNY`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+本次为部分结果，尚未满足完整业务结论条件。
+
+## 翻单终审报告（演示数据）
+
+**状态：部分完成。** 已核实 RO-2601 的待终审状态、库存周转、补货参数、合同批次、工厂报价与分平台毛利核算；**缺少 `calc.reorder_review` 受控计算结果**，因此终审数量、数量差异、结论与风险等级均**未计算**，本报告只交付已核实子集，不构成可下单结论。
+
+**数据截至时间：** 2026-12-06T00:00:00+08:00（[E1] [E2] [E3] [E4] [E5] [E6] [E9]）
+
+---
+
+### 1. 翻单记录（RO-2601）
+
+| 项目 | 内容 | 来源 |
+|---|---|---|
+| SKU | SOFA-M3-GRY 三人位布艺沙发（灰） | [E1] |
+| 状态 | 8 待终审 | [E1] |
+…
+```
+
+#### S1-3-select
+
+- Run ID `3377fa16-1207-48bf-8b31-e68903510b7f`，会话 `83ee114e-d3f0-4e5c-87f0-0d200bc73cad`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `0b386dc2-401b-4bd1-a0c5-5b6f9dd2779e`，状态 `waiting`，verify.passed `false`，repairs `0`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：demo-hub.wms_get_stock_turnover、缺少有效工具结果：demo-hub.scm_get_replenish_params、缺少有效工具结果：demo-hub.fac_get_quotes、缺少有效工具结果：demo-hub.fin_get_reorder_accounting、缺少有效工具结果：demo-hub.fin_get_fx_rate、缺少有效工具结果：demo-hub.pur_get_contract_batches、缺少有效工具结果：calc.reorder_review、缺少业务规则知识库来源、正文来源校验尚未通过、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`。
+- 候选 `RO-2601`、`RO-2602`。
+
+答案摘录
+
+```text
+SOFA-M3 有 2 条待终审翻单记录（另有 1 条 RO-2606 为“翻单成功”状态，不在终审范围）。请选择本次要评估的翻单：
+```
+
+#### S1-3-reply
+
+- Run ID `342b7379-53ca-4429-82cc-5830bba1d5b7`，会话 `83ee114e-d3f0-4e5c-87f0-0d200bc73cad`。
+- 运行 `succeeded`，错误码 `—`，completion `complete`，verdict `approve`。
+- 任务 `0b386dc2-401b-4bd1-a0c5-5b6f9dd2779e`，状态 `ended`，verify.passed `true`，repairs `0`，removed_sentences `0`。
+- missing_requirements —。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.pur_get_contract_batches (ran)`、`E5 demo-hub.fac_get_quotes (ran)`、`E6 demo-hub.fin_get_reorder_accounting (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) USD→CNY`、`B1 kb.search (ran)`、`C1 calc.reorder_review (ran)`。
+- 计算输出 `computed_quantity=396`，`decision_quantity=400`，来源 `material_control`，数量差异 `1.01%`。
+- 合同行采购金额 `392000.00 CNY`，批次 `4`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+结果状态：完整（按本次已声明口径）。
+
+# 翻单终审报告（演示数据）
+
+**结论：建议通过（approve）；判定平台：Amazon（最低毛利平台）。** 数据截至 2026-12-06，终审计算基准日 2026-12-07。[C1] [1]
+
+## 一、候选翻单与状态
+
+| 翻单号 | SKU | 名称 | 状态 | 数量 | 平台 | 供应商 | 来源 |
+|---|---|---|---|---|---|---|---|
+| RO-2601 | SOFA-M3-GRY | 三人位布艺沙发（灰） | 待终审（8） | 450 | Amazon、Wayfair | [演示供应商] | [E1] |
+| RO-2602 | SOFA-M3-BEI | 三人位布艺沙发（米） | 待终审（8） | 1200 | Amazon | [演示供应商] | [E1] |
+…
+```
+
+#### S3-1
+
+- Run ID `6b70ee88-a388-4169-97ac-6ebd4fef4d0c`，会话 `f6592090-ea0a-4733-b27e-aaa6d26b6e78`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `bb738784-79f5-4588-a14e-429dc560c0d1`，状态 `ended`，verify.passed `true`，repairs `0`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：demo-hub.fin_get_fx_rate、缺少有效工具结果：calc.reorder_review、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.fac_get_quotes (ran)`、`E5 demo-hub.fin_get_reorder_accounting (ran)`、`E6 demo-hub.pur_get_contract_batches (ran)`、`B1 kb.search (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) CNY→USD`、`E8 demo-hub.fin_get_fx_rate (ran) CNY→CNY`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+本次为部分结果，尚未满足完整业务结论条件。
+
+## STOOL-F2 翻单终审评估（演示数据，部分完成）
+
+**数据截至：2026-12-06T00:00:00+08:00；评估时间：2026-12-07**
+
+### 1. 翻单现状
+| 项目 | 内容 |
+|---|---|
+| 翻单号 | RO-2603 [E1] |
+| SKU | STOOL-F2-WHT（折叠收纳凳）[E1] |
+| 平台 | Amazon、Temu [E1] |
+| 状态 | 待终审（状态码 8）[E1] |
+| 用户拟通过数量 | 800 [E1] |
+| 物控建议数量 | 480 [E1] |
+| 供应商 | [演示供应商] [E1] |
+
+### 2. 数量与周转
+| 项目 | 数值 | 来源 |
+|---|---|---|
+| 在库库存 | 200 | [E2] |
+…
+```
+
+#### S3-2
+
+- Run ID `1054b93d-de2d-4e1c-b69e-573d0fd35d03`，会话 `1bb24f2b-7f35-478d-9ca2-3c87d768c25c`。
+- 运行 `succeeded`，错误码 `—`，completion `complete`，verdict `reject`。
+- 任务 `7dbe26d7-2fc5-423c-9060-8786a701e723`，状态 `ended`，verify.passed `true`，repairs `0`，removed_sentences `0`。
+- missing_requirements —。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.pur_get_contract_batches (ran)`、`E5 demo-hub.fac_get_quotes (ran)`、`E6 demo-hub.fin_get_reorder_accounting (ran)`、`B1 kb.search (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) CNY→USD`、`E8 demo-hub.fin_get_fx_rate (ran) USD→CNY`、`C1 calc.reorder_review (ran)`。
+- 计算输出 `computed_quantity=476`，`decision_quantity=480`，来源 `material_control`，数量差异 `0.84%`。
+- 合同行采购金额 `56640.00 CNY`，批次 `3`。
+- 风险 `negative_profit / Temu`、`price_below_purchase / Temu`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+结果状态：完整（按本次已声明口径）。
+
+# STOOL-F2 翻单终审评估（演示数据）
+
+**数据截至时间**：2026-12-06T00:00:00+08:00（数据均为演示数据）；本次计算的评估基准日为 2026-12-07，判断基于该日 [C1]。
+
+## 一、终审建议
+
+**建议驳回（reject）**，判定风险平台：**Temu** [C1]。
+
+风险项（来自 calc.reorder_review）[C1]：
+- `negative_profit`：Temu 平台毛利为负
+- `price_below_purchase`：Temu 平台预估售价低于采购价换算金额
+
+毛利数据由中台核算提供 [E6]，经计算步骤 [C1] 按平台口径换算后用于判定。
+
+## 二、数量与来源
+
+| 项目 | 数值 | 来源 |
+|---|---|---|
+…
+```
+
+#### S4-1
+
+- Run ID `08632171-8533-4168-8162-f4a56febb46d`，会话 `61dd5b10-e40f-4ded-821e-d20ed28ca7bc`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `3759faaa-e8d7-4003-822d-473456c6afa9`，状态 `ended`，verify.passed `true`，repairs `0`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：demo-hub.fac_get_quotes、缺少有效工具结果：demo-hub.fin_get_fx_rate、缺少有效工具结果：calc.reorder_review、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.pur_get_contract_batches (ran)`、`E5 demo-hub.fac_get_quotes (ran)`、`E6 demo-hub.fin_get_reorder_accounting (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) CNY→USD`、`B1 kb.search (ran)`、`E8 demo-hub.fin_get_fx_rate (ran) CNY→CNY`、`E9 demo-hub.fin_get_fx_rate (ran) USD→USD`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+本次为部分结果，尚未满足完整业务结论条件。
+
+## DESK-L1 翻单终审报告（部分）
+
+**状态：部分完成。演示数据；数据截至 2026-12-06T00:00:00+08:00。**
+
+无法给出终审结论：本轮缺少 `calc.reorder_review` 的有效计算结果和有效报价数据，因此不能判定建议、风险或终审数量。以下只交付已核实子集。
+
+### 一、翻单与状态
+- 翻单 RO-2605，款号 DESK-L1，SKU DESK-L1-BLK，平台 Amazon，数量 300，物控建议 260，供应商 [演示供应商]，状态 8 待终审 [E1]。
+- 状态为待终审，具备进入终审的条件 [1]。
+
+### 二、库存与补货时效（计算未执行）
+- 在库 40，在途 0，未交 0，近 7 天日均 2.1，近 30 天日均 2.5 [E2]。
+…
+```
+
+#### S5-1
+
+- Run ID `6df1f873-e180-40d9-857e-758a46239f14`，会话 `16442011-13cc-479d-b5cf-6a05d6694330`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `b1ecdd5d-81e3-48dd-b73e-1b3d03b523e9`，状态 `waiting`，verify.passed `false`，repairs `0`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：calc.reorder_review、正文来源校验尚未通过、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.fac_get_quotes (ran)`、`E5 demo-hub.fin_get_reorder_accounting (ran)`、`E6 demo-hub.pur_get_contract_batches (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) CNY→USD`、`B1 kb.search (ran)`、`E8 demo-hub.fin_get_fx_rate (ran) USD→CNY`。
+
+答案摘录
+
+```text
+核算币种 CNY → 报价币种 USD 的汇率查询无记录（[E7] 返回空）。同数据集仅存在反向 USD→CNY = 7.20（[E8]）。SOP 要求以核算币种为源币种、报价币种为目标币种取汇率。是否允许我改用反向汇率的倒数（1/7.20 ≈ 0.138889）作为 CNY→USD 换算率继续评估？
+```
+
+#### S5-2
+
+- Run ID `6879a5a5-f4a2-474b-ac02-8f2b86fb450f`，会话 `bef59efa-4123-403b-8721-07fc69050955`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `f9d1b657-b0d1-455d-a010-37a5df0adef4`，状态 `ended`，verify.passed `true`，repairs `0`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：demo-hub.fin_get_fx_rate、缺少有效工具结果：calc.reorder_review、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.pur_get_contract_batches (ran)`、`E5 demo-hub.fac_get_quotes (ran)`、`E6 demo-hub.fin_get_reorder_accounting (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) CNY→USD`、`B1 kb.search (ran)`、`E8 demo-hub.fin_get_fx_rate (ran) CNY→USD`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+本次为部分结果，尚未满足完整业务结论条件。
+
+# 翻单终审报告（部分交付 · 演示数据）
+
+**状态：部分完成。** 已完成翻单查询、库存周转、补货参数、合同批次、工厂报价、中台核算与知识库规则检索；**关键缺口：`calc.reorder_review` 计算未产出结果，且 `fin_get_fx_rate` 返回空记录，故终审结论、终审数量、合同行预览均无法给出**，本报告仅交付已核实的部分。数据截至 2026-12-06（北京时间），所有业务数据为演示数据。
+
+## 1. 终审建议与判定平台
+
+…
+```
+
+#### S5-3
+
+- Run ID `4941c8e3-9697-4750-b561-d3d338a804f0`，会话 `5a40ed00-d6ad-4053-b30f-d8df4d75feaa`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `9e57fc9a-c760-49a5-ad4b-1f45582a554c`，状态 `waiting`，verify.passed `false`，repairs `0`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：calc.reorder_review、正文来源校验尚未通过、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.pur_get_contract_batches (ran)`、`E5 demo-hub.fac_get_quotes (ran)`、`E6 demo-hub.fin_get_reorder_accounting (ran)`、`B1 kb.search (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) CNY→USD`、`E8 demo-hub.fin_get_fx_rate (ran) USD→CNY`。
+
+答案摘录
+
+```text
+RO-2602 的核算币种为 CNY（工厂报价 1010.00 CNY），报价/毛利币种为 USD（预估售价 469.99 USD）。直接查询 CNY→USD 汇率返回空记录，仅有反向 USD→CNY = 7.20 [E8]。是否采用 1/7.20 ≈ 0.138889 作为 CNY→USD 汇率继续核算？
+```
+
+#### S2-1
+
+- Run ID `9d563034-9060-4ad1-8ca3-8b39c660ef83`，会话 `83ee114e-d3f0-4e5c-87f0-0d200bc73cad`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `0b386dc2-401b-4bd1-a0c5-5b6f9dd2779e`，状态 `ended`，verify.passed `true`，repairs `0`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：demo-hub.fin_get_fx_rate、缺少有效工具结果：calc.reorder_review、缺少业务规则知识库来源、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.pur_get_contract_batches (ran)`、`E5 demo-hub.fac_get_quotes (ran)`、`E6 demo-hub.fin_get_reorder_accounting (ran)`。
+- 任务记录 `approved_quantity=300`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+本次为部分结果，尚未满足完整业务结论条件。
+
+# 翻单终审报告（部分核实）
+
+## 1. 状态与截至时间
+
+本报告为部分核实结果，缺少终审计算与业务规则来源，无法给出“按 300 件通过”的终审结论。以下数据均为演示数据，数据截至 2026-12-06。
+
+## 2. 终审建议与判定平台
+
+无法出具终审建议：缺少 calc.reorder_review 输出，不能自行改判或换算。翻单 RO-2601（SOFA-M3-GRY，三人位布艺沙发（灰））当前状态为“待终审”，数量 450，供应商 [演示供应商]，平台 Amazon、Wayfair [E1]。
+
+## 3. 数量核对（仅列已取得数据，未计算建议量）
+
+| 项目 | 数值 | 来源 |
+|---|---|---|
+| 申请数量 | 450 | [E1] |
+| 系统建议数量 | 400 | [E1] |
+…
+```
+
+#### S2-2
+
+- Run ID `f9ba42d5-471c-47f7-9d1d-524c63e0dc83`，会话 `83ee114e-d3f0-4e5c-87f0-0d200bc73cad`。
+- 运行 `succeeded`，错误码 `—`，completion `blocked`，verdict `—`。
+- 任务 `0b386dc2-401b-4bd1-a0c5-5b6f9dd2779e`，状态 `ended`，verify.passed `true`，repairs `1`，removed_sentences `1`。
+- missing_requirements 缺少有效工具结果：demo-hub.pur_list_reorders、缺少有效工具结果：demo-hub.wms_get_stock_turnover、缺少有效工具结果：demo-hub.scm_get_replenish_params、缺少有效工具结果：demo-hub.fac_get_quotes、缺少有效工具结果：demo-hub.fin_get_reorder_accounting、缺少有效工具结果：demo-hub.fin_get_fx_rate、缺少有效工具结果：demo-hub.pur_get_contract_batches、缺少有效工具结果：calc.reorder_review、缺少业务规则知识库来源、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 —。
+- 任务记录 `approved_quantity=300`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+本次为部分结果，尚未满足完整业务结论条件。
+
+受阻：本轮未取得任何有效工具结果或知识库来源，无法生成翻单终审结论，也无法就「按 300 件通过」给出判定。
+
+**数据截至时间**：无可用数据时点。
+
+**缺口**
+- 缺少有效工具结果：demo-hub.pur_list_reorders、demo-hub.wms_get_stock_turnover、demo-hub.scm_get_replenish_params、demo-hub.fac_get_quotes、demo-hub.fin_get_reorder_accounting、demo-hub.fin_get_fx_rate、demo-hub.pur_get_contract_batches、calc.reorder_review。
+- 缺少业务规则知识库来源。
+- 缺少有效计算结果。
+
+**已核实部分**：无。
+…
+```
+
+#### S2-3
+
+- Run ID `75478f26-e973-4799-b82d-4de7779bced0`，会话 `83ee114e-d3f0-4e5c-87f0-0d200bc73cad`。
+- 运行 `failed`，错误码 `plan_invalid`，completion `—`，verdict `—`。
+- 任务 `—`，状态 `—`，verify.passed `—`，repairs `—`，removed_sentences `—`。
+- missing_requirements —。
+- 工具步骤 —。
+
+答案摘录
+
+```text
+—
+```
