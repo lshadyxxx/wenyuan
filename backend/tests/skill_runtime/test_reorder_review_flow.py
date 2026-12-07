@@ -1,7 +1,7 @@
 import asyncio
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 import json
-from uuid import uuid4
+from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 from langchain_core.messages import AIMessage
@@ -10,11 +10,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.modules.capabilities.models import CapabilityEntry
+from app.modules.conversations.models import QASession
+from app.modules.qa.service import REORDER_QUANTITY_REPLY
 from app.modules.skill_runtime.mcp_client import McpConnections
+from app.modules.skill_runtime.models import SkillTask
 from skill_runtime.test_demo_hub_mcp import demo_hub
 from skill_runtime.test_reorder_review_bindings import ROOT, calc_args, reorder_calls
 from support.indexing import Embedding, Store, run, world
-from support.qa import confirmed, execute
+from support.qa import FakeModels, confirmed, execute
 from support.skill_tasks import TaskModel
 
 DISCLAIMER = '当前能力仅提供终审建议，不执行审批、驳回或生成合同。'
@@ -235,11 +238,67 @@ def test_reorder_revision_can_recalculate_after_prior_model_rounds(flow, demo_hu
     assert trace(message)['completion']['outcome'] == 'complete', trace(message)['completion']
     assert calculation(message)['outputs']['decision_quantity'] == 300
     with Session(world[2]) as db:
-        from app.modules.skill_runtime.models import SkillTask
-        from uuid import UUID
         runtime = db.get(SkillTask, UUID(task_id)).runtime
         assert len({entry['run_id'] for entry in runtime['model_dispatches']}) == 3
         assert runtime['tool_calls'] > len(lookups)
+
+
+@pytest.mark.parametrize('reply,matched', [
+    ('按 300 件通过', True),
+    ('拟通过数量：300 件', True),
+    ('拟通过数量 300', True),
+    ('终审数量改为 300', True),
+    ('300 件', True),
+    ('按 300 件评估', True),
+    ('按 300 件重新评估', True),
+    ('300 件是什么意思', False),
+    ('RO-2601 按 300 件通过吗', False),
+    ('按 300 件驳回', False),
+])
+def test_reorder_quantity_reply_requires_the_whole_message(reply, matched):
+    assert bool(REORDER_QUANTITY_REPLY.fullmatch(reply)) is matched
+
+
+@pytest.mark.parametrize('guard', ['newer_answer', 'same_skill', 'different_skill', 'archived'])
+def test_quantity_reply_checks_latest_result_skill_and_dock(flow, demo_hub, world, guard):
+    task_id = select_sofa(flow, demo_hub)
+    client, submit, _, _ = flow
+    with Session(world[2]) as db:
+        task = db.get(SkillTask, UUID(task_id))
+        skill_id, session_id = str(task.skill_id), task.session_id
+        other = db.scalar(select(CapabilityEntry).where(CapabilityEntry.name == 'new-product-profit'))
+        other_id = str(other.id)
+        if guard == 'different_skill':
+            for name in other.manifest['tools']:
+                db.add(CapabilityEntry(id=uuid4(), source='mcp', name=name, server_id=name.split('.', 1)[0],
+                    access='read', status='registered', manifest={'inputSchema': {'type': 'object'}}))
+            db.commit()
+    if guard == 'newer_answer':
+        plain = submit('你好', FakeModels(), skill_id=None, skill_selection='explicit', knowledge_base_ids=[])
+        assert plain['result_context'].get('skill_task') is None
+    if guard == 'archived':
+        with Session(world[2]) as db, db.begin():
+            task = db.get(SkillTask, UUID(task_id))
+            task.dock_hidden_at = datetime.now(UTC)
+            assert db.get(QASession, session_id).last_request_state['skill_task_id'] == task_id
+
+    if guard == 'different_skill':
+        run = submit('按 300 件通过', TaskModel(patch={'price': 300}),
+            skill_selection='explicit', skill_id=other_id)
+        selected = run['result_context']['skill_task']
+        assert selected['skill_id'] == other_id and selected['id'] != task_id
+    else:
+        is_revision = guard == 'same_skill'
+        model = ReorderModel({'approved_quantity': 300}, [], intent='update' if is_revision else 'start')
+        run = submit('拟通过数量：300 件', model, skill_id=skill_id,
+            skill_selection='explicit' if is_revision else 'default')
+        selected = run['result_context']['skill_task']
+        assert (selected['id'] == task_id) is is_revision
+        assert selected['parameters']['approved_quantity'] == 300
+        if is_revision:
+            assert selected['parameters']['reorder_keyword'] == 'RO-2601'
+    if guard != 'same_skill':
+        assert client.get(f'/api/v1/skill-tasks/{task_id}').json()['parameters'] == {'reorder_keyword': 'RO-2601'}
 
 
 def test_connection_failure_reports_gap_without_business_numbers(flow, monkeypatch):

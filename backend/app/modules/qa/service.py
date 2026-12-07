@@ -19,8 +19,9 @@ from app.modules.qa.planning_context import (PLANNING_KEYS, continuation_payload
 ACTIVE = ('queued', 'running', 'stopping')
 TERMINAL = ('succeeded', 'failed', 'cancelled', 'interrupted')
 REORDER_QUANTITY_REPLY = re.compile(
-    r'(?:请\s*)?(?:按|改按|改为|改成|调整为|(?:终审数量|拟通过数量)\s*(?:改为|改成|调整为|为)\s*[：:]?)'
-    r'\s*[1-9][0-9]*\s*件\s*(?:通过|重新评估|重算)?[。！!]?')
+    r'(?:请\s*)?(?:(?:终审数量|拟通过数量)\s*(?:改为|改成|调整为|为)?\s*[：:]?\s*'
+    r'[1-9][0-9]*(?:\s*件)?|(?:(?:按|改按|改为|改成|调整为)\s*)?[1-9][0-9]*\s*件)'
+    r'\s*(?:通过|重新评估|评估|重算)?[。！!]?')
 
 
 def config_hash(settings, mode='knowledge_base'):
@@ -100,11 +101,11 @@ async def question(db, sid, payload, settings):
     request_skill_id = skill_id
     reorder_turn = None
     selected_task_id = (session.last_request_state or {}).get('skill_task_id')
-    if (payload.skill_turn is None and continuation is None and payload.skill_selection == 'default'
+    from app.modules.skill_runtime.contracts import SkillTurn
+    if (payload.skill_turn is None and continuation is None and (payload.skill_selection == 'default' or skill_id is not None)
             and not payload.attachment_ids and selected_task_id and REORDER_QUANTITY_REPLY.fullmatch(payload.question.strip())):
         from app.modules.capabilities.models import CapabilityEntry
         from app.modules.skill_runtime.models import SkillTask
-        from app.modules.skill_runtime.contracts import SkillTurn
         candidate = await db.scalar(select(SkillTask).join(CapabilityEntry).where(
             SkillTask.id == UUID(selected_task_id), SkillTask.session_id == sid,
             SkillTask.principal_id == session.principal_id, CapabilityEntry.name == 'reorder-final-review',
@@ -156,7 +157,6 @@ async def question(db, sid, payload, settings):
         raise ApiError(409, 'qa_continuation_not_enabled', '当前流程尚未启用续问关联。')
     await validate_continuation(db, sid, continuation)
     turn = payload.skill_turn or reorder_turn
-    from app.modules.skill_runtime.contracts import SkillTurn
     if turn is None and payload.clarification_of:
         previous = await db.get(Message, payload.clarification_of)
         identity = (previous.execution_context or {}).get('skill_task') if previous else None
