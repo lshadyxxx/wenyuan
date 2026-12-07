@@ -221,6 +221,27 @@ def test_chat_revision_recalculates_selected_reorder(flow, demo_hub):
     assert result['outputs']['decision_quantity_source'] == 'approved'
 
 
+def test_reorder_revision_can_recalculate_after_prior_model_rounds(flow, demo_hub, world):
+    world[4].skill_max_steps = 8
+    task_id = select_sofa(flow, demo_hub, attempt_historical=True)
+    _, submit, _, _ = flow
+    lookups = run_calls('RO-2601', 'SOFA-M3-GRY').tool_calls
+    lookup_rounds = [AIMessage(content='', tool_calls=lookups[i:i + 2]) for i in range(0, len(lookups), 2)]
+    args = calc_args(demo_hub, 'RO-2601', 'SOFA-M3-GRY') | {'approved_quantity': 300}
+    message = submit('按 300 件通过', ReorderModel({'approved_quantity': 300}, [
+        *lookup_rounds, batch(('calc__reorder_review', args))],
+        'RO-2601 建议通过。终审数量 300 件。[E1][C1]', intent='update'), skill_id=None)
+    assert message['result_context']['skill_task']['id'] == task_id
+    assert trace(message)['completion']['outcome'] == 'complete', trace(message)['completion']
+    assert calculation(message)['outputs']['decision_quantity'] == 300
+    with Session(world[2]) as db:
+        from app.modules.skill_runtime.models import SkillTask
+        from uuid import UUID
+        runtime = db.get(SkillTask, UUID(task_id)).runtime
+        assert len({entry['run_id'] for entry in runtime['model_dispatches']}) == 3
+        assert runtime['tool_calls'] > len(lookups)
+
+
 def test_connection_failure_reports_gap_without_business_numbers(flow, monkeypatch):
     _, submit, _, _ = flow
 

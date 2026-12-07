@@ -151,6 +151,8 @@ async def reserve_turn(db, task, turn, run_id, *, charge_intent=True):
         raise ApiError(409, 'skill_model_budget_exhausted', '累计模型调用预算已耗尽；当前任务和待处理表单保留。')
     expected = task.version
     previous_run_id = task.last_run_id
+    restart_reorder_rounds = (task.status == 'ended' and turn.action in ('auto', 'continue')
+        and (await db.get(CapabilityEntry, task.skill_id)).name == 'reorder-final-review')
     result = await db.execute(update(SkillTask).where(SkillTask.id == task.id, SkillTask.version == expected)
         .values(version=expected + 1, status='running', ended_at=None, last_run_id=run_id, updated_at=now())
         .execution_options(synchronize_session=False))
@@ -164,6 +166,10 @@ async def reserve_turn(db, task, turn, run_id, *, charge_intent=True):
         raise ApiError(409,'legacy_model_budget_unknown','旧任务缺少完整模型调用记录，请保留历史并明确新建任务。')
     task.runtime = {**task.runtime, 'model_dispatches':[*task.runtime.get('model_dispatches', []),
         *(row for row in prior_dispatches if row['id'] not in known)]}
+    if restart_reorder_rounds:
+        # A delivered evaluation starts a fresh tool conversation. Keep the
+        # task-wide dispatch, tool-attempt and activity balances across revisions.
+        task.runtime = {**task.runtime, 'model_rounds': 0}
     if (task.runtime or {}).get('refresh_required'):
         task.runtime = {**task.runtime,'refresh_revision':task.runtime.get('refresh_revision',0)+1,
             'refresh_required':False,'confirm_refresh':True,'resume_run_id':None,
