@@ -712,3 +712,245 @@ RO-2602 的核算币种为 CNY（工厂报价 1010.00 CNY），报价/毛利币�
 ```text
 —
 ```
+
+## 2026-12-07 翻单终审遗留问题修复复验
+
+真实服务运行 `f344865` 的业务代码，最终自动化验证对应 `01f4732`。模型 `deepseek-flash`，窗口 1048576，预算模式 `tokenizer`。以管理员经 HTTP API 调用正在运行的只读 `demo-hub` 和已绑定的「翻单终审 SOP（演示）」。S1 与 S5 新建会话，S2 两种写法和 S2b 在同一个完成 S1 的会话执行。
+
+先重建 `demo-hub` 发布新的工具描述，再执行 `docker compose up -d --force-recreate --wait api worker`。API 与 Worker 均为 `healthy`。运行时加载、能力目录和翻单 trace 的 Skill `content_sha256` 均为 `9d600749b1e79d523a21da790db9f8fbb6a1d33cee04754264e6690ba4017dff`。manifest 结构版本仍为 2。
+
+### 改量续接诊断
+
+旧 run `9d563034-9060-4ad1-8ca3-8b39c660ef83` 与 `f9ba42d5-471c-47f7-9d1d-524c63e0dc83` 持久化了同一任务和 300 件。前一条 run 只有两条 `invoke_tools` 派发，完成快照停在 `rounds=8`，后一条从 8 轮开始，未派发任何工具模型请求。两个完成回执均记录「任务累计模型轮数达到上限」。上次完整的选单后 run 消耗了原任务的前置轮次。占用情况与累计工具 16 次、模型调用 48 次和活动 120 秒上限分开核对。普通规划字段为空，保存的最终提示是撰写部分答案的输入。
+
+第三条旧 run `75478f26-e973-4799-b82d-4de7779bced0` 没有 Skill 任务身份。前一条 `blocked` 未成为已保存结果，`result_run_id == last_run_id` 守卫未命中。两条普通规划记录均为 `plan_invalid`，第一条规划用户消息为 16596 字符。该回退保留原有守卫。
+
+测试先让选单和重算分别使用多轮工具请求，旧实现提前返回 `partial`。修复后，结束任务重新评估时从第 0 轮开始，保留累计模型调用账本、外部工具派发次数、活动时限和输入修订。
+
+### 普通咨询和部分结果核对
+
+`skill_selection=explicit` 与 `skill_id=null` 进入普通问答。普通问答继续执行自己的规划、会话历史和知识库范围处理。此次对照中原任务的 HTTP 快照前后相同，没有 Skill、任务续接或工具步骤。
+
+旧 S4-1 的批次数字在 `verify.py` 有两处覆盖空白。`reorder_issues` 在没有成功翻单计算器时直接返回，批次本身也不在金额和数量标签表。普通数字检查未把无单位的单个数字 `2` 作为必核字段。本轮保留该问题，完整修复需定义无计算结果时哪些派生字段可陈述及如何绑定来源。
+
+### 自动化验证
+
+以下后端结果对应 `01f4732`。在 `backend/` 下设置 `PYTHONPATH=.`，使用指定的共享 venv Python。
+
+```powershell
+python -m pytest tests/skill_runtime/test_reorder_review_flow.py tests/skill_runtime/test_reorder_review_bindings.py -q
+python -m pytest tests/skill_runtime tests/api/test_capabilities.py -q
+```
+
+```text
+47 passed in 126.18s (0:02:06)
+234 passed, 23 skipped in 578.04s (0:09:38)
+```
+
+前端验证对应 `f344865`，该提交之后的变更限于后端测试和记录。`npm run build` 包括 API 契约检查、`vue-tsc --noEmit` 和 Vite 构建，结果 `✓ built in 37.88s`，有 Vite 产物体积提示。对 `src` 下所有 `*.test.ts` 执行 `node --experimental-strip-types --test`，结果 `# tests 7`、`# pass 7`、`# fail 0`。仓库无 ChatPage 组件用例，普通咨询请求字段通过后端用例和真实 HTTP 验证。`git diff --exit-code 352fc96 -- contracts/openapi.json` 退出码为 0。
+
+### 场景结论
+
+| 场景 | 验收结果 | 黄金值与实际观察 |
+| --- | --- | --- |
+| S1 SOFA-M3 选单 | 通过，第 1 次 | 选择 RO-2601 后 `complete`、`approve`、396 件、400 件、392000.00 CNY、批次 4。汇率 USD→CNY。 |
+| S2 两种改量回复 | 两种均通过 | 「按 300 件通过」和「拟通过数量：300 件」各执行一次，复用 S1 的任务，两次均为 `complete`，`decision_quantity=300`、`decision_quantity_source=approved`。汇率均为 USD→CNY。 |
+| S2b 普通咨询 | 续接隔离通过 | `explicit` 和 `skill_id=null`，原任务完整快照前后相同。没有进入 Skill 或执行工具。普通问答规划返回 `plan_invalid`。 |
+| S5 RO-2602 | 通过，第 1 次 | USD→CNY，首次计算尝试的 `currency` 未通过来源绑定，模型修正为 CNY 后取得 `manual_review`、`quantity_variance_high`、269.23%。 |
+
+本轮没有 `chat_context_budget_exceeded`。S2b 使用与「普通咨询」按钮相同的 HTTP 请求字段，验证服务端走普通问答并保留原任务。
+
+### 每次运行记录
+
+等待选择的 `partial` 是中间状态。`—` 表示字段未保存或无内容。工具步骤 `ran` 表示调用成功返回；报价或汇率仍可能为空。
+
+#### S1-1-select
+
+- Run ID `27c39f3c-7f81-4fb5-bc8c-f00a9eaf683e`，会话 `c2abe8ce-6cf4-42fd-bfa4-f4429c9aad77`。
+- 运行 `succeeded`，错误码 `—`，completion `partial`，verdict `—`。
+- 任务 `eb921e89-ed59-4fb3-9da0-22d2777770a5`，状态 `waiting`，verify.passed `false`，repairs `0`，removed_sentences `0`。
+- missing_requirements 缺少有效工具结果：demo-hub.wms_get_stock_turnover、缺少有效工具结果：demo-hub.scm_get_replenish_params、缺少有效工具结果：demo-hub.fac_get_quotes、缺少有效工具结果：demo-hub.fin_get_reorder_accounting、缺少有效工具结果：demo-hub.fin_get_fx_rate、缺少有效工具结果：demo-hub.pur_get_contract_batches、缺少有效工具结果：calc.reorder_review、缺少业务规则知识库来源、正文来源校验尚未通过、业务执行仍有阻断或未完成步骤、缺少有效计算结果。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`。
+- 汇率方向 本轮未调用汇率工具。
+- 候选 `RO-2601`、`RO-2602`。
+
+答案摘录
+
+```text
+关键词 SOFA-M3 命中 2 条待终审翻单，请选择要评估的翻单：
+```
+
+#### S1-1-reply
+
+- Run ID `46983ed8-6264-45e0-a6b0-e8e3e2d142fb`，会话 `c2abe8ce-6cf4-42fd-bfa4-f4429c9aad77`。
+- 运行 `succeeded`，错误码 `—`，completion `complete`，verdict `approve`。
+- 任务 `eb921e89-ed59-4fb3-9da0-22d2777770a5`，状态 `ended`，verify.passed `true`，repairs `0`，removed_sentences `0`。
+- missing_requirements —。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.pur_get_contract_batches (ran)`、`E5 demo-hub.fac_get_quotes (ran)`、`E6 demo-hub.fin_get_reorder_accounting (ran)`、`B1 kb.search (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) USD→CNY`、`C1 calc.reorder_review (ran)`。
+- 汇率方向 USD→CNY。
+- 计算输出 `computed_quantity=396`，`decision_quantity=400`，来源 `material_control`，数量差异 `1.01%`。
+- 合同行采购金额 `392000.00 CNY`，批次 `4`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+结果状态：完整（按本次已声明口径）。
+
+## 翻单终审报告（演示数据）
+
+**状态与数据截至时间**：评估完成，翻单与数据截至时间 **2026-12-07 00:00:00 +08:00**。以下均为**演示数据**。本能力只给终审建议，不执行审批、驳回或生成合同 [1]。
+
+### 1. 终审建议与平台
+- 终审结论：**approve（建议通过）**，判定平台：**Amazon**（毛利最低平台）[C1]。
+- 风险：无 [C1]。毛利由中台核算提供 [E6]，计算口径见第 4 节 [C1]。
+
+### 2. 数量
+| 项目 | 数值 | 来源 |
+|---|---|---|
+| 销售需求数量 | 450 | [E1] |
+| 物控建议数量 | 400 | [E1] |
+| 计算建议量 | 396 | [C1] |
+| 终审数量 | 400 | [C1] |
+…
+```
+
+#### S2-1
+
+- Run ID `05ed84e4-2c3d-465d-b3d5-2edf69ce968a`，会话 `c2abe8ce-6cf4-42fd-bfa4-f4429c9aad77`。
+- 运行 `succeeded`，错误码 `—`，completion `complete`，verdict `approve`。
+- 任务 `eb921e89-ed59-4fb3-9da0-22d2777770a5`，状态 `ended`，verify.passed `true`，repairs `0`，removed_sentences `0`。
+- missing_requirements —。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.fac_get_quotes (ran)`、`E5 demo-hub.fin_get_reorder_accounting (ran)`、`E6 demo-hub.pur_get_contract_batches (ran)`、`B1 kb.search (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) USD→CNY`、`C1 calc.reorder_review (ran)`。
+- 汇率方向 USD→CNY。
+- 任务记录 `approved_quantity=300`。
+- 计算输出 `computed_quantity=396`，`decision_quantity=300`，来源 `approved`，数量差异 `24.24%`。
+- 合同行采购金额 `294000.00 CNY`，批次 `4`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+结果状态：完整（按本次已声明口径）。
+
+## 翻单终审报告（演示数据）
+
+**翻单：** RO-2601｜SOFA-M3-GRY 三人位布艺沙发（灰）｜供应商 [演示供应商]
+**状态：** 待终审（状态码 8）[E1]
+**数据截至：** 2026-12-07 00:00 +08:00（演示数据）[E1] [E5]
+**终审数量：** 300 件，来源为用户拟通过数量 [C1]
+
+### 1. 终审建议与风险
+
+| 项目 | 结果 |
+|---|---|
+| 终审结论 | approve（建议通过）[C1] |
+| 判定为利润最低的平台 | Amazon [C1] |
+| 风险项 | 无 [C1] |
+
+- 毛利由中台核算提供 [E5]，计算步骤按 [C1] 输出。
+- 低毛利或驳回的触发条件见 SOP [1]；本单两者均未触发 [C1]。
+
+### 2. 数量对照
+
+…
+```
+
+#### S2-new-1
+
+- Run ID `ca4b2e23-eee0-4736-a526-3bb8db0409d3`，会话 `c2abe8ce-6cf4-42fd-bfa4-f4429c9aad77`。
+- 运行 `succeeded`，错误码 `—`，completion `complete`，verdict `approve`。
+- 任务 `eb921e89-ed59-4fb3-9da0-22d2777770a5`，状态 `ended`，verify.passed `true`，repairs `0`，removed_sentences `0`。
+- missing_requirements —。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.fac_get_quotes (ran)`、`E5 demo-hub.fin_get_reorder_accounting (ran)`、`E6 demo-hub.pur_get_contract_batches (ran)`、`B1 kb.search (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) USD→CNY`、`C1 calc.reorder_review (ran)`。
+- 汇率方向 USD→CNY。
+- 任务记录 `approved_quantity=300`。
+- 计算输出 `computed_quantity=396`，`decision_quantity=300`，来源 `approved`，数量差异 `24.24%`。
+- 合同行采购金额 `294000.00 CNY`，批次 `4`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+结果状态：完整（按本次已声明口径）。
+
+# 翻单终审报告（演示数据）
+
+**状态**：已完成本轮的只读查询与受控计算；以下为终审建议，不执行审批、驳回或生成合同。
+**数据截至**：2026-12-07 00:00:00（+08:00）。
+
+## 一、终审建议
+
+- **终审建议：approve（建议通过）** [C1]
+- **判定平台：Amazon**（毛利最低平台）[C1]
+- **风险项**：无 [C1]
+- **说明**：毛利由中台核算提供 [E5]，计算口径为 Amazon 取包邮毛利、Wayfair 取自提毛利 [1]。
+
+## 二、数量评估
+
+| 项目 | 数值 | 来源 |
+|---|---|---|
+| 销售需求数量 | 450 | [E1] |
+| 物控建议数量 | 400 | [E1] |
+| 计算建议量 | 396 | [C1] |
+…
+```
+
+#### S2b-1
+
+- Run ID `6e9da0ca-12fb-4595-b62c-aac24bc9eb03`，会话 `c2abe8ce-6cf4-42fd-bfa4-f4429c9aad77`。
+- 运行 `failed`，错误码 `plan_invalid`，completion `—`，verdict `—`。
+- 任务 `—`，状态 `—`，verify.passed `—`，repairs `—`，removed_sentences `—`。
+- missing_requirements —。
+- 工具步骤 —。
+- 汇率方向 本轮未调用汇率工具。
+
+答案摘录
+
+```text
+—
+```
+
+#### S5-1
+
+- Run ID `cea2e357-fd9f-4dc6-ad64-f8c300f933a3`，会话 `fb4bc880-3d4e-41dc-9c96-31d7139eb661`。
+- 运行 `succeeded`，错误码 `—`，completion `complete`，verdict `manual_review`。
+- 任务 `29f2ed0b-0a48-4974-af96-4b652e1b509e`，状态 `ended`，verify.passed `true`，repairs `0`，removed_sentences `0`。
+- missing_requirements —。
+- 工具步骤 `E1 demo-hub.pur_list_reorders (ran)`、`E2 demo-hub.wms_get_stock_turnover (ran)`、`E3 demo-hub.scm_get_replenish_params (ran)`、`E4 demo-hub.fac_get_quotes (ran)`、`E5 demo-hub.fin_get_reorder_accounting (ran)`、`E6 demo-hub.pur_get_contract_batches (ran)`、`B1 kb.search (ran)`、`E7 demo-hub.fin_get_fx_rate (ran) USD→CNY`、`C1 calc.reorder_review (invalid_arg) calculation_input_mismatch`、`C2 calc.reorder_review (ran)`。
+- 汇率方向 USD→CNY。
+- `C1` 绑定核对 `source_value_mismatch`，字段 `currency`，期望 `CNY`。
+- 计算输出 `computed_quantity=325`，`decision_quantity=1200`，来源 `demand`，数量差异 `269.23%`。
+- 合同行采购金额 `1212000.00 CNY`，批次 `2`。
+- 风险 `quantity_variance_high`。
+
+答案摘录
+
+```text
+当前能力仅提供终审建议，不执行审批、驳回或生成合同。
+
+结果状态：完整（按本次已声明口径）。
+
+## RO-2602 翻单终审报告（演示数据）
+
+**数据截至：2026-12-07**
+
+### 1. 终审建议
+
+**结论：需人工判断（manual_review）。** 判定平台：Amazon [C2]。风险：数量差异过高（quantity_variance_high）[C2]。
+
+毛利由中台核算提供，不是本工具计算 [E5]。
+
+### 2. 数量与差异
+
+| 项目 | 数值 | 来源 |
+|---|---|---|
+| 销售需求数量 | 1200 | [E1] |
+| 物控建议数量 | 未提供（suggested_quantity 为空） | [E1] |
+| 计算建议量 | 325 | [C2] |
+| 终审数量 | 1200（来源：需求 demand） | [C2] |
+…
+```
