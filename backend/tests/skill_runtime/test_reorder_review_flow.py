@@ -302,11 +302,20 @@ def test_quantity_reply_checks_latest_result_skill_and_dock(flow, demo_hub, worl
 
 
 def test_explicit_plain_consult_does_not_reopen_ended_reorder(flow, demo_hub):
+    from qa_routing.planning_fixtures import concept
+
+    class PlainModel(FakeModels):
+        async def invoke(self, messages, **kwargs):
+            proposal = concept()
+            proposal['tasks'][0].update(action='converse', target='回应普通问题',
+                standalone_question='按 300 件通过', constraints=[], input_refs=[])
+            return json.dumps(proposal)
+
     task_id = select_sofa(flow, demo_hub)
     client, submit, _, calls = flow
     before = client.get(f'/api/v1/skill-tasks/{task_id}').json()
     call_count = len(calls)
-    answer = submit('按 300 件通过', FakeModels(), skill_selection='explicit',
+    answer = submit('按 300 件通过', PlainModel(), skill_selection='explicit',
         skill_id=None, knowledge_base_ids=[])
     assert not answer['execution_context'].get('skill')
     assert not answer['execution_context'].get('skill_pending_turn')
