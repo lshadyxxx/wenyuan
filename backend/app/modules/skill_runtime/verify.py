@@ -160,8 +160,12 @@ def reorder_issues(answer, steps):
         cited = [calculations[key] for key in REFERENCE.findall(line) if key in calculations]
         outputs = cited[-1] if cited else latest
         clean = REFERENCE.sub('', line).replace('**', '').replace('`', '')
+        manual_review = outputs.get('verdict') == 'manual_review'
         for label, verdict in REORDER_VERDICTS.items():
-            if outputs.get('verdict') != verdict and re.search(r'(?<!不)' + re.escape(label), clean):
+            mentions = list(re.finditer(re.escape(label), clean))
+            negations = [clean[:match.start()].rstrip().endswith('不') for match in mentions]
+            if ((outputs.get('verdict') != verdict and any(not negated for negated in negations))
+                    or (manual_review and any(negations) and '需人工判断' not in clean)):
                 issues.append({'code': 'verdict_mismatch', 'value': label, 'expected': outputs.get('verdict')})
         for label, field in REORDER_LABELS.items():
             pattern = (re.escape(label) + r'(?:天数|件数|比例)?\s*(?:为|是|约为|约|等于)?\s*[：:=|]?\s*'

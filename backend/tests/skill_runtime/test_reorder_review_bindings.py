@@ -150,6 +150,10 @@ def test_verifies_reorder_verdict_and_label_values(evidence):
     ('approve', '建议驳回。', ['建议驳回']),
     ('reject', '建议通过。', ['建议通过']),
     ('reject', '不建议通过。结论：建议通过。', ['建议通过']),
+    ('manual_review', '不建议通过。', ['建议通过']),
+    ('manual_review', '不 建议通过。', ['建议通过']),
+    ('manual_review', '不建议驳回，需人工判断。', []),
+    ('manual_review', '不建议通过。\n需人工判断。', ['建议通过']),
 ])
 def test_reorder_verdict_matches_affirmative_labels(evidence, verdict, answer, expected):
     args, inputs, steps, references = evidence
