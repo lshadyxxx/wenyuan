@@ -40,6 +40,10 @@ def test_demo_hub_protocol_and_read_only_tools(demo_hub):
                         ('pur_get_contract_batches', {'sku': 'UNKNOWN'}),
                     ]
                     assert {tool.name for tool in tools} == {name for name, _ in calls}
+                    fx = next(tool for tool in tools if tool.name == 'fin_get_fx_rate')
+                    assert 'from_currency 取 fin_get_reorder_accounting' in fx.description
+                    assert 'to_currency 取 fac_get_quotes' in fx.description
+                    assert 'USD→CNY' in fx.description
                     for tool in tools:
                         assert tool.title and tool.description
                         annotations = tool.annotations.model_dump(by_alias=True)

@@ -75,7 +75,10 @@ def fin_get_reorder_accounting(reorder_id: str) -> DemoPayload:
     return pack(rows, 'reorder_accounting', 'record_id')
 
 
-@server.tool(annotations=READ, structured_output=True, title='查询换算汇率', description='按核算币种和报价币种查询换算汇率。')
+@server.tool(annotations=READ, structured_output=True, title='查询换算汇率', description=(
+    'from_currency 取 fin_get_reorder_accounting 返回的平台售价币种 currency；'
+    'to_currency 取 fac_get_quotes 返回的工厂报价币种 currency。演示数据为 USD→CNY。'
+    '该方向无记录时返回空，列为缺口，禁止自行取倒数。'))
 def fin_get_fx_rate(from_currency: str, to_currency: str) -> DemoPayload:
     rows = records('SELECT * FROM fx WHERE from_currency=? AND to_currency=?', (from_currency, to_currency))
     return pack(rows, 'fx_rate', 'from_currency')

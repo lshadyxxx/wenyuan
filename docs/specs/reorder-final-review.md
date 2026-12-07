@@ -180,7 +180,7 @@ manifest_version: 2
    - 多条待终审记录：单独调用 `user__request` 发起 select。候选 id 用 `reorder_id`，source_ref 用该工具步骤编号。
    - 只有一条：直接继续。
 2. 按选定翻单的 SKU 查询库存周转、补货参数和合同批次，按 `reorder_id` 查询报价和核算。
-3. 用核算币种和报价币种查询汇率。
+3. 以 `fin_get_reorder_accounting` 返回的 `currency`（平台售价币种）为 `from_currency`，以 `fac_get_quotes` 返回的 `currency`（工厂报价币种）为 `to_currency`。演示数据为 USD→CNY。该方向无汇率时列为缺口，禁止自行取倒数。
 4. 检索翻单终审 SOP，取得数量差异阈值和低毛利阈值。
 5. 把原始字段原样交给 `calc.reorder_review`。`approved_quantity` 仅在用户给出时传入。
    - 缺报价、缺核算或缺规则时不调用计算器，交付已核实部分并列出缺口。
