@@ -301,6 +301,20 @@ def test_quantity_reply_checks_latest_result_skill_and_dock(flow, demo_hub, worl
         assert client.get(f'/api/v1/skill-tasks/{task_id}').json()['parameters'] == {'reorder_keyword': 'RO-2601'}
 
 
+def test_explicit_plain_consult_does_not_reopen_ended_reorder(flow, demo_hub):
+    task_id = select_sofa(flow, demo_hub)
+    client, submit, _, calls = flow
+    before = client.get(f'/api/v1/skill-tasks/{task_id}').json()
+    call_count = len(calls)
+    answer = submit('按 300 件通过', FakeModels(), skill_selection='explicit',
+        skill_id=None, knowledge_base_ids=[])
+    assert not answer['execution_context'].get('skill')
+    assert not answer['execution_context'].get('skill_pending_turn')
+    assert not answer['result_context'].get('skill_task')
+    assert client.get(f'/api/v1/skill-tasks/{task_id}').json() == before
+    assert len(calls) == call_count
+
+
 def test_connection_failure_reports_gap_without_business_numbers(flow, monkeypatch):
     _, submit, _, _ = flow
 

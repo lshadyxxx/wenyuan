@@ -1082,9 +1082,11 @@ async function send() {
       task_id: activeSkillTask.value.id, expected_version: activeSkillTask.value.version,
       action: skillSelection.value === 'explicit' && !skillId.value ? 'exit' as const : 'auto' as const,
     } : null
-    const skillKey = JSON.stringify([skillId.value, skillSelection.value, taskTurn])
+    const requestedSkillId = plainConsult.value ? null : skillId.value || null
+    const requestedSkillSelection = plainConsult.value ? 'explicit' : skillSelection.value
+    const skillKey = JSON.stringify([requestedSkillId, requestedSkillSelection, taskTurn])
     if (!pending || pending.skill !== skillKey || pending.question !== text || pending.kb !== key || pending.attachments !== attachmentKey || pending.session !== sid || pending.continuation !== originKey) pending = { id: crypto.randomUUID(), question: text, kb: key, attachments: attachmentKey, session: sid, continuation: originKey, skill: skillKey }
-    const result = await askQuestion(sid, pending.id, text, selectedKb, selectedAttachments, origin || {}, {}, skillId.value || null, taskTurn, skillSelection.value)
+    const result = await askQuestion(sid, pending.id, text, selectedKb, selectedAttachments, origin || {}, {}, requestedSkillId, taskTurn, requestedSkillSelection)
     if (version !== epoch) return
     for (const item of [result.user_message, result.assistant_message]) mergeMessage(item)
     skillSelection.value = 'default'
