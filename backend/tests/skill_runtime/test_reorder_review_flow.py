@@ -186,12 +186,17 @@ def test_select_pending_reorder_then_resume(flow, demo_hub):
     select_sofa(flow, demo_hub, attempt_historical=True)
 
 
-def test_waiting_reorder_can_save_partial_result_after_tool_allowance_is_used(flow, world):
+@pytest.mark.parametrize('action', ['select', 'confirm'])
+def test_waiting_reorder_can_save_partial_result_after_tool_allowance_is_used(flow, world, action):
     client, submit, finish, calls = flow
-    initial = submit('评估 SOFA-M3 的翻单', ReorderModel({'reorder_keyword': 'SOFA-M3'}, [
-        batch(('demo_hub__pur_list_reorders', {'keyword': 'SOFA-M3'})),
-        batch(('user__request', dict(kind='select', question='请选择翻单', field='reorder_keyword',
-            options=[dict(id=value, label=value, source_ref='E1') for value in ('RO-2601', 'RO-2602')])))]))
+    interaction = dict(kind=action, question='请确认翻单')
+    if action == 'select':
+        interaction.update(field='reorder_keyword', options=[dict(id=value, label=value, source_ref='E1')
+            for value in ('RO-2601', 'RO-2602')])
+    keyword = 'SOFA-M3' if action == 'select' else 'RO-2601'
+    initial = submit(f'评估 {keyword} 的翻单', ReorderModel({'reorder_keyword': keyword}, [
+        batch(('demo_hub__pur_list_reorders', {'keyword': keyword})),
+        batch(('user__request', interaction))]))
     task = initial['result_context']['skill_task']
     assert task['status'] == 'waiting'
     with Session(world[2]) as db, db.begin():
@@ -199,8 +204,11 @@ def test_waiting_reorder_can_save_partial_result_after_tool_allowance_is_used(fl
         row.runtime = {**row.runtime, 'tool_calls': row.runtime['limits']['tool_calls']}
     model = ReorderModel({}, [batch(('demo_hub__wms_get_stock_turnover', {'sku': 'SOFA-M3-GRY'}))],
         '已有翻单记录。[E1]')
-    response = client.post(f"/api/v1/skill-tasks/{task['id']}/respond", json=dict(request_id=str(uuid4()),
-        expected_version=task['version'], interaction_id=task['interaction']['id'], action='select', option_id='RO-2601'))
+    reply = dict(request_id=str(uuid4()), expected_version=task['version'],
+        interaction_id=task['interaction']['id'], action=action)
+    if action == 'select':
+        reply['option_id'] = 'RO-2601'
+    response = client.post(f"/api/v1/skill-tasks/{task['id']}/respond", json=reply)
     result = finish(response, model)
     assert trace(result)['completion']['outcome'] == 'partial'
     assert '本翻单任务的累计额度已用完（工具调用次数）' in result['content']
