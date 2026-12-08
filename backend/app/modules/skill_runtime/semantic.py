@@ -15,6 +15,7 @@ from app.modules.conversations.models import QASession
 from app.modules.skill_runtime import tasks
 from app.modules.skill_runtime.contracts import SkillTurn
 from app.modules.skill_runtime.loader import load_package
+from app.modules.skill_runtime.errors import exhausted_task_budget, task_budget_message
 
 INTENTS = {'start', 'continue', 'update', 'consult', 'field_help', 'greet',
            'explain', 'challenge', 'unrelated', 'unclear', 'new', 'switch', 'close'}
@@ -128,16 +129,15 @@ async def prepare(execution, state):
                 run=await execution.locked(db)
                 known={row['id'] for row in current.runtime.get('model_dispatches',[])}
                 incoming=[row for row in run.execution_context.get('model_dispatches',[]) if row['id'] not in known]
-                limit=current.runtime.get('model_call_limit')
-                exhausted=limit is not None and len(known)+len(incoming)>limit
-            if exhausted:
+                code = exhausted_task_budget(current.runtime, extra_model_calls=len(incoming))
+            if code:
                 async with execution.factory() as db, db.begin():
                     current = await tasks.get_task(db, task.id)
                     await db.refresh(current, with_for_update=True)
                     if current.version == (pending or {}).get('expected_version') and current.status == 'ready':
                         await tasks.end_task(db, current, outcome='blocked')
                         view = await tasks.task_view(db, current)
-                return await answer(execution,'累计模型调用预算已耗尽。当前任务、输入和待处理表单已保留；暂停或转接不会重置额度。',view,clarify=True)
+                return await answer(execution, task_budget_message(code, entry.name, current.parameters), view, clarify=True)
         async with execution.factory() as db, db.begin():
             run = await execution.locked(db)
             session = await db.get(QASession, run.session_id, with_for_update=True)

@@ -171,6 +171,10 @@ async def question(db, sid, payload, settings):
     if turn:
         turn = await skill_tasks.chat_reply(db, turn, payload.question)
         task = await skill_tasks.validate_turn(db, session, turn)
+        if reorder_turn is not None:
+            from app.modules.skill_runtime.errors import exhausted_task_budget, task_budget_message
+            if code := exhausted_task_budget(task.runtime):
+                raise ApiError(409, code, task_budget_message(code, entry.name, task.parameters))
         skill_context={**skill_context,'content_sha256':task.skill_sha256}
     if skill_usage:
         # Help is a separate answer. Keep the pending task and its reply valid.

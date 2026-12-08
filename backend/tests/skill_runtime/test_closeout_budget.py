@@ -25,6 +25,8 @@ def test_all_business_model_stages_share_budget_after_transfer(world,tmp_path):
     assert message['run_state']=='succeeded', message['error']
     assert message['turn_context']['skill_trace']['completion']['outcome']=='blocked'
     assert message['result_context']['task_results'][0]['error']['code']=='skill_model_budget_exhausted'
+    assert '当前任务的累计额度已用完（模型调用次数）' in message['content']
+    assert '请重新发起评估，原任务和历史结果保留' in message['content']
     with Session(world[2]) as db:
         row=db.get(SkillTask,UUID(task['id']))
         assert len(row.runtime['model_dispatches'])==3

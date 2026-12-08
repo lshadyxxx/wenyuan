@@ -325,6 +325,117 @@ def test_explicit_plain_consult_does_not_reopen_ended_reorder(flow, demo_hub):
     assert len(calls) == call_count
 
 
+def task_budget_snapshot(world, task_id):
+    with Session(world[2]) as db:
+        task = db.get(SkillTask, UUID(task_id))
+        return task.runtime, task.status, task.version, task.last_run_id, task.result_run_id
+
+
+@pytest.mark.parametrize(('resource', 'code'), [
+    ('model', 'skill_model_budget_exhausted'),
+    ('tools', 'tool_budget_exhausted'),
+    ('active', 'skill_active_budget_exhausted'),
+])
+def test_exhausted_reorder_rejects_quantity_reply_and_preserves_task(flow, demo_hub, world, resource, code):
+    task_id = select_sofa(flow, demo_hub)
+    client, submit, _, _ = flow
+    with Session(world[2]) as db, db.begin():
+        task = db.get(SkillTask, UUID(task_id))
+        session_id, skill_id = str(task.session_id), str(task.skill_id)
+        state = dict(task.runtime)
+        if resource == 'model':
+            state['model_call_limit'] = len(state['model_dispatches'])
+        elif resource == 'tools':
+            state['limits'] = {**state['limits'], 'tool_calls': state['tool_calls']}
+        else:
+            state['active_seconds'] = state['limits']['active_seconds']
+        task.runtime = state
+    before = task_budget_snapshot(world, task_id)
+    result_url = f'/api/v1/runs/{before[-1]}'
+    result_before = client.get(result_url).json()
+    response = client.post(f'/api/v1/sessions/{session_id}/questions', json=dict(
+        request_id=str(uuid4()), question='按 300 件通过', skill_selection='default'))
+    assert response.status_code == 409, response.text
+    assert response.json()['code'] == code
+    assert '本翻单任务的累计额度已用完' in response.json()['message']
+    assert '请重新发送「评估 RO-2601 翻单」' in response.json()['message']
+    assert task_budget_snapshot(world, task_id) == before
+
+    # A fresh original request with the default selector and the selected Skill.
+    if resource == 'model':
+        settings = world[4]
+        settings.skill_max_tool_calls = 24
+        settings.skill_max_model_calls = 60
+        settings.skill_total_timeout_seconds = 190
+        fresh = submit('评估 SOFA-M3 的翻单', ReorderModel({'reorder_keyword': 'SOFA-M3'}, [
+            batch(('demo_hub__pur_list_reorders', {'keyword': 'SOFA-M3'}))]), skill_id=skill_id)
+        fresh_id = fresh['result_context']['skill_task']['id']
+        assert fresh_id != task_id
+        fresh_runtime = task_budget_snapshot(world, fresh_id)[0]
+        assert fresh_runtime['limits'] == dict(tool_calls=24, model_rounds=settings.skill_max_steps, active_seconds=190)
+        assert fresh_runtime['model_call_limit'] == 60
+        assert task_budget_snapshot(world, task_id) == before
+        assert client.get(result_url).json() == result_before
+
+
+def test_reorder_quantity_reply_reports_exhausted_tool_allowance(flow, demo_hub, world):
+    task_id = select_sofa(flow, demo_hub)
+    _, submit, _, _ = flow
+    with Session(world[2]) as db, db.begin():
+        task = db.get(SkillTask, UUID(task_id))
+        limit = task.runtime['tool_calls'] + 1
+        task.runtime = {**task.runtime, 'limits': {**task.runtime['limits'], 'tool_calls': limit}}
+    args = calc_args(demo_hub, 'RO-2601', 'SOFA-M3-GRY') | {'approved_quantity': 300}
+    model = ReorderModel({'approved_quantity': 300}, [run_calls('RO-2601', 'SOFA-M3-GRY'),
+        batch(('calc__reorder_review', args))], '翻单记录已查到。[E1]', intent='update')
+    run = submit('按 300 件通过', model, skill_id=None)
+    assert trace(run)['completion']['outcome'] == 'partial'
+    assert '本翻单任务的累计额度已用完' in run['content']
+    assert '请重新发送' in run['content'] and '历史结果保留' in run['content']
+    assert task_budget_snapshot(world, task_id)[0]['tool_calls'] == limit
+    assert model.tool_rounds == 1
+
+
+@pytest.mark.parametrize('cumulative', [True, False])
+def test_reorder_revision_distinguishes_task_time_from_run_timeout(flow, demo_hub, world, monkeypatch, cumulative):
+    import time
+    from types import SimpleNamespace
+    from app.modules.skill_runtime import graph, operations
+
+    task_id = select_sofa(flow, demo_hub)
+    _, submit, _, _ = flow
+    clock = SimpleNamespace(offset=0)
+    monkeypatch.setattr(graph, 'time', SimpleNamespace(monotonic=lambda: time.monotonic() + clock.offset))
+    invoke = operations.invoke
+
+    async def use_remaining_time(runtime, tool, args, **kwargs):
+        result = await invoke(runtime, tool, args, **kwargs)
+        if cumulative:
+            clock.offset = runtime.limits['active_seconds'] - runtime.active_base + 1
+        return result
+
+    monkeypatch.setattr(operations, 'invoke', use_remaining_time)
+
+    class Model(ReorderModel):
+        async def invoke_tools(self, messages, tools, **kwargs):
+            if self.tool_rounds:
+                # The individual call times out with task time still available.
+                raise TimeoutError
+            return await super().invoke_tools(messages, tools, **kwargs)
+
+    model = Model({'approved_quantity': 300}, [batch(('demo_hub__pur_list_reorders', {'keyword': 'RO-2601'}))],
+        intent='update')
+    run = submit('按 300 件通过', model, skill_id=None, expected_state='succeeded' if cumulative else 'failed')
+    if cumulative:
+        assert trace(run)['completion']['outcome'] == 'partial'
+        assert '本翻单任务的累计额度已用完（运行时长）' in run['content']
+        assert '请重新发送' in run['content'] and '历史结果保留' in run['content']
+        assert model.tool_rounds == 1
+    else:
+        assert run['error']['code'] == 'answer_timeout'
+        assert '累计额度已用完' not in run['error']['message']
+
+
 def test_connection_failure_reports_gap_without_business_numbers(flow, monkeypatch):
     _, submit, _, _ = flow
 

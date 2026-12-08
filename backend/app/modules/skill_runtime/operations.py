@@ -5,7 +5,7 @@ from sqlalchemy import select
 from app.modules.skill_runtime.models import SkillOperation
 from app.modules.skill_runtime import tasks
 from app.modules.capabilities.registry import CapabilityRegistry, fingerprint, invocation_disabled
-from app.modules.skill_runtime.errors import tool_error
+from app.modules.skill_runtime.errors import task_budget_message, tool_error
 
 
 def verified_subject(args, steps):
@@ -60,9 +60,17 @@ async def invoke(runtime, tool, args, *, invalid=None):
                     saved = (prior.turn_context or {}).get('skill_operations',{}).get(receipt['receipt_id']) if prior else None
                     if saved and source and source.deleted_at is None and source.principal_id == task.principal_id and tool != 'kb.search':
                         return {**saved, 'attempts':0, 'reused':True}
-            if operation.attempts >= 3 or state.get('tool_calls',0) >= state.get('limits',{}).get('tool_calls',runtime.settings.skill_max_tool_calls):
+            task_limit = state.get('limits', {}).get('tool_calls', runtime.settings.skill_max_tool_calls)
+            task_exhausted = state.get('tool_calls', 0) >= task_limit
+            if operation.attempts >= 3 or task_exhausted:
                 error = tool_error('tool_budget_exhausted', attempts=operation.attempts)
-                return dict(status='failed',content={'error':error},attempts=0,result_ref='',result_sha256='',attempt_history=[])
+                if task_exhausted:
+                    error['message'] = task_budget_message(error['code'], runtime.skill.name, task.parameters)
+                result = dict(status='failed', content={'error': error}, attempts=0, result_ref='',
+                    result_sha256='', attempt_history=[])
+                if task_exhausted:
+                    result['task_budget_exhausted'] = error['code']
+                return result
             operation.attempts += 1
             receipt_id = str(uuid4())
             receipt = dict(receipt_id=receipt_id, attempt=operation.attempts,status='unknown',

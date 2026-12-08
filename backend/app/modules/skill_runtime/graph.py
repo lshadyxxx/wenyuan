@@ -27,7 +27,7 @@ from app.modules.skill_runtime.loader import load_package, SkillInvalid, resourc
 from app.modules.skill_runtime.mcp_client import McpConnections
 from app.modules.skill_runtime.verify import verify_answer, remove_unverified_sentences
 from app.modules.skill_runtime.tools import ToolPayloads
-from app.modules.skill_runtime.errors import tool_error
+from app.modules.skill_runtime.errors import task_budget_message, tool_error
 from app.modules.qa.planning_contracts import ResultContext
 from app.integrations.models.chat_budget import inspect_budget, require_budget
 
@@ -89,6 +89,19 @@ class SkillExecution:
         message += ' ' + error['detail'] + ' ' + error['suggestion']
         outcome = 'capability_gap' if error['category'] in ('connection', 'configuration', 'timeout') else 'technical_error'
         self.end(error['code'], message, outcome=outcome)
+
+    def active_budget_exhausted(self):
+        return (hasattr(self, 'active_started') and self.active_base + max(0, time.monotonic() - self.active_started)
+            >= self.limits['active_seconds'])
+
+    def exhaust_task_budget(self, code, *, end=False):
+        message = task_budget_message(code, self.skill.name, self.trace['inputs'] or self.task_parameters)
+        self.budget_exhausted = True
+        self.task_budget_notice = message
+        if message not in self.notices:
+            self.notices.append(message)
+        if end:
+            self.end(code, message, outcome='needs_source')
 
     async def load_skill(self):
         from app.modules.skill_runtime import tasks
@@ -164,16 +177,14 @@ class SkillExecution:
                 tool_calls=self.settings.skill_max_tool_calls, active_seconds=self.settings.skill_total_timeout_seconds)
             self.active_base = self.task_runtime.get('active_seconds',0)
             remaining = self.limits['active_seconds'] - self.active_base
-            self.deadline = min(self.deadline, time.monotonic()+max(0,remaining))
             self.active_started = time.monotonic()
+            self.deadline = min(self.deadline, self.active_started + max(0, remaining))
             # Reserve remaining activity before dispatch. A crashed worker cannot
             # give its unknown execution time back; normal completion settles it.
             self.task.runtime = {**self.task.runtime,'limits':self.limits,
                 'model_call_limit':self.task.runtime.get('model_call_limit',self.settings.skill_max_model_calls),
                 'active_seconds':self.limits['active_seconds'],'active_reservation_run':str(run.id),
                 'active_reserved_at':tasks.now().isoformat(),'active_before_reservation':self.active_base}
-            if remaining <= 0:
-                self.end_tool(tool_error('tool_budget_exhausted'), self.skill.name)
             self.task_context = dict(run.execution_context['skill_task'])
             self.scope_changed = self.scope_changed or bool(
                 (self.task_context.get('resume') or {}).get('payload', {}).get('requires_scope_confirmation'))
@@ -201,6 +212,8 @@ class SkillExecution:
                         self.scope_changed = True
                         self.task.runtime = {**self.task.runtime, 'resume_run_id':None, 'refresh_revision':self.task.runtime.get('refresh_revision',0)+1}
             await db.commit()
+        if remaining <= 0:
+            self.exhaust_task_budget('skill_active_budget_exhausted', end=True)
 
     async def structured(self, instructions, value):
         messages = [SystemMessage(content=instructions), HumanMessage(content=json.dumps(value, ensure_ascii=False))]
@@ -404,6 +417,9 @@ class SkillExecution:
                     rounds=round_no,request_date=self.request_date,saved_at=tasks.now().isoformat(),pending_calls=pending_calls)
                 if await tasks.safe_point(self, checkpoint=checkpoint_now):
                     return
+                if self.active_budget_exhausted():
+                    self.exhaust_task_budget('skill_active_budget_exhausted', end=True)
+                    return
                 if time.monotonic() >= self.deadline - 10 or requested_calls >= self.limits['tool_calls']:
                     self.budget_exhausted = True
                     self.notices.append('工具执行达到本轮上限，部分步骤尚未完成。')
@@ -460,14 +476,16 @@ class SkillExecution:
                         pending_calls=calls[call_index:])
                     if await tasks.safe_point(self,checkpoint=checkpoint_now):
                         return
+                    if self.active_budget_exhausted():
+                        self.exhaust_task_budget('skill_active_budget_exhausted', end=True)
+                        return
                     if tool and tool.startswith('calc.') and await self.confirm_refreshed_data(checkpoint_now):
                         return
                     if tool is None:
                         async with self.execution.factory() as db, db.begin():
                             task=await tasks.owned_task(db,await self.execution.locked(db))
                             if task.runtime.get('tool_calls',0)>=self.limits['tool_calls']:
-                                self.budget_exhausted=True
-                                self.notices.append('任务累计工具请求达到上限。')
+                                self.exhaust_task_budget('tool_budget_exhausted')
                                 return
                             task.runtime={**task.runtime,'tool_calls':task.runtime.get('tool_calls',0)+1}
                             await CapabilityRegistry(self.settings).invoke(db, entry_id=UUID(int=0),
@@ -520,6 +538,12 @@ class SkillExecution:
                         result_sha256=result['result_sha256'], truncated=truncated, elapsed_ms=elapsed, started_at=started_at,
                         attempts=result['attempts'], attempt_history=result['attempt_history'],source_binding=binding))
                     await self.step_event(key, kind, tool, status, elapsed, attempts=result['attempts'], error=error)
+                    if self.active_budget_exhausted():
+                        self.exhaust_task_budget('skill_active_budget_exhausted', end=True)
+                        return
+                    if code := result.get('task_budget_exhausted'):
+                        self.exhaust_task_budget(code)
+                        return
                     if error and (kind == 'mcp' and error['category'] != 'arguments'
                             or error['category'] == 'permission'):
                         if error['category'] != 'permission' and any(step['status']=='ran' for step in self.trace['steps']):
@@ -708,6 +732,9 @@ class SkillExecution:
             self.answer = '结果状态：完整（按本次已声明口径）。\n\n'+self.answer
         if self.trace['verify']['passed'] and self.skill.name == 'reorder-final-review':
             self.answer = '当前能力仅提供终审建议，不执行审批、驳回或生成合同。\n\n' + self.answer.lstrip()
+        notice = getattr(self, 'task_budget_notice', None)
+        if notice and notice not in self.answer:
+            self.answer = (self.answer + '\n\n' + notice).lstrip()
         if self.failure_detail:
             result['task_results'][0]['error'].update({key: str(value) for key, value in
                 self.failure_detail.items() if key in ('category', 'detail', 'suggestion', 'tool', 'attempts', 'max_attempts', 'remote_detail')})
@@ -782,11 +809,20 @@ async def execute_skill(execution,state):
                 if await tasks.safe_point(runtime):
                     return {'complete':True}
             try:
-                await getattr(runtime,name)()
+                if not runtime.ended and runtime.active_budget_exhausted():
+                    runtime.exhaust_task_budget('skill_active_budget_exhausted', end=True)
+                else:
+                    await getattr(runtime, name)()
+                    if not runtime.ended and runtime.active_budget_exhausted():
+                        runtime.exhaust_task_budget('skill_active_budget_exhausted', end=True)
+            except TimeoutError:
+                if not runtime.active_budget_exhausted():
+                    raise
+                runtime.exhaust_task_budget('skill_active_budget_exhausted', end=True)
             except QAFailure as exc:
                 if exc.code != 'skill_model_budget_exhausted':
                     raise
-                runtime.end(exc.code, '累计模型调用预算已耗尽。已保存输入、来源和已完成步骤；暂停或转接不会重置额度。', outcome='needs_source')
+                runtime.exhaust_task_budget(exc.code, end=True)
             return {'complete':True}
         graph.add_node(name,node)
     graph.add_edge(START,names[0])

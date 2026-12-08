@@ -12,6 +12,7 @@ from app.modules.skill_runtime.models import SkillTask, SkillInteraction
 from app.modules.capabilities.registry import fingerprint, granted
 from app.modules.capabilities.models import CapabilityEntry
 from app.modules.accounts.models import Account
+from app.modules.skill_runtime.errors import exhausted_task_budget, task_budget_message
 
 
 def now():
@@ -146,13 +147,15 @@ async def reserve_turn(db, task, turn, run_id, *, charge_intent=True):
     prior_dispatches = pending_run.execution_context.get('model_dispatches', []) if pending_run and charge_intent else []
     known = {row['id'] for row in (task.runtime or {}).get('model_dispatches', [])}
     added = [row for row in prior_dispatches if row['id'] not in known]
-    limit = task.runtime.get('model_call_limit')
-    if limit is not None and len(known) + len(added) > limit:
-        raise ApiError(409, 'skill_model_budget_exhausted', '累计模型调用预算已耗尽；当前任务和待处理表单保留。')
+    entry = await db.get(CapabilityEntry, task.skill_id)
+    if charge_intent and not (turn.action == 'respond' and turn.response.get('action') == 'cancel'):
+        code = exhausted_task_budget(task.runtime, extra_model_calls=len(added))
+        if code:
+            raise ApiError(409, code, task_budget_message(code, entry.name, task.parameters))
     expected = task.version
     previous_run_id = task.last_run_id
     restart_reorder_rounds = (task.status == 'ended' and turn.action in ('auto', 'continue')
-        and (await db.get(CapabilityEntry, task.skill_id)).name == 'reorder-final-review')
+        and entry.name == 'reorder-final-review')
     result = await db.execute(update(SkillTask).where(SkillTask.id == task.id, SkillTask.version == expected)
         .values(version=expected + 1, status='running', ended_at=None, last_run_id=run_id, updated_at=now())
         .execution_options(synchronize_session=False))
