@@ -3,7 +3,6 @@ from sqlalchemy.exc import IntegrityError
 from app.modules.conversations.service import get_session
 import hashlib
 import json
-import re
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 from sqlalchemy import select, or_, and_
@@ -13,17 +12,11 @@ from app.modules.qa.models import QARequest, RunEvent
 from app.modules.knowledge_bases.models import KnowledgeBase
 from app.core.identity import SHARED_WORKSPACE_ID
 from app.core.errors import ApiError
-from app.modules.qa.planning_context import (PLANNING_KEYS, continuation_payload,
+from app.modules.qa.planning_context import (PLANNING_KEYS, REORDER_QUANTITY_REPLY, continuation_payload,
     validate_continuation, v3_context)
 
 ACTIVE = ('queued', 'running', 'stopping')
 TERMINAL = ('succeeded', 'failed', 'cancelled', 'interrupted')
-REORDER_QUANTITY_REPLY = re.compile(
-    r'(?:请\s*)?(?:(?:终审数量|拟通过数量)\s*(?:改为|改成|调整为|为)?\s*[：:]?\s*'
-    r'[1-9][0-9]*(?:\s*件)?|(?:(?:按|改按|改为|改成|调整为)\s*)?[1-9][0-9]*\s*件)'
-    r'\s*(?:通过|重新评估|评估|重算)?[。！!]?')
-
-
 def config_hash(settings, mode='knowledge_base'):
     from app.modules.indexing.policy import fingerprint
     values = {key: value for key, value in settings.model_dump().items()

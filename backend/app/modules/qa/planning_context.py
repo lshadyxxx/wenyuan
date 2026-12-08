@@ -3,12 +3,18 @@ from copy import deepcopy
 from datetime import UTC
 import hashlib
 import json
+import re
 from uuid import UUID
 from sqlalchemy import select
 from app.core.errors import ApiError
 from app.modules.conversations.models import Message, QASession
 from app.modules.knowledge_bases.models import KnowledgeBase
 from app.modules.qa.planning_contracts import RequestFacts, Source, CapabilityState, PlanningLimits, HistorySummary
+
+REORDER_QUANTITY_REPLY = re.compile(
+    r'(?:请\s*)?(?:(?:终审数量|拟通过数量)\s*(?:改为|改成|调整为|为)?\s*[：:]?\s*'
+    r'[1-9][0-9]*(?:\s*件)?|(?:(?:按|改按|改为|改成|调整为)\s*)?[1-9][0-9]*\s*件)'
+    r'\s*(?:通过|重新评估|评估|重算)?[。！!]?')
 
 PLANNING_KEYS = {'qa_routing_policy','qa_planning_timeout_seconds','qa_planning_max_tasks',
     'qa_planning_max_depth','qa_planning_max_input_bytes',

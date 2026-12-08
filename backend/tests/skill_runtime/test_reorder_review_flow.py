@@ -329,8 +329,20 @@ def test_explicit_plain_consult_does_not_reopen_ended_reorder(flow, demo_hub):
 
         async def invoke(self, messages, **kwargs):
             message = messages[1]
-            self.planned = 'schema' in json.loads(message['content'] if isinstance(message, dict) else message.content)
-            return '{"version":1,"tasks":[]}'
+            payload = json.loads(message['content'] if isinstance(message, dict) else message.content)
+            self.planned = 'schema' in payload
+            current_ref = next(key for key, source in payload['facts']['source_catalog'].items()
+                if source['kind'] == 'current_message')
+            return json.dumps(dict(version=1, tasks=[dict(
+                task_id='t1', action='recommend', domains=['procurement_supply', 'business_data'],
+                target='翻单终审', standalone_question='评估该翻单是否可以按 300 件通过',
+                constraints=[], input_refs=[current_ref], depends_on=[],
+                conditions=[dict(name='approved_quantity', value=300, raw_text='300', status='explicit',
+                    source_refs=[dict(ref_id=current_ref, quote='按 300 件通过')], applies_to=['t1'])],
+                evidence=dict(basis='input_bound', allowed_source_refs=[current_ref], coverage='focused',
+                    freshness='source_as_of', sections=[], dimensions=[]),
+                required_capabilities=['business_connector'], output=dict(format='prose', language='zh-CN', concise=True))]),
+                ensure_ascii=False)
 
     task_id = select_sofa(flow, demo_hub)
     client, submit, _, calls = flow
@@ -338,8 +350,11 @@ def test_explicit_plain_consult_does_not_reopen_ended_reorder(flow, demo_hub):
     call_count = len(calls)
     model = PlainModel()
     answer = submit('按 300 件通过', model, skill_selection='explicit',
-        skill_id=None, knowledge_base_ids=[], expected_state='failed')
-    assert model.planned and answer['error']['code'] == 'plan_invalid'
+        skill_id=None, knowledge_base_ids=[])
+    assert model.planned
+    result = answer['result_context']['task_results'][0]
+    assert result['outcome'] == 'capability_gap' and result['evidence_keys'] == []
+    assert '请选中「翻单终审评估」后再发送' in answer['content']
     assert not answer['execution_context'].get('skill')
     assert not answer['execution_context'].get('skill_pending_turn')
     assert not answer['result_context'].get('skill_task')

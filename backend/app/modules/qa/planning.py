@@ -6,6 +6,7 @@ import re
 import time
 from pydantic import ValidationError
 from app.core.qa_errors import QAFailure
+from app.modules.qa.planning_context import REORDER_QUANTITY_REPLY
 from app.modules.qa.planning_contracts import (RequestFacts, ProposedPlan, ValidatedPlan,
     ValidatedTask, PlanningCall, ConditionRequirement, Blocker)
 from app.modules.memory.policy import explicit_remember
@@ -192,11 +193,22 @@ def validate_plan(plan, facts):
         elif task.action in ('calculate','compare','diagnose','recommend'):
             route = {'calculate':'verified_calculation','compare':'dimension_compare',
                 'diagnose':'evidence_reasoning','recommend':'evidence_reasoning'}[task.action]
+        # A grounded revision quantity is a parameter for the unavailable business
+        # connector. Preserve it as input without authorizing evidence execution.
+        reorder_gap = (facts.resource_mode == 'plain' and task.action == 'recommend'
+            and 'procurement_supply' in task.domains and 'business_connector' in task.required_capabilities
+            and REORDER_QUANTITY_REPLY.fullmatch(facts.original_question.strip()) is not None
+            and any(c.name == 'approved_quantity' and c.status == 'explicit'
+                and type(c.value) is int and c.value > 0 for c in task.conditions))
         if route in EVIDENCE_ROUTES:
             task.evidence.basis = 'required'
             if not bound:
                 bound = list(kb_refs)
-            if any(facts.source_catalog[ref].kind in ('current_message','history_user','history_assistant') for ref in bound):
+            conversation_refs = {ref for ref in bound
+                if facts.source_catalog[ref].kind in ('current_message','history_user','history_assistant')}
+            if reorder_gap:
+                bound = [ref for ref in bound if ref not in conversation_refs]
+            elif conversation_refs:
                 raise ValueError('message_is_not_fresh_evidence')
         task.evidence.allowed_source_refs = bound
         kb_bound = any(facts.source_catalog[ref].kind == 'selected_knowledge_base' for ref in bound)
@@ -221,7 +233,7 @@ def validate_plan(plan, facts):
             required.add('memory_write')
         if route == 'external_action':
             required.add('external_write')
-        if task.evidence.freshness == 'live':
+        if task.evidence.freshness == 'live' or reorder_gap:
             required.add('business_connector')
         if task.evidence.freshness == 'current_verified':
             required.add('official_web')
@@ -239,7 +251,9 @@ def validate_plan(plan, facts):
         for capability in task.required_capabilities:
             state = facts.capabilities.get(capability)
             if capability in future or (state and state.status == 'not_delivered'):
-                blockers.append(Blocker(code='capability_not_delivered', message='当前未交付该任务所需能力。', capability=capability))
+                message = ('翻单终审需要读取业务数据。请选中「翻单终审评估」后再发送。'
+                    if reorder_gap and capability == 'business_connector' else '当前未交付该任务所需能力。')
+                blockers.append(Blocker(code='capability_not_delivered', message=message, capability=capability))
             elif state is None or state.status in ('not_configured','unavailable'):
                 blockers.append(Blocker(code='path_not_configured' if state is None or state.status == 'not_configured' else 'path_unavailable',
                     message='任务路径配置或服务尚未就绪。', capability=capability))
@@ -336,6 +350,9 @@ async def plan_request(facts, model, *, settings=None):
         '偏好与业务问题混合时保留独立业务任务，称呼和表达要求同时适用于本轮回答，'
         '不得把个人长期偏好用作业务检索条件，也不得仅凭用户要求就宣称保存成功。'
         '无实时或外部能力时仍识别原任务，应用会报告能力缺口。查询当前实时状态 freshness=live。'
+        '翻单按指定数量重新评估时，action=recommend，domain 含 procurement_supply，'
+        '所需能力含 business_connector，当前消息中的批准数量用整数 approved_quantity 条件并逐字引用。'
+        '对话消息只作 input_refs 或条件来源，不能放入 evidence.allowed_source_refs 充当业务证据。'
         'constraints 的 text 必须是 source_refs.quote 中逐字出现的片段，不得改写或附加说明；无法逐字引用时省略该 constraint。'
         '今天几号、星期几、现在几点等当前日期/时间问题使用 action=converse，evidence.basis=none，'
         'required_capabilities=[text_generation]；不得把当前消息或 request_clock 当作资料证据。'
