@@ -378,14 +378,14 @@ def test_exhausted_reorder_rejects_quantity_reply_and_preserves_task(flow, demo_
         assert client.get(result_url).json() == result_before
 
 
-def test_three_quantity_revisions_each_retrieve_business_rules(flow, demo_hub, world):
+def test_repeated_same_quantity_revisions_each_retrieve_business_rules(flow, demo_hub, world):
     settings = world[4]
     settings.skill_max_tool_calls = 32
     settings.skill_max_model_calls = 96
     settings.skill_total_timeout_seconds = 300
     task_id = select_sofa(flow, demo_hub)
     _, submit, _, _ = flow
-    for quantity in (300, 350, 320):
+    for quantity in (300, 300, 300, 300):
         args = calc_args(demo_hub, 'RO-2601', 'SOFA-M3-GRY') | {'approved_quantity': quantity}
         model = ReorderModel({'approved_quantity': quantity}, [run_calls('RO-2601', 'SOFA-M3-GRY'),
             batch(('calc__reorder_review', args))], f'RO-2601 建议通过。终审数量 {quantity} 件。[E1][C1]', intent='update')
@@ -395,6 +395,50 @@ def test_three_quantity_revisions_each_retrieve_business_rules(flow, demo_hub, w
         assert calculation(message)['outputs']['decision_quantity'] == quantity
         kb_step = next(step for step in trace(message)['steps'] if step['tool'] == 'kb.search')
         assert kb_step['status'] == 'ran'
+
+
+@pytest.mark.parametrize('prior_success', [False, True])
+def test_rule_retrieval_blocks_fourth_consecutive_failure(flow, world, monkeypatch, prior_success):
+    from app.modules.capabilities.registry import CapabilityRegistry
+    from app.modules.skill_runtime.errors import tool_error
+
+    world[4].skill_max_tool_calls = 32
+    _, submit, _, _ = flow
+    original = CapabilityRegistry.invoke
+    calls = []
+
+    async def invoke(registry, db, **kwargs):
+        entry = await db.get(CapabilityEntry, kwargs['entry_id'])
+        if entry.name != 'kb.search':
+            return await original(registry, db, **kwargs)
+        calls.append(entry.name)
+        if prior_success and len(calls) == 1:
+            return await original(registry, db, **kwargs)
+        return dict(status='failed', content={'error': tool_error('tool_failed')},
+            result_ref='', result_sha256='', attempt_history=[])
+
+    monkeypatch.setattr(CapabilityRegistry, 'invoke', invoke)
+    task_id = None
+    for number in range(4 + prior_success):
+        question = '评估 RO-2601 的翻单' if number == 0 else '按 300 件通过'
+        patch = {'reorder_keyword': 'RO-2601'} if number == 0 else {'approved_quantity': 300}
+        model = ReorderModel(patch, [batch(('demo_hub__pur_list_reorders', {'keyword': 'RO-2601'}),
+            ('kb__search', {'query': '翻单终审 SOP 数量差异阈值和低毛利阈值'}))], intent='start' if number == 0 else 'update')
+        overrides = {'skill_id': None} if number else {}
+        message = submit(question, model, **overrides)
+        current = message['result_context']['skill_task']['id']
+        assert task_id in (None, current)
+        task_id = current
+        step = next(step for step in trace(message)['steps'] if step['tool'] == 'kb.search')
+        if number == 3 + prior_success:
+            assert step['result']['error']['code'] == 'tool_budget_exhausted'
+            assert '累计额度已用完' not in step['result']['error']['message']
+            assert '累计额度已用完' not in message['content']
+        elif number or not prior_success:
+            assert step['result']['error']['code'] == 'tool_failed'
+        else:
+            assert step['status'] == 'ran'
+    assert len(calls) == 3 + prior_success
 
 
 def test_reorder_quantity_reply_reports_exhausted_tool_allowance(flow, demo_hub, world):

@@ -5,7 +5,7 @@ from sqlalchemy import select
 from app.modules.skill_runtime.models import SkillOperation
 from app.modules.skill_runtime import tasks
 from app.modules.capabilities.registry import CapabilityRegistry, fingerprint, invocation_disabled
-from app.modules.skill_runtime.errors import task_budget_message, tool_error
+from app.modules.skill_runtime.errors import MAX_TOOL_ATTEMPTS, RETRY_DELAYS, task_budget_message, tool_error
 
 
 def verified_subject(args, steps):
@@ -18,7 +18,7 @@ def verified_subject(args, steps):
 
 async def invoke(runtime, tool, args, *, invalid=None):
     key = None
-    for _ in range(3):
+    for _ in range(MAX_TOOL_ATTEMPTS):
         async with runtime.execution.factory() as db, db.begin():
             run = await runtime.execution.locked(db)
             task = await tasks.owned_task(db, run)
@@ -62,8 +62,15 @@ async def invoke(runtime, tool, args, *, invalid=None):
                         return {**saved, 'attempts':0, 'reused':True}
             task_limit = state.get('limits', {}).get('tool_calls', runtime.settings.skill_max_tool_calls)
             task_exhausted = state.get('tool_calls', 0) >= task_limit
-            if operation.attempts >= 3 or task_exhausted:
-                error = tool_error('tool_budget_exhausted', attempts=operation.attempts)
+            consecutive = 0
+            for receipt in reversed(operation.receipts):
+                if receipt.get('status') == 'ran':
+                    break
+                consecutive += 1
+            else:
+                consecutive = max(consecutive, operation.attempts)
+            if consecutive >= MAX_TOOL_ATTEMPTS or task_exhausted:
+                error = tool_error('tool_budget_exhausted', attempts=consecutive)
                 if task_exhausted:
                     error['message'] = task_budget_message(error['code'], runtime.skill.name, task.parameters)
                 result = dict(status='failed', content={'error': error}, attempts=0, result_ref='',
@@ -79,7 +86,7 @@ async def invoke(runtime, tool, args, *, invalid=None):
                 reason='data_refresh' if state.get('refresh_revision') else state.get('input_change_reason','initial'))
             operation.receipts = [*operation.receipts,receipt]
             task.runtime = {**state,'tool_calls':state.get('tool_calls',0)+1}
-            operation_id, attempt = operation.id, operation.attempts
+            operation_id, attempt = operation.id, consecutive + 1
         # No task/account/Run locks are held over the network call.
         if invalid:
             error = {**tool_error('schema_validation_failed',attempts=attempt),'issues':invalid,'code':'calculation_input_mismatch'}
@@ -106,7 +113,7 @@ async def invoke(runtime, tool, args, *, invalid=None):
         if error:
             error['attempts'] = attempt
         result['attempts'] = attempt
-        if invalid or pausing or not error or not error.get('retryable') or attempt >= 3:
+        if invalid or pausing or not error or not error.get('retryable') or attempt >= MAX_TOOL_ATTEMPTS:
             return result
-        await asyncio.sleep(.25 if attempt==1 else .75)
+        await asyncio.sleep(RETRY_DELAYS[attempt - 1])
     return result
