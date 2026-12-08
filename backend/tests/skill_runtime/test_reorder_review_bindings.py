@@ -200,3 +200,46 @@ def test_reorder_batch_compares_new_batch_and_preserves_historical_batches(evide
     assert not verify_answer(answer, trace, references)
     assert verify_answer(answer.replace(f'{label} 4', f'{label} 3'), trace, references) == [
         dict(code='bound_amount_mismatch', value='batch_no', expected='4')]
+
+
+HISTORICAL_BATCH_LINES = [
+    '合同批次 1、2、3 [E4]。',
+    '| 合同批次 | 1、2、3 | [E4] |',
+    '已交批次 1、2、3 [E4]。',
+    '批次 1 已交货、批次 2 已交货 [E4]。',
+    '已有合同批次 1、2、3 [E4]。',
+    '批次号 2、3 [E4]。',
+]
+
+
+@pytest.mark.parametrize('calculated', [True, False])
+@pytest.mark.parametrize('line', HISTORICAL_BATCH_LINES)
+def test_reorder_batch_ignores_historical_batch_lists(evidence, line, calculated):
+    args, inputs, steps, references = evidence
+    if calculated:
+        steps.append(dict(id='C1', kind='calc', tool=TOOL, status='ran', result=reorder_review(args)))
+    trace = dict(skill=dict(name='reorder-final-review'), inputs=inputs, steps=steps)
+    assert not [issue for issue in verify_answer(line, trace, references) if issue.get('value') == 'batch_no']
+
+
+@pytest.mark.parametrize('line,expected', [
+    ('已有最大批次 2、3，新批次号 4 [E4] [C1]。', []),
+    ('| 批次号 | 4（已有批次 2、3） | [C1] [E4] |', []),
+    ('新批次号 5 [C1]。', ['bound_amount_mismatch']),
+    ('批次应为 5。', ['bound_amount_mismatch']),
+    ('| 批次号 | 5 |', ['bound_amount_mismatch']),
+])
+def test_reorder_batch_checks_new_contract_line_batch(evidence, line, expected):
+    args, inputs, steps, references = evidence
+    steps.append(dict(id='C1', kind='calc', tool=TOOL, status='ran', result=reorder_review(args)))
+    trace = dict(skill=dict(name='reorder-final-review'), inputs=inputs, steps=steps)
+    assert [issue['code'] for issue in verify_answer(line, trace, references)
+        if issue.get('value') == 'batch_no'] == expected
+
+
+@pytest.mark.parametrize('line', ['批次应为 2。', '新批次号 2。'])
+def test_reorder_batch_without_calculation_is_missing(evidence, line):
+    _, inputs, steps, references = evidence
+    trace = dict(skill=dict(name='reorder-final-review'), inputs=inputs, steps=steps)
+    assert [issue for issue in verify_answer(line, trace, references) if issue.get('value') == 'batch_no'] == [
+        dict(code='calculation_missing', value='batch_no')]

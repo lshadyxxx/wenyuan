@@ -22,7 +22,9 @@ REORDER_LABELS = {'计算建议量': 'computed_quantity', '终审数量': 'decis
 REORDER_BATCH_LABEL = re.compile(
     r'(合同行批次号?|本次批次号?|批次应为|新批次号?|批次号?)\s*(?:为|是|等于)?\s*[：:=|]?\s*('
     + NUMBER.pattern + r')')
-HISTORICAL_BATCH = re.compile(r'(?:已有|既有|历史|现有|原有|既往|最大|最近)\s*(?:合同)?\s*$')
+HISTORICAL_BATCH = re.compile(r'(?:(?:已有|既有|历史|现有|原有|既往|最大|最近|已交)\s*(?:合同)?|合同)\s*$')
+# A number followed by another number in a list enumerates existing batches.
+BATCH_LIST = re.compile(r'\s*[、,，]\s*\d')
 REORDER_VERDICTS = {'建议通过': 'approve', '建议驳回': 'reject', '需人工判断': 'manual_review'}
 REORDER_VERDICT_LABEL = re.compile(r'(不\s*)?(' + '|'.join(REORDER_VERDICTS) + r')')
 
@@ -187,8 +189,15 @@ def reorder_issues(answer, steps):
                 issue = bound_amount_issue(match[1], expected, field)
                 if issue:
                     issues.append(issue)
+        cites_calculation = any(ref.startswith('C') for ref in REFERENCE.findall(line))
         for match in REORDER_BATCH_LABEL.finditer(clean):
             if match[1] in ('批次', '批次号') and HISTORICAL_BATCH.search(clean[:match.start()]):
+                continue
+            if BATCH_LIST.match(clean, match.end()):
+                continue
+            # A bare "批次" names the new contract line only beside a calculation reference;
+            # elsewhere it describes batches already reported by the contract tool.
+            if match[1] == '批次' and not cites_calculation:
                 continue
             if outputs is None:
                 issues.append({'code': 'calculation_missing', 'value': 'batch_no'})
