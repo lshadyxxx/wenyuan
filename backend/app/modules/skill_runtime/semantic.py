@@ -129,7 +129,8 @@ async def prepare(execution, state):
                 run=await execution.locked(db)
                 known={row['id'] for row in current.runtime.get('model_dispatches',[])}
                 incoming=[row for row in run.execution_context.get('model_dispatches',[]) if row['id'] not in known]
-                code = exhausted_task_budget(current.runtime, extra_model_calls=len(incoming))
+                code = exhausted_task_budget(current.runtime, extra_model_calls=len(incoming),
+                    include_tools=current.status == 'ended' and (pending or {}).get('action') in ('auto', 'continue'))
             if code:
                 async with execution.factory() as db, db.begin():
                     current = await tasks.get_task(db, task.id)

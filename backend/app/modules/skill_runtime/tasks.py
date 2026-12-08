@@ -148,14 +148,14 @@ async def reserve_turn(db, task, turn, run_id, *, charge_intent=True):
     known = {row['id'] for row in (task.runtime or {}).get('model_dispatches', [])}
     added = [row for row in prior_dispatches if row['id'] not in known]
     entry = await db.get(CapabilityEntry, task.skill_id)
+    restarting = task.status == 'ended' and turn.action in ('auto', 'continue')
     if charge_intent and not (turn.action == 'respond' and turn.response.get('action') == 'cancel'):
-        code = exhausted_task_budget(task.runtime, extra_model_calls=len(added))
+        code = exhausted_task_budget(task.runtime, extra_model_calls=len(added), include_tools=restarting)
         if code:
             raise ApiError(409, code, task_budget_message(code, entry.name, task.parameters))
     expected = task.version
     previous_run_id = task.last_run_id
-    restart_reorder_rounds = (task.status == 'ended' and turn.action in ('auto', 'continue')
-        and entry.name == 'reorder-final-review')
+    restart_reorder_rounds = restarting and entry.name == 'reorder-final-review'
     result = await db.execute(update(SkillTask).where(SkillTask.id == task.id, SkillTask.version == expected)
         .values(version=expected + 1, status='running', ended_at=None, last_run_id=run_id, updated_at=now())
         .execution_options(synchronize_session=False))

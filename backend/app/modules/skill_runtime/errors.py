@@ -23,14 +23,14 @@ def task_budget_message(code, skill_name, parameters):
     return f'{subject}的累计额度已用完（{TASK_BUDGET_REASONS[code]}）。{retry}，原任务和历史结果保留。'
 
 
-def exhausted_task_budget(runtime, *, extra_model_calls=0):
+def exhausted_task_budget(runtime, *, extra_model_calls=0, include_tools=True):
     limits = runtime.get('limits') or {}
     model_limit = runtime.get('model_call_limit')
     if model_limit is not None:
         used = len(runtime.get('model_dispatches', []))
         if used >= model_limit or used + extra_model_calls > model_limit:
             return 'skill_model_budget_exhausted'
-    if limits.get('tool_calls') is not None and runtime.get('tool_calls', 0) >= limits['tool_calls']:
+    if include_tools and limits.get('tool_calls') is not None and runtime.get('tool_calls', 0) >= limits['tool_calls']:
         return 'tool_budget_exhausted'
     if limits.get('active_seconds') is not None and runtime.get('active_seconds', 0) >= limits['active_seconds']:
         return 'skill_active_budget_exhausted'

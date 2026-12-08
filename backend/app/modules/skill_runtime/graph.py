@@ -405,6 +405,9 @@ class SkillExecution:
                 self.tool_messages.append(ToolMessage(content=json.dumps(resume['response'], ensure_ascii=False),
                     tool_call_id=checkpoint['tool_call_id']))
         self.restored_checkpoint = checkpoint
+        if self.task_runtime.get('tool_calls', 0) >= self.limits['tool_calls']:
+            self.exhaust_task_budget('tool_budget_exhausted')
+            return
         pending_calls = checkpoint.get('pending_calls',[])
         async with McpConnections(self.settings,self.account_id,self.execution.id) as connections:
             self.connections = connections
