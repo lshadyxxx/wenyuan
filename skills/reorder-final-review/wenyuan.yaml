@@ -29,7 +29,7 @@ operation_dependencies:
   demo-hub.fin_get_reorder_accounting: [reorder_keyword]
   demo-hub.fin_get_fx_rate: [reorder_keyword]
   demo-hub.pur_get_contract_batches: [reorder_keyword]
-  kb.search: [reorder_keyword]
+  kb.search: [reorder_keyword, approved_quantity]
   calc.reorder_review: [reorder_keyword, approved_quantity]
 stages:
   - {id: inputs, resources: [inputs], allowed_tools: [], dependencies: [], required_inputs: [reorder_keyword], resumable_at: collect_inputs}

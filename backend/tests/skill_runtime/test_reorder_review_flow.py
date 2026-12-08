@@ -378,6 +378,25 @@ def test_exhausted_reorder_rejects_quantity_reply_and_preserves_task(flow, demo_
         assert client.get(result_url).json() == result_before
 
 
+def test_three_quantity_revisions_each_retrieve_business_rules(flow, demo_hub, world):
+    settings = world[4]
+    settings.skill_max_tool_calls = 32
+    settings.skill_max_model_calls = 96
+    settings.skill_total_timeout_seconds = 300
+    task_id = select_sofa(flow, demo_hub)
+    _, submit, _, _ = flow
+    for quantity in (300, 350, 320):
+        args = calc_args(demo_hub, 'RO-2601', 'SOFA-M3-GRY') | {'approved_quantity': quantity}
+        model = ReorderModel({'approved_quantity': quantity}, [run_calls('RO-2601', 'SOFA-M3-GRY'),
+            batch(('calc__reorder_review', args))], f'RO-2601 建议通过。终审数量 {quantity} 件。[E1][C1]', intent='update')
+        message = submit(f'按 {quantity} 件通过', model, skill_id=None)
+        assert message['result_context']['skill_task']['id'] == task_id
+        assert trace(message)['completion']['outcome'] == 'complete', trace(message)['completion']
+        assert calculation(message)['outputs']['decision_quantity'] == quantity
+        kb_step = next(step for step in trace(message)['steps'] if step['tool'] == 'kb.search')
+        assert kb_step['status'] == 'ran'
+
+
 def test_reorder_quantity_reply_reports_exhausted_tool_allowance(flow, demo_hub, world):
     task_id = select_sofa(flow, demo_hub)
     _, submit, _, _ = flow
