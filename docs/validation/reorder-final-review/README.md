@@ -1588,3 +1588,29 @@ SOFA-M3 命中 2 条待终审翻单（另有 1 条 RO-2606 为“翻单成功”
 | 批次号 | 4（已有最大批次 3 加 1） | [C1] [E4] |
 | 采购金额 | 294000.00 CNY | [C1] |
 ```
+
+## 2026-12-08 历史批次列表误报修复
+
+提交 `a0f9fb8`：`verify.py` 的批次号核对不再把已有批次列表当作新批次。以下写法不再报 `bound_amount_mismatch` 或 `calculation_missing`：
+
+- 带历史限定词的标签，如“合同批次”“已有合同批次”“已交批次”；
+- 后接“、”或“，”列表的数字，如“批次号 2、3”；
+- 不引用计算步骤的单独“批次”，如“批次 1 已交货”。
+
+新批次写法（“新批次号”“批次应为”“合同行批次”、表格中的“批次号”）仍与计算输出 `contract_line.batch_no` 比对；没有成功计算时仍报 `calculation_missing`。
+
+### 自动化测试
+
+新增 19 个用例在 `test_reorder_review_bindings.py`。将 `verify.py` 换回 `50ce537` 版本时，其中 10 个失败、45 个通过；换回 `a0f9fb8` 后：
+
+```text
+tests/skill_runtime/test_reorder_review_bindings.py
+55 passed in 2.66s
+```
+
+```text
+pytest tests/skill_runtime tests/api/test_capabilities.py -q
+276 passed, 23 skipped in 849.85s (0:14:09)
+```
+
+未做真实服务复验；本次只改答案核对规则。
