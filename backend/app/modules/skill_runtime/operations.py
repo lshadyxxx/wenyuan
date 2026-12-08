@@ -72,7 +72,7 @@ async def invoke(runtime, tool, args, *, invalid=None):
             if consecutive >= MAX_TOOL_ATTEMPTS or task_exhausted:
                 error = tool_error('tool_budget_exhausted', attempts=consecutive)
                 if task_exhausted:
-                    error['message'] = task_budget_message(error['code'], runtime.skill.name, task.parameters)
+                    error['message'] = task_budget_message(error['code'], runtime.skill, task.parameters)
                 result = dict(status='failed', content={'error': error}, attempts=0, result_ref='',
                     result_sha256='', attempt_history=[])
                 if task_exhausted:

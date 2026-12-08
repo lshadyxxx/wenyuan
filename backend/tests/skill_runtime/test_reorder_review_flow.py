@@ -380,7 +380,7 @@ def test_exhausted_reorder_rejects_quantity_reply_and_preserves_task(flow, demo_
     assert response.status_code == 409, response.text
     assert response.json()['code'] == code
     assert '本翻单任务的累计额度已用完' in response.json()['message']
-    assert '请重新发送「评估 RO-2601 翻单」' in response.json()['message']
+    assert '请确认已选择「翻单终审评估」，再发送『评估 RO-2601 翻单』重新评估' in response.json()['message']
     assert task_budget_snapshot(world, task_id) == before
 
     # A fresh original request with the default selector and the selected Skill.
@@ -476,7 +476,7 @@ def test_reorder_quantity_reply_reports_exhausted_tool_allowance(flow, demo_hub,
     run = submit('按 300 件通过', model, skill_id=None)
     assert trace(run)['completion']['outcome'] == 'partial'
     assert '本翻单任务的累计额度已用完' in run['content']
-    assert '请重新发送' in run['content'] and '历史结果保留' in run['content']
+    assert '请确认已选择「翻单终审评估」' in run['content'] and '历史结果保留' in run['content']
     assert task_budget_snapshot(world, task_id)[0]['tool_calls'] == limit
     assert model.tool_rounds == 1
 
@@ -514,7 +514,7 @@ def test_reorder_revision_distinguishes_task_time_from_run_timeout(flow, demo_hu
     if cumulative:
         assert trace(run)['completion']['outcome'] == 'partial'
         assert '本翻单任务的累计额度已用完（运行时长）' in run['content']
-        assert '请重新发送' in run['content'] and '历史结果保留' in run['content']
+        assert '请确认已选择「翻单终审评估」' in run['content'] and '历史结果保留' in run['content']
         assert model.tool_rounds == 1
     else:
         assert run['error']['code'] == 'answer_timeout'

@@ -15,12 +15,14 @@ TASK_BUDGET_REASONS = {
 }
 
 
-def task_budget_message(code, skill_name, parameters):
-    reorder = skill_name == 'reorder-final-review'
+def task_budget_message(code, entry, parameters):
+    reorder = entry is not None and entry.name == 'reorder-final-review'
     subject = '本翻单任务' if reorder else '当前任务'
+    display_name = (entry.manifest or {}).get('display_name') if entry is not None else None
+    selection = f'请确认已选择「{display_name}」' if display_name else '请确认已选择该 Skill'
     keyword = parameters.get('reorder_keyword') if reorder else None
-    retry = f'请重新发送「评估 {keyword} 翻单」' if keyword else '请重新发起评估'
-    return f'{subject}的累计额度已用完（{TASK_BUDGET_REASONS[code]}）。{retry}，原任务和历史结果保留。'
+    retry = f'再发送『评估 {keyword} 翻单』重新评估' if keyword else '再重新发起评估'
+    return f'{subject}的累计额度已用完（{TASK_BUDGET_REASONS[code]}）。{selection}，{retry}，原任务和历史结果保留。'
 
 
 def exhausted_task_budget(runtime, *, extra_model_calls=0, include_tools=True):

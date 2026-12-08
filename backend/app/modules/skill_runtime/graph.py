@@ -95,7 +95,7 @@ class SkillExecution:
             >= self.limits['active_seconds'])
 
     def exhaust_task_budget(self, code, *, end=False):
-        message = task_budget_message(code, self.skill.name, self.trace['inputs'] or self.task_parameters)
+        message = task_budget_message(code, self.skill, self.trace['inputs'] or self.task_parameters)
         self.budget_exhausted = True
         self.task_budget_notice = message
         if message not in self.notices:

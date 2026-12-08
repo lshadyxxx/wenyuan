@@ -174,7 +174,7 @@ async def question(db, sid, payload, settings):
         if reorder_turn is not None:
             from app.modules.skill_runtime.errors import exhausted_task_budget, task_budget_message
             if code := exhausted_task_budget(task.runtime):
-                raise ApiError(409, code, task_budget_message(code, entry.name, task.parameters))
+                raise ApiError(409, code, task_budget_message(code, entry, task.parameters))
         skill_context={**skill_context,'content_sha256':task.skill_sha256}
     if skill_usage:
         # Help is a separate answer. Keep the pending task and its reply valid.

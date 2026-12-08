@@ -1,6 +1,7 @@
 """Reserve language-model dispatches before IO; consultation owns a Run budget."""
 from uuid import uuid4
 from app.core.qa_errors import QAFailure
+from app.modules.capabilities.models import CapabilityEntry
 from app.modules.skill_runtime import tasks
 from app.modules.skill_runtime.errors import task_budget_message
 
@@ -27,8 +28,8 @@ class BudgetedModels:
                 code = 'skill_model_budget_exhausted'
                 if task is None:
                     raise QAFailure(code, '本轮咨询的模型调用预算已用完，请重新发起咨询。')
-                skill_name = (run.execution_context.get('skill') or {}).get('name')
-                raise QAFailure(code, task_budget_message(code, skill_name, task.parameters))
+                entry = await db.get(CapabilityEntry, task.skill_id)
+                raise QAFailure(code, task_budget_message(code, entry, task.parameters))
             identifier = str(uuid4())
             ledger.append(dict(id=identifier, run_id=str(run.id), phase=self.phase, method=method,
                 status='unknown', at=tasks.now().isoformat()))

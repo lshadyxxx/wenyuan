@@ -138,7 +138,7 @@ async def prepare(execution, state):
                     if current.version == (pending or {}).get('expected_version') and current.status == 'ready':
                         await tasks.end_task(db, current, outcome='blocked')
                         view = await tasks.task_view(db, current)
-                return await answer(execution, task_budget_message(code, entry.name, current.parameters), view, clarify=True)
+                return await answer(execution, task_budget_message(code, entry, current.parameters), view, clarify=True)
         async with execution.factory() as db, db.begin():
             run = await execution.locked(db)
             session = await db.get(QASession, run.session_id, with_for_update=True)
