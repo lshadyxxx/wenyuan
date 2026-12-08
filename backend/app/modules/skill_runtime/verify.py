@@ -20,6 +20,7 @@ REORDER_LABELS = {'计算建议量': 'computed_quantity', '终审数量': 'decis
     '采购金额': 'purchase_amount', '在库周转': 'stock_turnover_days',
     '补货时效': 'replenish_lead_days', '数量差异': 'quantity_variance_pct'}
 REORDER_VERDICTS = {'建议通过': 'approve', '建议驳回': 'reject', '需人工判断': 'manual_review'}
+REORDER_VERDICT_LABEL = re.compile(r'(不\s*)?(' + '|'.join(REORDER_VERDICTS) + r')')
 
 
 def decimal_value(text):
@@ -161,11 +162,13 @@ def reorder_issues(answer, steps):
         outputs = cited[-1] if cited else latest
         clean = REFERENCE.sub('', line).replace('**', '').replace('`', '')
         manual_review = outputs.get('verdict') == 'manual_review'
+        mentions = REORDER_VERDICT_LABEL.findall(clean)
+        affirmative = {label for negation, label in mentions if not negation}
+        negated = {label for negation, label in mentions if negation}
         for label, verdict in REORDER_VERDICTS.items():
-            mentions = list(re.finditer(re.escape(label), clean))
-            negations = [clean[:match.start()].rstrip().endswith('不') for match in mentions]
-            if ((outputs.get('verdict') != verdict and any(not negated for negated in negations))
-                    or (manual_review and any(negations) and '需人工判断' not in clean)):
+            if ((outputs.get('verdict') != verdict and label in affirmative)
+                    or (manual_review and label in negated
+                        and (verdict == 'manual_review' or '需人工判断' not in affirmative))):
                 issues.append({'code': 'verdict_mismatch', 'value': label, 'expected': outputs.get('verdict')})
         for label, field in REORDER_LABELS.items():
             pattern = (re.escape(label) + r'(?:天数|件数|比例)?\s*(?:为|是|约为|约|等于)?\s*[：:=|]?\s*'
