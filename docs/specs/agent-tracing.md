@@ -1,0 +1,111 @@
+# 调用级链路追踪设计
+
+状态：设计已确认（2026-12-09），未实施。对应 `docs/plans/agent-foundation-gaps.md` 的 GAP-1，为 GAP-2（阈值校准）和 GAP-3（按用户限额）提供数据。
+
+## 已定
+
+- 追踪数据存在问源自己的 PostgreSQL 里，字段名按 OpenTelemetry GenAI 语义约定取。OTel 导出作为第二阶段，用 `.env` 开关控制，默认关闭。
+- 默认只存哈希和元数据。prompt 和模型响应的全文由 `.env` 开关控制，并设保留天数。
+- 问源未来给公司内部员工使用。追踪记录必须带账户，查看权限要区分管理员和普通成员。
+- 元数据保留 180 天，全文保留 7 天。
+- 普通成员可以查看自己运行的 span 明细，不含全文。
+- 第一期只覆盖聊天模型调用和工具调用；rerank 和查询 embedding 放到后面。
+- 单价按人民币配置。
+
+## 目标
+
+1. 回答"这次运行调了几次模型、每次用了多少 token、花了多长时间和多少钱、哪一步出错"。
+2. 按用途（规划、评审、回答、压缩、Skill 各阶段、记忆抽取）统计 p50/p95，用来校准阈值。
+3. 按账户、按天汇总 token 和费用，为 GAP-3 的限额提供数据。
+4. 打开全文开关后，能取出一条运行的完整调用序列做离线回放。
+
+不在本期范围：rerank、查询 embedding、文档索引阶段的批量 embedding、追踪界面、OTel 导出。
+
+## 现状依据
+
+- 所有聊天模型调用都经过 `Models` 的 `invoke`、`invoke_sync`、`invoke_tools`、`stream`（`backend/app/integrations/models/chat.py`）。`Models` 的构造点有问答 executor、记忆抽取、检索 agent 和启动探测；Skill 运行时在外面包了一层 `BudgetedModels`。
+- 供应商 usage 已由 `prompt_usage` 提取（`backend/app/integrations/models/chat_budget.py:53`）。目前只读了输入 token，没有读输出 token，而且只在 tokenizer 准入模式下读取。
+- 流式调用只在 tokenizer 模式下设置 `stream_options.include_usage`，其他模式拿不到流式调用的 usage。
+- `messages.usage` 列已存在，但没有代码写入（`backend/app/modules/conversations/models.py`）。
+- MCP 客户端已发送 `X-Wenyuan-Run-Id` 和 `X-Wenyuan-Account-Id` 请求头（`backend/app/modules/skill_runtime/mcp_client.py:43`）。
+- 工具调用结果已在 Skill 执行记录里保存 `result_sha256`、耗时和重试历史（`backend/app/modules/skill_runtime/graph.py:541`）。
+
+## 数据模型
+
+新增表 `trace_spans`，每行对应一次模型调用或工具调用。
+
+| 字段 | 说明 |
+|---|---|
+| `id` | span id |
+| `trace_id` | 运行 id，即 assistant `messages.id`；不属于任何运行的调用（如记忆后台任务）为空 |
+| `task_id` | Skill 任务 id，任务跨多次运行时用来串联；可空 |
+| `account_id` | 发起运行的账户；用于权限和限额 |
+| `kind` | 第一期为 `chat`、`tool`；后续加入 `rerank`、`embedding`（仅查询时的 embedding） |
+| `operation` | 对应 `gen_ai.operation.name`：第一期为 `chat`、`execute_tool` |
+| `purpose` | 业务用途：`plan`、`review`、`verify`、`answer`、`rewrite`、`compact`、`memory_extract`、`skill_inputs`、`skill_act` 等 |
+| `method` | `invoke`、`invoke_sync`、`invoke_tools`、`stream` |
+| `request_model` / `response_model` | 对应 `gen_ai.request.model` 和 `gen_ai.response.model`；后者取自供应商返回 |
+| `provider_config_sha256` | 供应商地址和模型配置的哈希，沿用 rerank 已有做法，不存明文地址 |
+| `prompt_id` | 提示模板标识，见下文"版本信息" |
+| `tool_name` / `tool_schema_sha256` | 工具调用时填写 |
+| `input_tokens` / `output_tokens` | 对应 `gen_ai.usage.*`；供应商未返回则为空，不用本地估算值冒充 |
+| `cost_micro` / `currency` | 按调用时配置的单价算出的费用快照；未配置单价则为空 |
+| `started_at` / `duration_ms` / `first_token_ms` | `first_token_ms` 只用于流式调用 |
+| `status` / `error_code` / `finish_reason` | `ok`、`error`、`cancelled`；错误码沿用 `QAFailure` 的 code |
+| `dispatch_id` | 关联 `model_dispatches` 预算登记表的 id |
+| `request_sha256` / `response_sha256` | 始终记录 |
+| `content_captured` / `content_ref` | 是否保存了全文，以及全文的存放位置 |
+
+索引：`(trace_id, started_at)`、`(account_id, started_at)`、`(purpose, started_at)`。
+
+运行结束时，把该运行的调用次数、token 合计和费用合计写入 `messages.usage`，前端展示和限额检查直接读这一列，不用每次聚合。
+
+## 写入方式
+
+- **上下文传递**：新增 ContextVar `trace_context`，携带 `trace_id`、`task_id`、`account_id`、`purpose`。executor、Skill 运行时和记忆任务在入口处设置；调用方用 `with span_purpose('review'):` 标注用途。没有标注的调用记为 `unlabeled`，用测试保证已知路径不出现 `unlabeled`。
+- **采集点**：`Models` 的四个聊天方法统一记录。工具调用在 Skill 运行时现有的 `step_event` 处记录。
+- **独立事务**：每次调用结束后，用单独的短事务写入 span，不和业务事务绑在一起，这样超时和崩溃的运行也能留下记录。写入失败只记 warning 日志，不让模型调用失败。
+- **usage 读取**：同时读输入 token 和输出 token。流式调用一律请求 `include_usage`；供应商不支持时 token 记为空。
+
+## 版本信息
+
+- **prompt**：每个提示模板定义一个名字，`prompt_id` 由名字加模板文本 sha256 的前 12 位组成。模板一改，标识就自动变化，不依赖人工维护版本号。现有的 `memory_extraction_prompt_version` 保留。
+- **Skill**：沿用执行记录里已有的 Skill 内容哈希。
+- **工具 schema**：对 capability manifest 里的 `inputSchema` 做规范化后计算 sha256。
+
+## 全文存储
+
+- `.env` 新增：
+  - `TRACE_CAPTURE_CONTENT=false`
+  - `TRACE_CONTENT_RETENTION_DAYS=7`
+  - `TRACE_METADATA_RETENTION_DAYS=180`
+- 全文存进 MinIO 的独立桶，`content_ref` 记对象键。单次 Skill 任务最多 48 次模型调用，每次请求体可达上百 KB，放进 PostgreSQL 会让表迅速膨胀。
+- 请求头不入库，API key 不会出现在全文里。
+- 过期清理由定时任务完成：全文到期删除对象并清空 `content_ref`；元数据到期删除 span 行。
+
+## 费用
+
+- `.env` 按模型配置人民币单价：每百万输入 token 的价格和每百万输出 token 的价格。`currency` 字段固定写 `CNY`，保留这个字段是为了以后支持其他币种时不用迁移。
+- 每条 span 记录调用当时的费用快照。日后改了单价，历史费用不变，限额统计也不会漂移。
+
+## 权限
+
+- 管理员可以查看所有账户的元数据；打开全文开关时，也能查看全文。
+- 普通成员可以看自己运行的汇总（`messages.usage`）和 span 明细，不能看全文，也不能看其他账户的任何记录。全文里可能带有检索到的共享资料和业务数据，只开放给管理员。
+
+## 跨进程关联
+
+- 记忆后台任务的载荷带上触发它的 `trace_id`。
+- MCP 调用沿用 `X-Wenyuan-Run-Id`；第二阶段再加 W3C `traceparent`。
+- 日志加一个过滤器，自动带上当前的 `trace_id`。
+
+## 第二阶段：OTel 导出（不在本期）
+
+- 设置 `OTEL_EXPORTER_OTLP_ENDPOINT` 后，同一份 span 按 GenAI 语义约定导出。compose 新增 `tracing` profile 运行 Phoenix。
+- 新增依赖前先做依赖核验，并更新第三方许可声明。
+
+## 验证计划
+
+- 单元测试：用假模型返回 usage，检查每条调用路径都写出了带正确 `purpose` 的 span；失败调用写出 error span；span 写入失败不影响模型调用；流式调用拿到 usage；默认不保存全文。
+- 迁移测试：沿用 `backend/tests` 里已有的迁移测试写法。
+- 真实验证：用真实模型跑 `qa_routing` 基线的一个子集，核对 span 里的 token 和供应商账单一致，并输出第一版按 `purpose` 统计的 p50/p95。
