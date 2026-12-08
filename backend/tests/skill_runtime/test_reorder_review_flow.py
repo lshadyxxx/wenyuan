@@ -425,7 +425,7 @@ def test_repeated_same_quantity_revisions_each_retrieve_business_rules(flow, dem
     for quantity in (300, 300, 300, 300):
         args = calc_args(demo_hub, 'RO-2601', 'SOFA-M3-GRY') | {'approved_quantity': quantity}
         model = ReorderModel({'approved_quantity': quantity}, [run_calls('RO-2601', 'SOFA-M3-GRY'),
-            batch(('calc__reorder_review', args))], f'RO-2601 建议通过。终审数量 {quantity} 件。[E1][C1]', intent='update')
+            batch(('calc__reorder_review', args))], f'RO-2601 建议通过。终审数量 {quantity} 件。[E1][C1]', intent='unclear')
         message = submit(f'按 {quantity} 件通过', model, skill_id=None)
         assert message['result_context']['skill_task']['id'] == task_id
         assert trace(message)['completion']['outcome'] == 'complete', trace(message)['completion']

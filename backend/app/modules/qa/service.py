@@ -220,8 +220,10 @@ async def question(db, sid, payload, settings):
                 payload.request_id, answer.id, settings)
             context = {**context, 'skill_task':task_context}
         else:
-            # The executor classifies first. A question is not a task mutation.
+            # Defer the task mutation until the executor claims this turn.
             context = {**context, 'skill_pending_turn': turn.model_dump(mode='json')}
+            if reorder_turn is not None:
+                context['reorder_quantity_revision'] = True
         user.execution_context = answer.execution_context = context
     db.add(QARequest(workspace_id=SHARED_WORKSPACE_ID, session_id=sid, request_id=payload.request_id,
         payload_hash=digest, user_message_id=user.id, assistant_message_id=answer.id))

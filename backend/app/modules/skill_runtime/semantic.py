@@ -59,6 +59,7 @@ async def prepare(execution, state):
         if run.execution_context.get('skill_task'):
             return None  # Explicit, versioned interaction already atomically consumed.
         pending = run.execution_context.get('skill_pending_turn')
+        reorder_quantity_revision = run.execution_context.get('reorder_quantity_revision') is True
         task = await tasks.get_task(db, UUID(pending['task_id'])) if pending else None
         view = await tasks.task_view(db, task) if task else None
         entry = await db.get(CapabilityEntry, UUID(execution.skill_context['entry_id']))
@@ -75,6 +76,8 @@ async def prepare(execution, state):
     action = (pending or {}).get('action')
     if action in ('explain', 'exit'):
         decision = {'intent': 'explain' if action == 'explain' else 'close'}
+    elif reorder_quantity_revision and task and entry.name == 'reorder-final-review':
+        decision = {'intent': 'update', 'reason': 'validated_reorder_quantity_reply'}
     else:
         try:
             response = await invoke(execution,
