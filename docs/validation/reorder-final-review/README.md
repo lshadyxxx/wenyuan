@@ -954,3 +954,53 @@ python -m pytest tests/skill_runtime tests/api/test_capabilities.py -q
 | 终审数量 | 1200（来源：需求 demand） | [C2] |
 …
 ```
+
+## 2026-12-08 任务累计额度与重新评估
+
+最终被测提交为 `39ce667`，包含 SOP 额度说明 `286f358`、任务耗尽提示 `c75e8e7` 和按改量输入区分规则检索操作 `39ce667`。本地 `api` 与 `worker` 通过 `docker compose up -d --force-recreate --wait api worker` 重建，均为 `healthy`。容器配置核对为 `SKILL_MAX_TOOL_CALLS=32`、`SKILL_MAX_MODEL_CALLS=96`、`SKILL_TOTAL_TIMEOUT_SECONDS=300`。根 `.env` 首尾 SHA-256 一致。真实评估使用 `deepseek-flash`、只读 `demo-hub` 和已有 SOP 知识库。能力目录与真实运行记录中的 Skill `content_sha256` 为 `1ee4aef837104a118eb593aadedb8284b045d9faf10ba1b583668516af858e88`。
+
+### 耗尽出口
+
+| 入口 | 处理 |
+| --- | --- |
+| `qa/service.py` 中识别到已结束翻单的改量回复 | 对已耗尽的三项累计额度返回 409，保留任务、运行账本和历史结果。 |
+| `tasks.reserve_turn` | 在预留续接前检查剩余额度和拟计入的模型调用，返回带提示的 409。 |
+| `semantic.prepare` | 在判为继续任务后拦截耗尽，向当前会话返回提示。 |
+| `model_budget.reserve` 与 `graph.execute_skill` | 在下一次任务模型调用前拒绝派发，回传统一提示并保存已取得的结果。 |
+| `operations.invoke` 与 `graph.act` | 在任务工具次数碰到上限时停止新的工具派发。额度提示随已保存的部分结果返回。独立操作的三次尝试上限和单轮限制沿用各自的提示。 |
+| `graph.load_skill`、`graph.act` 与阶段执行边界 | 用任务已用时长加本次用时与任务上限比较。累计时间真正耗尽后停止并保存部分结果。单次运行超时与提前收尾沿用各自分支。 |
+
+`task_budget_message` 按额度类型生成说明。翻单已选定 `RO-2601` 时，工具次数耗尽的提示为「本翻单任务的累计额度已用完（工具调用次数）。请重新发送『评估 RO-2601 翻单』，原任务和历史结果保留。」其他 Skill 使用「当前任务」及通用重新评估提示。聊天页通过 `request` 把响应体的 `message` 传给 `ApiError`，再经 `attachmentError` 显示在 `role=alert` 中。验证覆盖后端 409 响应及前端源码的透传链路。
+
+### 受控验证
+
+受控 HTTP 用例覆盖三种已耗尽任务的改量 409，以及改量中耗尽工具次数、耗尽累计时长、普通超时和通用 Skill 提示。已耗尽的任务收到 `skill_selection=default`、带当前翻单 `skill_id`、省略 `skill_turn` 的原始评估问题时，新任务写入测试当前的工具额度 24、模型额度 60、运行额度 190 秒。旧任务的 `runtime`、状态、版本、运行标识和历史响应均与重发前一致。默认请求若也省略 `skill_id`，当前服务对该完整原题没有自动选择翻单 Skill 的逻辑，聊天页清空选择时需重新选择翻单终审 Skill。
+
+在 `backend/` 设置 `PYTHONPATH=.` 并使用 `F:/ai_2026/WeKnora-main-res/wenyuan/backend/.venv/Scripts/python.exe` 执行。两组结果对应 `39ce667`。
+
+```text
+python -m pytest tests/skill_runtime/test_reorder_review_flow.py tests/skill_runtime/test_reorder_review_bindings.py -q
+54 passed in 265.35s (0:04:25)
+
+python -m pytest tests/skill_runtime tests/api/test_capabilities.py -q
+241 passed, 23 skipped in 879.52s (0:14:39)
+```
+
+`git diff --exit-code c65c160 -- contracts/openapi.json frontend` 退出码为 0。
+
+### 真实服务用量
+
+最终验收会话 `3daed5a9-04e7-4708-bfbc-8623e037317a`。选择 `RO-2601` 后，用只读数据库查询确认同一任务 `37031fca-855c-47dc-904b-a084714a4706` 的 `runtime.limits` 为 `tool_calls=32`、`active_seconds=300`、`model_rounds=8`，`runtime.model_call_limit=96`。表中均为每次运行结束后的累计用量。选单前置 run `012076a7-c29d-4f8f-9904-03dc18492f68` 返回待选单的中间状态，其用量已计入完整评估行。
+
+| 步骤 | Run ID | 完成状态 | 决策数量与来源 | 工具次数 | 模型次数 | 活动秒数 |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| 选单后完整评估 | `e32c0acd-8dbf-4983-8d24-67553dacf39f` | `complete` | 400，`material_control` | 10 | 14 | 32.12 |
+| 改量 300 | `685e9653-b33f-4f8c-8804-b6836c566d59` | `complete` | 300，`approved` | 13 | 26 | 61.83 |
+| 改量 350 | `f086c9ab-ec12-4e92-b75d-8f0f06a221b7` | `complete` | 350，`approved` | 15 | 37 | 88.11 |
+| 改量 320 | `9572f386-375d-4e7d-9f14-492949a790cc` | `complete` | 320，`approved` | 17 | 48 | 115.92 |
+
+按此次三轮均值，每次改量新增约 2.33 次工具调用、11.33 次模型调用和 27.93 秒。按三项剩余额度分别除以对应均值并向下取整，完整评估后预计可再改量约 **7 次**，完成表中三次改量后预计还可改量约 **4 次**。两处估算均由模型调用额度决定，实际用量会随模型调用和答案核对次数变化。
+
+首次验证使用 `c75e8e7`。第三次改量 `01ba3528-2760-4f20-8c1c-88e36020fc70` 返回 `partial`，累计额度用到 15 次工具、42 次模型调用和 130.66 秒。`kb.search` 的操作键当时只包含翻单关键词，跨选单和改量共享单操作三次尝试上限。新增 `approved_quantity` 依赖后，不同数量分别取得业务规则来源。单操作三次限制和任务累计账本仍各自执行。复验沿用旧任务时，旧任务读取创建时的 Skill 快照，仍观察到该限制。随后使用新建任务和新 Skill 包复验。
+
+新包前两组复验分别在 350 件及 300 件出现 `partial`，对应 `3198596b-fae8-4544-ad4c-3757851ae869`、`24e4fdae-d6b5-4e5a-a86a-b532fbc71207`。两个 run 都取得正确计算和规则来源，答案核对分别删除 5 行和 1 行。第三组连续三次均为 `complete`。真实服务验证期间未人工触发任务级额度耗尽。
