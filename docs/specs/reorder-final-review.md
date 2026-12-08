@@ -361,9 +361,9 @@ RO-2603 的 Amazon 毛利率 7.75% 低于 10%，但 Amazon 不是判定平台，
 
 ### 答案核对（`verify.py`）
 
-有 `calc.reorder_review` 步骤时，除通用数字成员核对外，再做以下两类核对：
+翻单答案除通用数字成员核对外，还要检查仅由计算器产出的字段和结论。有成功的 `calc.reorder_review` 步骤时，按计算结果核对。没有成功步骤时，直接陈述这些字段的具体数字或使用肯定的结论标签，报 `calculation_missing`，进入现有的修复和删句流程。
 
-- **结论一致性**：答案出现“建议通过”而 verdict 不是 approve 时报 `verdict_mismatch`。“建议驳回”对应 reject，“需人工判断”对应 manual_review，规则相同。
+- **结论一致性**：肯定的“建议通过”“建议驳回”“需人工判断”分别对应 `approve`、`reject`、`manual_review`，不一致时报 `verdict_mismatch`。`manual_review` 下的否定结论须在同一行配有肯定的“需人工判断”。“不需人工判断”本身报 `verdict_mismatch`。
 - **标签数字**：标签后紧跟的数值必须等于对应输出，比较到 0.01，不一致时报 `bound_amount_mismatch`。
 
   | 标签 | 输出字段 |
@@ -374,6 +374,9 @@ RO-2603 的 Amazon 毛利率 7.75% 低于 10%，但 Amazon 不是判定平台，
   | `在库周转` | `stock_turnover_days` |
   | `补货时效` | `replenish_lead_days` |
   | `数量差异` | `quantity_variance_pct` |
+  | `合同行批次`、`本次批次`、`批次应为`、`新批次`、`批次号`等 | `contract_line.batch_no`，按整数值比较 |
+
+  销售需求、物控建议、库存和日均销量、下单／提货／安全天数及已有合同批次列表可引用对应工具原始结果。`补货时效`是三项天数之和，`在库周转`由库存及加权日均销量计算。采购金额、计算建议量、终审数量、数量差异和新批次均取自计算器输出。
 
 ## 验收标准
 

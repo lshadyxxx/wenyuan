@@ -167,3 +167,36 @@ def test_reorder_verdict_matches_affirmative_labels(evidence, verdict, answer, e
     steps.append(dict(id='C1', kind='calc', tool=TOOL, status='ran', result=result))
     issues = verify_answer(answer, dict(inputs=inputs, steps=steps), references)
     assert issues == [dict(code='verdict_mismatch', value=label, expected=verdict) for label in expected]
+
+
+@pytest.mark.parametrize('failed_calculation', [False, True])
+def test_reorder_answer_requires_successful_calculation_for_derived_claims(evidence, failed_calculation):
+    _, inputs, steps, references = evidence
+    quote = next(step for step in steps if step['tool'] == 'demo-hub.fac_get_quotes')
+    quote['result']['records'] = []
+    steps[0]['result']['records'][0]['suggested_quantity'] = 260
+    if failed_calculation:
+        steps.append(dict(id='C1', kind='calc', tool=TOOL, status='failed', result=dict(error=dict(code='invalid_arg'))))
+    answer = ('物控建议 260 [E1]。已有合同批次 1、2、3 [E4]。\n批次应为 2。\n'
+        '| 终审数量 | 260 件 |\n不建议驳回，需人工判断。')
+    trace = dict(skill=dict(name='reorder-final-review'), inputs=inputs, steps=steps)
+    assert verify_answer(answer, trace, references) == [
+        dict(code='calculation_missing', value='batch_no'),
+        dict(code='calculation_missing', value='decision_quantity'),
+        dict(code='calculation_missing', value='需人工判断')]
+    if not failed_calculation:
+        trace['skill']['name'] = 'other-skill'
+        assert not verify_answer(answer, trace, references)
+
+
+@pytest.mark.parametrize('label', ['合同行批次', '本次批次', '批次应为', '新批次', '批次号', '批次'])
+def test_reorder_batch_compares_new_batch_and_preserves_historical_batches(evidence, label):
+    args, inputs, steps, references = evidence
+    result = reorder_review(args)
+    steps.append(dict(id='C1', kind='calc', tool=TOOL, status='ran', result=result))
+    trace = dict(inputs=inputs, steps=steps)
+    assert result['outputs']['contract_line']['batch_no'] == 4
+    answer = f'已有合同批次 1、2、3 [E4]，{label} 4 [C1]。\n| 批次号 | 4 | [C1] |'
+    assert not verify_answer(answer, trace, references)
+    assert verify_answer(answer.replace(f'{label} 4', f'{label} 3'), trace, references) == [
+        dict(code='bound_amount_mismatch', value='batch_no', expected='4')]

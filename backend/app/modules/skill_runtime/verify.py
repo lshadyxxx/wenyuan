@@ -19,6 +19,10 @@ COMPARISON_LABELS = {'总差价': 'total_difference', '差价': 'total_differenc
 REORDER_LABELS = {'计算建议量': 'computed_quantity', '终审数量': 'decision_quantity',
     '采购金额': 'purchase_amount', '在库周转': 'stock_turnover_days',
     '补货时效': 'replenish_lead_days', '数量差异': 'quantity_variance_pct'}
+REORDER_BATCH_LABEL = re.compile(
+    r'(合同行批次号?|本次批次号?|批次应为|新批次号?|批次号?)\s*(?:为|是|等于)?\s*[：:=|]?\s*('
+    + NUMBER.pattern + r')')
+HISTORICAL_BATCH = re.compile(r'(?:已有|既有|历史|现有|原有|既往|最大|最近)\s*(?:合同)?\s*$')
 REORDER_VERDICTS = {'建议通过': 'approve', '建议驳回': 'reject', '需人工判断': 'manual_review'}
 REORDER_VERDICT_LABEL = re.compile(r'(不\s*)?(' + '|'.join(REORDER_VERDICTS) + r')')
 
@@ -152,32 +156,46 @@ def financial_issues(answer, steps):
 
 def reorder_issues(answer, steps):
     calculations = {step['id']: step['result'].get('outputs', {}) for step in steps.values()
-        if step.get('tool') == 'calc.reorder_review'}
-    if not calculations:
-        return []
+        if step.get('tool') == 'calc.reorder_review' and step['result'].get('outputs')}
     issues = []
-    latest = next(reversed(calculations.values()))
+    latest = next(reversed(calculations.values()), None)
     for line in answer.splitlines():
         cited = [calculations[key] for key in REFERENCE.findall(line) if key in calculations]
         outputs = cited[-1] if cited else latest
         clean = REFERENCE.sub('', line).replace('**', '').replace('`', '')
-        manual_review = outputs.get('verdict') == 'manual_review'
+        actual_verdict = outputs.get('verdict') if outputs else None
         mentions = REORDER_VERDICT_LABEL.findall(clean)
         affirmative = {label for negation, label in mentions if not negation}
         negated = {label for negation, label in mentions if negation}
         for label, verdict in REORDER_VERDICTS.items():
-            if ((outputs.get('verdict') != verdict and label in affirmative)
-                    or (manual_review and label in negated
+            if outputs is None:
+                if label in affirmative:
+                    issues.append({'code': 'calculation_missing', 'value': label})
+            elif ((actual_verdict != verdict and label in affirmative)
+                    or (actual_verdict == 'manual_review' and label in negated
                         and (verdict == 'manual_review' or '需人工判断' not in affirmative))):
-                issues.append({'code': 'verdict_mismatch', 'value': label, 'expected': outputs.get('verdict')})
+                issues.append({'code': 'verdict_mismatch', 'value': label, 'expected': actual_verdict})
         for label, field in REORDER_LABELS.items():
             pattern = (re.escape(label) + r'(?:天数|件数|比例)?\s*(?:为|是|约为|约|等于)?\s*[：:=|]?\s*'
                 r'(?:[A-Z]{3}\s*|[¥￥$]\s*)?(' + NUMBER.pattern + r')')
-            expected = (outputs.get('contract_line', {}).get(field) if field == 'purchase_amount' else outputs.get(field))
             for match in re.finditer(pattern, clean):
+                if outputs is None:
+                    issues.append({'code': 'calculation_missing', 'value': field})
+                    continue
+                source = outputs.get('contract_line', {}) if field == 'purchase_amount' else outputs
+                expected = source.get(field)
                 issue = bound_amount_issue(match[1], expected, field)
                 if issue:
                     issues.append(issue)
+        for match in REORDER_BATCH_LABEL.finditer(clean):
+            if match[1] in ('批次', '批次号') and HISTORICAL_BATCH.search(clean[:match.start()]):
+                continue
+            if outputs is None:
+                issues.append({'code': 'calculation_missing', 'value': 'batch_no'})
+                continue
+            expected = outputs.get('contract_line', {}).get('batch_no')
+            if expected is None or '%' in match[2] or decimal_value(match[2]) != Decimal(expected):
+                issues.append({'code': 'bound_amount_mismatch', 'value': 'batch_no', 'expected': str(expected)})
     return issues
 
 
@@ -211,7 +229,9 @@ def verify_answer(answer, trace, references):
     knowledge = {f"K{reference['ref_no']}": reference for reference in references}
     issues = []
     issues.extend(financial_issues(answer, steps))
-    issues.extend(reorder_issues(answer, steps))
+    if ((trace.get('skill') or {}).get('name') == 'reorder-final-review'
+            or any(step.get('tool') == 'calc.reorder_review' for step in trace['steps'])):
+        issues.extend(reorder_issues(answer, steps))
     profit = next((step['result'] for step in reversed(list(steps.values()))
         if step.get('tool') == 'calc.profit'), None)
     if profit:
