@@ -16,6 +16,22 @@ def verified_subject(args, steps):
                 for record in step.get('result',{}).get('records',[])) for step in steps)}
 
 
+ISSUE_TEXT = {'source_value_mismatch': '与来源数据不一致', 'source_missing': '来源中缺少此项',
+    'source_conflict': '多个来源取值冲突', 'source_missing_or_conflicting': '来源缺失或取值冲突',
+    'supplier_mismatch': '与翻单记录的供应商不一致', 'invalid_quotes': '报价数据无效'}
+
+
+def mismatch_error(issues, attempt):
+    """Calculator arguments come from the model, so the error names each field and asks nothing of the user."""
+    def describe(issue):
+        reason = ISSUE_TEXT.get(issue.get('code')) or ('与用户给出的值不一致' if issue.get('source') == 'user' else '与来源数据不一致')
+        expected = f"，应为 {issue['expected']}" if issue.get('expected') is not None else ''
+        return f"{issue.get('field')}{reason}{expected}"
+    return {**tool_error('schema_validation_failed', attempts=attempt), 'issues': issues, 'code': 'calculation_input_mismatch',
+        'message': '计算参数与来源数据不一致。', 'detail': '；'.join(describe(issue) for issue in issues[:6]) + '。',
+        'suggestion': '问源会按来源数据修正参数后自动重试，无需你操作。'}
+
+
 async def invoke(runtime, tool, args, *, invalid=None):
     key = None
     for _ in range(MAX_TOOL_ATTEMPTS):
@@ -89,7 +105,7 @@ async def invoke(runtime, tool, args, *, invalid=None):
             operation_id, attempt = operation.id, consecutive + 1
         # No task/account/Run locks are held over the network call.
         if invalid:
-            error = {**tool_error('schema_validation_failed',attempts=attempt),'issues':invalid,'code':'calculation_input_mismatch'}
+            error = mismatch_error(invalid, attempt)
             result = dict(status='invalid_arg',content={'error':error},attempts=1,
                 result_ref=receipt_id,result_sha256=fingerprint(error),attempt_history=[])
         else:

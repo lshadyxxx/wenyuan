@@ -80,6 +80,11 @@ def test_skill_entry_rejects_calculation_without_complete_sources_and_persists_t
     calculation=message['turn_context']['skill_trace']['steps'][-1]
     assert calculation['status']=='invalid_arg'
     assert calculation['source_binding']['issues']
+    # The model, not the user, passed these values: the step names the mismatched field and asks nothing of the user.
+    error = message['result_context']['agent_steps'][-1]['error']
+    assert error['message'] == '计算参数与来源数据不一致。'
+    assert calculation['source_binding']['issues'][0]['field'] in error['detail']
+    assert error['suggestion'] == '问源会按来源数据修正参数后自动重试，无需你操作。'
     assert message['turn_context']['skill_trace']['verify']['passed']
     with Session(world[2]) as db:
         assert len(db.scalars(select(CapabilityCall).where(CapabilityCall.run_id == UUID(rid))).all()) == 1

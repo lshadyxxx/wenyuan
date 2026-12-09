@@ -15,9 +15,15 @@ def builtin_entries():
     accounting_fields = {name: number for name in ('estimation_price', 'gross_profit_delivered',
         'gross_profit_pickup', 'refund_ratio', 'ad_ratio')}
     accounting_fields.update({name: {'type': 'string', 'minLength': 1} for name in ('platform', 'currency')})
+    accounting_fields['currency'] = {**accounting_fields['currency'], 'description': '该平台售价币种，取 fin_get_reorder_accounting 记录的 currency'}
     reorder_fields = {name: number for name in ('avg_sale_7d', 'avg_sale_30d', 'unit_price', 'box_length_cm',
         'box_width_cm', 'box_height_cm', 'fx_rate', 'variance_threshold', 'low_margin_rate')}
     reorder_fields.update({name: {'type': 'string', 'minLength': 1} for name in ('reorder_id', 'supplier_id', 'currency', 'as_of_date')})
+    # Platform rows carry their own selling currency, so the top-level fields need to say which record they come from.
+    reorder_fields['currency'] = {**reorder_fields['currency'],
+        'description': '工厂报价币种，取 fac_get_quotes 记录的 currency，不是平台售价币种'}
+    reorder_fields['fx_rate'] = {**reorder_fields['fx_rate'],
+        'description': 'fin_get_fx_rate 记录的 fx_rate（平台售价币种换算到工厂报价币种），原样传入'}
     reorder_fields.update({name: {'type': 'integer', 'minimum': 0} for name in
         ('stock', 'in_transit', 'undelivered', 'order_days', 'pickup_days', 'safety_days', 'delivery_days')})
     reorder_fields.update({name: {'type': 'integer', 'minimum': 1} for name in

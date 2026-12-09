@@ -3,10 +3,17 @@ defineProps<{ messageId: string; active: boolean; steps: Record<string, any>[]; 
 const statusLabels: Record<string, string> = { running:'执行中', retrying:'正在重试', ran:'已完成', failed:'执行失败', timeout:'响应超时', denied:'权限不足', invalid_arg:'参数无效', capability_gap:'工具不可用' }
 function tone(status: string) { return status === 'ran' ? 'ok' : ['running', 'retrying'].includes(status) ? 'busy' : 'bad' }
 function elapsed(ms: number | undefined) { const value = ms || 0; return value < 1000 ? value + ' ms' : (value / 1000).toFixed(1) + ' s' }
+// A failed call counts as corrected when a later call of the same tool succeeded.
+function recovered(steps: Record<string, any>[], index: number) {
+  const step = steps[index]
+  return tone(step.status) === 'bad' && steps.slice(index + 1).some(later => later.tool === step.tool && later.status === 'ran')
+}
+function rowTone(steps: Record<string, any>[], index: number) { return recovered(steps, index) ? 'recovered' : tone(steps[index].status) }
 function summary(steps: Record<string, any>[]) {
-  const failed = steps.filter(step => tone(step.status) === 'bad').length
+  const tones = steps.map((_, index) => rowTone(steps, index))
+  const failed = tones.filter(value => value === 'bad').length, fixed = tones.filter(value => value === 'recovered').length
   const total = steps.reduce((sum, step) => sum + (step.elapsed_ms || 0), 0)
-  return [steps.length + ' 步', failed ? failed + ' 步未成功' : '', '共 ' + elapsed(total)].filter(Boolean).join(' · ')
+  return [steps.length + ' 步', failed ? failed + ' 步未成功' : '', fixed ? fixed + ' 步已自动修正' : '', '共 ' + elapsed(total)].filter(Boolean).join(' · ')
 }
 </script>
 <template>
@@ -14,12 +21,12 @@ function summary(steps: Record<string, any>[]) {
     <details v-if="steps.length" :open="active">
       <summary>执行步骤 <span class="skill-steps-summary">{{ summary(steps) }}</span></summary>
       <ol class="skill-steps">
-        <li v-for="(step, index) in steps" :key="step.step_id" class="skill-step" :data-tone="tone(step.status)">
+        <li v-for="(step, index) in steps" :key="step.step_id" class="skill-step" :data-tone="rowTone(steps, index)">
           <span class="skill-step-index" aria-hidden="true">{{ index + 1 }}</span>
           <div class="skill-step-body">
             <div class="skill-step-heading">
               <span class="skill-step-name">{{ step.label }}<code v-if="step.label !== step.tool">{{ step.tool }}</code></span>
-              <span class="skill-step-meta"><span v-if="(step.attempts || 0) > 1" class="skill-step-retry">重试 {{ step.attempts - 1 }} 次</span><span class="skill-step-status">{{ statusLabels[step.status] || step.status }}</span><span class="skill-step-time">{{ elapsed(step.elapsed_ms) }}</span></span>
+              <span class="skill-step-meta"><span v-if="(step.attempts || 0) > 1" class="skill-step-retry">重试 {{ step.attempts - 1 }} 次</span><span class="skill-step-status">{{ recovered(steps, index) ? (statusLabels[step.status] || step.status) + '，已自动修正' : statusLabels[step.status] || step.status }}</span><span class="skill-step-time">{{ elapsed(step.elapsed_ms) }}</span></span>
             </div>
             <template v-if="step.error">
               <p class="skill-step-error" role="status">{{ step.error.message }}</p>
@@ -65,7 +72,9 @@ function summary(steps: Record<string, any>[]) {
 .skill-step[data-tone="bad"] { background:#fdf5f3; }
 .skill-step-index { flex:none;display:grid;place-items:center;width:18px;height:18px;margin-top:1px;border-radius:50%;font-size:11px;font-variant-numeric:tabular-nums;background:#e5efe8;color:#0f6b3f; }
 .skill-step[data-tone="bad"] .skill-step-index { background:#f8e0db;color:#9d3b30; }
-.skill-step[data-tone="busy"] .skill-step-index { background:#fbf0dd;color:#7a4d12; }
+.skill-step[data-tone="busy"] .skill-step-index, .skill-step[data-tone="recovered"] .skill-step-index { background:#fbf0dd;color:#7a4d12; }
+.skill-step[data-tone="recovered"] { background:#fdfaf3; }
+.skill-step[data-tone="recovered"] .skill-step-status, .skill-results .skill-step[data-tone="recovered"] .skill-step-error { color:#7a4d12; }
 .skill-step-body { flex:1;min-width:0; }
 .skill-step-heading { display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap; }
 .skill-step-name { color:#294536; }
