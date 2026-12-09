@@ -66,7 +66,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize',resize);window.visua
   <aside v-if="tasks.length || error" ref="panel" class="skill-task-dock" :class="{ collapsed }" :style="style" aria-label="业务任务列表" @keydown.esc.stop="collapsed = true">
     <header @pointerdown="drag" @pointermove="move" @pointerup="end" @pointercancel="end">
       <strong title="最多保留5个任务、24小时；满额新建时移出最早结束的任务，历史结果保留。">业务任务 <span>{{ tasks.length }}/5</span></strong>
-      <div><button v-if="!narrow" type="button" @click="reset">重置位置</button><button type="button" :aria-expanded="!collapsed" @click="toggle">{{ collapsed ? '展开' : '折叠' }}</button></div>
+      <div><button v-if="!narrow && !collapsed" type="button" @click="reset">重置位置</button><button type="button" :aria-expanded="!collapsed" @click="toggle">{{ collapsed ? '展开' : '折叠' }}</button></div>
     </header>
     <div v-if="!collapsed" class="dock-body">
       <ol>
@@ -102,7 +102,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize',resize);window.visua
 <style scoped>
 .skill-task-dock { position: fixed; z-index: 35; right: 24px; top: 120px; width: 326px; max-width: calc(100vw - 24px); color: #294536; background: #fff; border: 1px solid #bacdc0; border-radius: 12px; font-size: 13px; line-height: 1.5; }
 .skill-task-dock header { display:flex; justify-content:space-between; align-items:center; padding:12px; gap:8px; cursor:grab; touch-action:none; background:#f0f5f1; border-radius:12px 12px 0 0; }
-.skill-task-dock.collapsed { width:auto; }
+.skill-task-dock.collapsed { width:auto; right:12px; }
 .skill-task-dock.collapsed header { padding:4px 4px 4px 12px; border-radius:12px; }
 .skill-task-dock header strong { white-space:nowrap; }
 .skill-task-dock header span { font-weight:400; font-variant-numeric:tabular-nums; }

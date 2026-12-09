@@ -60,8 +60,10 @@ def flow(world, tmp_path, monkeypatch, demo_hub):
         skill = db.scalar(select(CapabilityEntry).where(CapabilityEntry.name == 'reorder-final-review'))
         skill_id = str(skill.id)
         for name in skill.manifest['tools']:
+            # Scanned MCP tools keep the server-declared title at the manifest top level.
+            manifest = {'inputSchema': {'type': 'object'}} | ({'title': '查询翻单'} if name == 'demo-hub.pur_list_reorders' else {})
             db.add(CapabilityEntry(id=uuid4(), source='mcp', name=name, server_id=name.split('.', 1)[0],
-                access='read', status='registered', manifest={'inputSchema': {'type': 'object'}}))
+                access='read', status='registered', manifest=manifest))
 
     client = world[0]
     sid = client.post('/api/v1/sessions', json={}).json()['id']
@@ -173,6 +175,7 @@ def select_sofa(flow, demo_hub, *, attempt_historical=False):
         'SOFA-M3-GRY · 三人位布艺沙发（灰） · 450 件 · Amazon,Wayfair',
         'SOFA-M3-BEI · 三人位布艺沙发（米） · 1200 件 · Amazon']
     assert len(trace(message)['steps']) == 1
+    assert [step['label'] for step in message['result_context']['agent_steps']] == ['查询翻单']
     args = calc_args(demo_hub, 'RO-2601', 'SOFA-M3-GRY')
     response = client.post(f"/api/v1/skill-tasks/{task['id']}/respond", json=dict(request_id=str(uuid4()),
         expected_version=task['version'], interaction_id=task['interaction']['id'], action='select', option_id='RO-2601'))

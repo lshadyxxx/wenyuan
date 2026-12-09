@@ -318,7 +318,8 @@ class SkillExecution:
 
     async def step_event(self, key, kind, tool, status, elapsed=0, *, attempts=None, error=None):
         entry = self.entries.get(tool)
-        label = (entry.manifest.get('annotations') or {}).get('title') if entry else None
+        # Built-in tools keep the title under annotations; MCP tools keep it at the top level.
+        label = ((entry.manifest.get('annotations') or {}).get('title') or entry.manifest.get('title')) if entry else None
         data = dict(step_id=key,kind=kind,tool=tool,label=label or tool,status=status,elapsed_ms=elapsed)
         if attempts is not None:
             data.update(attempts=attempts, max_attempts=3)
