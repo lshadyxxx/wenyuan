@@ -3,7 +3,10 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { SkillTaskView } from '../../api/qa'
 const props = defineProps<{ tasks: SkillTaskView[]; activeId?: string; busy?: boolean; error?: string }>()
 const emit = defineEmits<{ command: [task: SkillTaskView, action: 'pause' | 'resume' | 'close' | 'transfer_to_new_session']; plain: [] }>()
-const collapsed = ref(false), expanded = ref(''), confirmClose = ref('')
+// Collapsed by default: the inline task panel already shows the current task, so the list only opens on request.
+const collapseKey = 'wenyuan-task-dock-collapsed'
+const collapsed = ref(true), expanded = ref(''), confirmClose = ref('')
+function toggle() { collapsed.value = !collapsed.value; try { localStorage.setItem(collapseKey, String(collapsed.value)) } catch {} }
 const panel = ref<HTMLElement | null>(null)
 const position = ref<{ x: number; y: number } | null>(null)
 const mobileBottom = ref(160)
@@ -47,6 +50,7 @@ watch(() => props.tasks.length, async () => { await nextTick(); resize() })
 function expiry(task: SkillTaskView) { return task.expires_at ? new Date(task.expires_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })+' 到期' : '创建后24小时到期' }
 function allowed(task: SkillTaskView, action: string) { return task.permitted_actions?.includes(action) ?? true }
 onMounted(() => {
+  try { if (innerWidth >= 700 && localStorage.getItem(collapseKey) === 'false') collapsed.value = false } catch {}
   try { const saved = JSON.parse(localStorage.getItem('wenyuan-task-dock-position') || 'null'); if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) position.value = bounds(saved.x,saved.y) } catch {}
   window.addEventListener('resize',resize)
   window.visualViewport?.addEventListener('resize',resize)
@@ -59,10 +63,10 @@ onBeforeUnmount(() => { window.removeEventListener('resize',resize);window.visua
 </script>
 
 <template>
-  <aside v-if="tasks.length || error" ref="panel" class="skill-task-dock" :style="style" aria-label="业务任务列表" @keydown.esc.stop="collapsed = true">
+  <aside v-if="tasks.length || error" ref="panel" class="skill-task-dock" :class="{ collapsed }" :style="style" aria-label="业务任务列表" @keydown.esc.stop="collapsed = true">
     <header @pointerdown="drag" @pointermove="move" @pointerup="end" @pointercancel="end">
       <strong title="最多保留5个任务、24小时；满额新建时移出最早结束的任务，历史结果保留。">业务任务 <span>{{ tasks.length }}/5</span></strong>
-      <div><button v-if="!narrow" type="button" @click="reset">重置位置</button><button type="button" :aria-expanded="!collapsed" @click="collapsed = !collapsed">{{ collapsed ? '展开' : '折叠' }}</button></div>
+      <div><button v-if="!narrow" type="button" @click="reset">重置位置</button><button type="button" :aria-expanded="!collapsed" @click="toggle">{{ collapsed ? '展开' : '折叠' }}</button></div>
     </header>
     <div v-if="!collapsed" class="dock-body">
       <ol>
@@ -98,6 +102,8 @@ onBeforeUnmount(() => { window.removeEventListener('resize',resize);window.visua
 <style scoped>
 .skill-task-dock { position: fixed; z-index: 35; right: 24px; top: 120px; width: 326px; max-width: calc(100vw - 24px); color: #294536; background: #fff; border: 1px solid #bacdc0; border-radius: 12px; font-size: 13px; line-height: 1.5; }
 .skill-task-dock header { display:flex; justify-content:space-between; align-items:center; padding:12px; gap:8px; cursor:grab; touch-action:none; background:#f0f5f1; border-radius:12px 12px 0 0; }
+.skill-task-dock.collapsed { width:auto; }
+.skill-task-dock.collapsed header { padding:4px 4px 4px 12px; border-radius:12px; }
 .skill-task-dock header strong { white-space:nowrap; }
 .skill-task-dock header span { font-weight:400; font-variant-numeric:tabular-nums; }
 .skill-task-dock button { font:inherit; color:inherit; background:transparent; border:0; padding:6px 8px; min-height:34px; border-radius:5px; cursor:pointer; }

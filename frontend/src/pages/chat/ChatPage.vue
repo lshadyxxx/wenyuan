@@ -46,6 +46,12 @@ const activeSkillTask = ref<SkillTaskView | null>(null), skillTaskError = ref(''
 const skillSelection = ref<'explicit' | 'default'>('default')
 const skillTasks = ref<SkillTaskView[]>([]), taskSelectionRevision = ref(0), taskControlBusy = ref(false), plainConsult = ref(false)
 const taskDrafts = new Map<string,string>()
+// The waiting question is already the body of the latest message; the panel then shows only the reply controls.
+const taskQuestionShown = computed(() => {
+  const task = activeSkillTask.value, latest = items.value[items.value.length - 1]
+  const question = task?.interaction?.payload.question?.trim()
+  return !!question && latest?.id === task?.last_run_id && latest?.content.trim() === question
+})
 let taskTimer: ReturnType<typeof setInterval> | undefined
 let pendingTaskCommand: { key: string; payload: Parameters<typeof controlSkillTask>[1] } | null = null
 let taskReplyPending: { key: string; id: string } | null = null
@@ -1267,7 +1273,7 @@ onBeforeUnmount(() => { epoch++; historyEpoch++; disconnect(); resetEvidenceStat
               <summary>回答说明</summary>
               <ul><li v-for="note in answerNotes(item)" :key="note">{{ note }}</li></ul>
             </details>
-            <div v-if="!isActive(item) && (!activeSkillTask || activeSkillTask.name !== skillResult(item).skill?.name) && item.result_context?.clarification && taskResults(item.result_context).some(task => task.outcome === 'needs_clarification')" class="attempt-actions"><span>{{ clarificationQuestion(item.result_context) }}</span><button type="button" class="text-button" :disabled="active || sending" @click="clarify(item)">补充本任务条件</button></div>
+            <div v-if="!isActive(item) && (!activeSkillTask || activeSkillTask.name !== skillResult(item).skill?.name) && item.result_context?.clarification && taskResults(item.result_context).some(task => task.outcome === 'needs_clarification')" class="attempt-actions"><span v-if="clarificationQuestion(item.result_context).trim() !== item.content.trim()">{{ clarificationQuestion(item.result_context) }}</span><button type="button" class="text-button" :disabled="active || sending" @click="clarify(item)">补充本任务条件</button></div>
             <div v-for="offer in (isActive(item) ? [] : skillSuggestions(item.result_context))" :key="offer.task_id" class="skill-suggestion" role="group" :aria-label="'Skill 建议 ' + offer.task_id">
               <p class="skill-suggestion-question">将发送：{{ offer.suggested_question }}</p>
               <div class="skill-suggestion-actions">
@@ -1302,8 +1308,7 @@ onBeforeUnmount(() => { epoch++; historyEpoch++; disconnect(); resetEvidenceStat
             <div v-if="cited(item).length" class="answer-references"><div class="section-kicker">答案引用</div><button v-for="r in cited(item)" :key="r.ref_no" :id="answerListCitationId(item.id, r.ref_no)" :ref="listEntry(item.id, r.ref_no)" :aria-current="isSelected(item.id, r.ref_no) ? 'true' : undefined" :aria-label="'引用 ' + formatRefNo(r.ref_no) + '，' + citationLabel(r) + '，' + sourceName(r)" @click="openEvidence(item.id, r.ref_no, 'answer-list')"><span class="reference-index">{{ formatRefNo(r.ref_no) }}</span>{{ citationLabel(r) }} · {{ sourceName(r) }}</button></div>
           </div></div>
         </article>
-        <p v-if="activeSkillTask" class="live-chat-notice">当前输入关联：{{ activeSkillTask.display_name }} · {{ activeSkillTask.parameters.sku || activeSkillTask.parameters.item_keyword || '当前业务' }}</p>
-        <SkillTaskPanel v-if="activeSkillTask" :key="activeSkillTask.id" :task="activeSkillTask" :busy="active || sending || loading" :error="skillTaskError" @reply="replySkillTask" @exit="exitSkillTask" @restart="restartSkillTask"/>
+        <SkillTaskPanel v-if="activeSkillTask" :key="activeSkillTask.id" :task="activeSkillTask" :busy="active || sending || loading" :error="skillTaskError" :question-shown="taskQuestionShown" @plain="consultNormally" @reply="replySkillTask" @exit="exitSkillTask" @restart="restartSkillTask"/>
         <p v-else-if="skillTaskError" role="alert">{{ skillTaskError }}</p>
       </div>
       <div v-if="offered" class="live-chat-notice" role="status">当前草稿已保留。是否改用相关问题？<button type="button" class="text-button" @click="chooseRelated(offered.runId, offered.item, true)">替换为此问题</button><button type="button" class="text-button" @click="offered = null">保留草稿</button></div>

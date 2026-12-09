@@ -2,8 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import type { SkillTaskView } from '../../api/qa'
 import type { ApiSchemas } from '../../api/generated'
-const props = defineProps<{ task: SkillTaskView; busy: boolean; error?: string }>()
-const emit = defineEmits<{ reply: [value: Omit<ApiSchemas['InteractionReply'], 'request_id' | 'expected_version' | 'interaction_id'>]; exit: []; restart: [] }>()
+const props = defineProps<{ task: SkillTaskView; busy: boolean; error?: string; questionShown?: boolean }>()
+const emit = defineEmits<{ reply: [value: Omit<ApiSchemas['InteractionReply'], 'request_id' | 'expected_version' | 'interaction_id'>]; exit: []; restart: []; plain: [] }>()
 const values = ref<Record<string, string | number>>({})
 const validation = ref(''), textReply = ref(''), choices = ref<string[]>([])
 const confirmExit = ref(false)
@@ -45,12 +45,12 @@ function submit() {
   <section class="skill-task-panel" aria-label="当前业务任务" aria-live="polite">
     <header class="skill-task-header">
       <div class="skill-task-title"><strong>{{ task.display_name }}</strong><span class="skill-task-status" :data-tone="statusTone">{{ statusLabel }}</span></div>
-      <div class="skill-task-links"><button type="button" class="skill-task-link" :disabled="busy" @click="emit('restart')">新建任务</button><button type="button" class="skill-task-link skill-task-link-exit" :disabled="busy" @click="confirmExit = true">退出任务</button></div>
+      <div class="skill-task-links"><button type="button" class="skill-task-link" :disabled="busy" @click="emit('plain')">切回普通咨询</button><button type="button" class="skill-task-link" :disabled="busy" @click="emit('restart')">新建任务</button><button type="button" class="skill-task-link skill-task-link-exit" :disabled="busy" @click="confirmExit = true">退出任务</button></div>
     </header>
     <div v-if="confirmExit" class="skill-task-confirm" role="group" aria-label="确认关闭业务任务"><p>关闭后不能直接续接，已有消息和结果保留。</p><div class="skill-task-actions"><button type="button" class="skill-task-danger" :disabled="busy" @click="emit('exit'); confirmExit = false">确认关闭</button><button type="button" class="skill-task-secondary" @click="confirmExit = false">保留任务</button></div></div>
     <dl v-if="Object.keys(task.parameters).length" class="skill-task-parameters"><div v-for="(value, key) in task.parameters" :key="key"><dt>{{ properties[key]?.description || key }}</dt><dd>{{ value }}</dd></div></dl>
     <template v-if="task.interaction">
-      <p v-if="task.interaction.kind !== 'inputs'" class="skill-task-question">{{ task.interaction.payload.question }}</p>
+      <p v-if="task.interaction.kind !== 'inputs' && !questionShown" class="skill-task-question">{{ task.interaction.payload.question }}</p>
       <ul v-if="task.interaction.payload.scope_evidence?.length" class="skill-task-evidence"><li v-for="evidence in task.interaction.payload.scope_evidence" :key="evidence.field">{{ sourceLabels[evidence.field] || evidence.field }}<blockquote v-for="source in evidence.sources" :key="source.source+source.quote">[{{ source.source }}] {{ source.quote }}</blockquote></li></ul>
       <details v-for="(difference, index) in task.interaction.payload.differences || []" :key="index" open><summary>{{ difference.tool }} 数据变化</summary><p>上次</p><pre>{{ JSON.stringify(difference.before, null, 2) }}</pre><p>本次</p><pre>{{ JSON.stringify(difference.after, null, 2) }}</pre></details>
       <form v-if="task.interaction.kind === 'inputs'" class="skill-task-form" @submit.prevent="submit">
@@ -75,6 +75,7 @@ function submit() {
       <button v-if="task.interaction.payload.allow_skip" class="skill-task-secondary skill-task-skip" :disabled="busy" type="button" @click="emit('reply',{action:'skip'})">跳过可选项</button>
     </template>
     <p v-if="error || validation" class="skill-task-error" role="alert">{{ error || validation }}</p>
+    <p class="skill-task-footnote">在下方输入框回复，会接着这个任务处理。</p>
   </section>
 </template>
 
@@ -132,4 +133,6 @@ label.skill-task-option input { margin-top: 4px; accent-color: #176b4a; }
 .skill-task-panel details p { margin: 6px 0 4px; }
 .skill-task-panel pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:240px; overflow:auto; font-size:12px; background:#f4f8f4; padding:10px; border-radius: 6px; }
 .skill-task-error { margin: 10px 0 0; color: #a33d2d; }
+.skill-task-parameters + .skill-task-options, .skill-task-parameters + .skill-task-multi { margin-top: 12px; }
+.skill-task-panel .skill-task-footnote { margin: 12px 0 0; color: #6f7f75; font-size: 12px; }
 </style>
