@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>能力中心 · 链路追踪与用量额度（原型）</title>
+<style>
+:root {
+  --ink:#1e2b25; --muted:#536159; --soft:#5f7566; --line:#d8ded8; --line-strong:#c7d0c9;
+  --surface:#fffdf7; --paper:#f4f1e8; --caption:#f7f5ee;
+  --primary:#176b4a; --primary-strong:#0f563a; --primary-pale:#e9f3ec;
+  --good:#0f6b3f; --good-pale:#e5efe8; --warning:#7a4d12; --warning-pale:#fbf0dd; --warning-bar:#c58a2a;
+  --danger:#9d3b30; --danger-pale:#f8e8e5; --neutral:#536159; --neutral-pale:#f1f4f2;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  color:var(--ink); background:#fbfcfb;
+}
+* { box-sizing:border-box; }
+body { margin:0; }
+h1,h2,h3,p { margin:0; }
+button,input,select { font:inherit; color:inherit; }
+button { cursor:pointer; border:0; background:none; }
+button:disabled { cursor:not-allowed; opacity:.5; }
+:is(button,a,input,select,[tabindex]):focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* shell */
+.shell { display:grid; grid-template-columns:272px minmax(0,1fr); min-height:100vh; }
+.sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:20px; padding:22px 20px; background:#f5f7f5; border-right:1px solid #e3e9e5; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:650; font-size:17px; }
+.brand-mark { display:grid; place-items:center; width:32px; height:32px; border-radius:9px; background:var(--primary); color:#fff; font-size:15px; }
+.brand small { display:block; font-size:11px; font-weight:400; color:var(--soft); }
+.workspace { display:flex; align-items:center; gap:11px; padding:12px 14px; border:1px solid #e3e9e5; border-radius:12px; background:#fff; }
+.workspace-avatar { display:grid; place-items:center; width:36px; height:36px; border-radius:8px; background:#e3efe7; color:var(--primary); }
+.workspace small { display:block; color:var(--soft); font-size:12px; }
+.new-chat { display:flex; align-items:center; gap:10px; padding:13px 16px; border-radius:10px; background:var(--primary); color:#fff; font-weight:650; box-shadow:0 4px 10px #176b4a30; }
+.new-chat:disabled { opacity:1; cursor:default; }
+.nav { display:grid; gap:4px; }
+.nav button { display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:9px; color:#3d4c44; text-align:left; }
+.nav button:not([aria-current]):disabled { opacity:1; cursor:default; color:#8a978e; }
+.nav button[aria-current=page] { background:#fff; color:var(--ink); font-weight:600; box-shadow:inset 3px 0 0 var(--primary), 0 1px 3px #12302010; }
+.nav-dot { width:8px; height:8px; margin-inline-start:auto; border-radius:50%; background:#c73b2f; box-shadow:0 0 0 3px #f5f7f5; }
+.sidebar-foot { margin-top:auto; padding-top:16px; border-top:1px solid #e3e9e5; font-size:13px; color:var(--soft); }
+.sidebar-foot strong { display:block; color:var(--ink); font-size:14px; }
+
+/* page */
+main { padding:36px 44px 140px; max-width:1320px; width:100%; }
+.page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; padding-bottom:20px; }
+.eyebrow { margin-bottom:8px; color:var(--primary); font-size:11px; font-weight:700; letter-spacing:.14em; }
+h1 { font-size:28px; font-weight:650; letter-spacing:-.02em; line-height:1.3; }
+.lead { margin-top:9px; max-width:72ch; color:var(--muted); font-size:14px; line-height:1.7; }
+.tabs { display:flex; gap:28px; border-bottom:1px solid var(--line); margin-bottom:26px; overflow-x:auto; }
+.tabs button { display:inline-flex; align-items:center; gap:7px; padding:12px 0 11px; border-bottom:2px solid transparent; color:var(--soft); font-size:14px; white-space:nowrap; }
+.tabs button[aria-selected=true] { border-color:var(--primary); color:var(--primary-strong); font-weight:650; }
+.tab-badge { min-width:20px; padding:0 6px; border-radius:999px; background:#c73b2f; color:#fff; font-size:11px; font-weight:700; line-height:18px; text-align:center; }
+
+section + section { margin-top:30px; }
+.list-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:12px; }
+.list-head h2 { font-size:18px; font-weight:650; }
+.list-head p, .note { color:var(--soft); font-size:12px; line-height:1.6; }
+.card { border:1px solid var(--line); border-radius:10px; background:#fff; }
+.pill { display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:600; line-height:1.5; white-space:nowrap; background:var(--neutral-pale); color:var(--neutral); }
+.pill i { width:6px; height:6px; border-radius:50%; background:currentColor; }
+.pill.good { background:var(--good-pale); color:var(--good); }
+.pill.warning { background:var(--warning-pale); color:var(--warning); }
+.pill.danger { background:var(--danger-pale); color:var(--danger); }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:6px 13px; border:1px solid var(--line-strong); border-radius:7px; background:var(--surface); font-size:13px; font-weight:600; white-space:nowrap; }
+.btn:hover:enabled { border-color:var(--primary); background:#f1f6f2; color:var(--primary-strong); }
+.btn.primary { border-color:var(--primary); background:var(--primary); color:#fff; }
+.btn.primary:hover:enabled { background:var(--primary-strong); color:#fff; }
+.btn[aria-busy=true] { cursor:wait; opacity:.75; }
+.link { color:var(--primary); font-size:13px; font-weight:600; padding:4px 2px; border-radius:4px; white-space:nowrap; }
+.link:hover { text-decoration:underline; }
+.alert-box { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border:1px solid #ecc9c2; border-radius:9px; background:var(--danger-pale); color:var(--danger); }
+.notice { padding:10px 14px; border-radius:8px; background:var(--good-pale); color:var(--good); font-size:13px; }
+.notice.error { background:var(--danger-pale); color:var(--danger); }
+.state { padding:40px 20px; text-align:center; color:var(--soft); }
+.state h3 { margin-bottom:6px; color:var(--ink); font-size:16px; }
+.state .btn { margin-top:14px; }
+
+/* boundary placeholder */
+.boundary { padding:28px; border:1px dashed var(--line-strong); border-radius:10px; background:var(--caption); color:var(--muted); line-height:1.8; }
+.boundary strong { color:var(--ink); }
+
+/* alerts */
+.alert-list { list-style:none; margin:0; padding:0; }
+.alert-item { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px 14px; align-items:center; padding:14px 16px; border-bottom:1px solid var(--line); }
+.alert-item:last-child { border-bottom:0; }
+.alert-item h3 { font-size:14px; font-weight:650; }
+.alert-item p { color:var(--muted); font-size:13px; line-height:1.6; }
+.alert-actions { display:flex; gap:8px; align-items:center; }
+.acked { margin-top:10px; }
+.acked summary { cursor:pointer; color:var(--soft); font-size:13px; padding:6px 2px; }
+.acked .alert-item { opacity:.8; }
+
+/* meters */
+.meters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.meter { padding:16px 18px; }
+.meter-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+.meter h3 { font-size:13px; font-weight:600; color:var(--muted); }
+.meter-value { margin-top:6px; font-size:24px; font-weight:650; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+.meter-value small { font-size:13px; font-weight:500; color:var(--soft); }
+.bar { position:relative; height:8px; margin:12px 0 8px; border-radius:99px; background:#edf0ed; overflow:visible; }
+.bar-fill { height:100%; border-radius:99px; background:var(--primary); max-width:100%; }
+.bar-fill.warning { background:var(--warning-bar); }
+.bar-fill.danger { background:#b9483b; }
+.bar-mark { position:absolute; top:-4px; width:2px; height:16px; background:#7c8a82; }
+.meter-foot { display:flex; justify-content:space-between; gap:10px; color:var(--soft); font-size:12px; }
+.meter-foot.unset { margin-top:12px; }
+
+/* tables */
+.table-wrap { overflow-x:auto; overscroll-behavior-x:contain; border:1px solid var(--line); border-radius:10px; background:#fff; }
+table { width:100%; border-collapse:collapse; font-size:13px; text-align:left; }
+caption { padding:11px 16px; border-bottom:1px solid var(--line); background:var(--caption); color:var(--soft); font-size:12px; text-align:left; }
+th, td { padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:middle; white-space:nowrap; }
+thead th { color:var(--soft); font-size:12px; font-weight:600; background:#fdfbf5; }
+tbody tr:last-child :is(th,td) { border-bottom:0; }
+.num { text-align:right; font-variant-numeric:tabular-nums; }
+.runs-table { min-width:960px; }
+.runs-table tbody tr { cursor:pointer; }
+.runs-table tbody tr:hover { background:#f6faf7; }
+.sub { display:block; color:var(--soft); font-size:12px; }
+.tag { display:inline-block; padding:1px 7px; border-radius:5px; background:var(--paper); color:var(--muted); font-size:12px; }
+.tag.bg { background:#edf4fd; color:#3d6f9e; }
+
+/* filters */
+.filters { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:14px; }
+.field { display:grid; gap:6px; }
+.field label { color:var(--muted); font-size:12px; font-weight:600; }
+select, input { min-height:38px; padding:7px 11px; border:1px solid #d6ded8; border-radius:7px; background:#fff; }
+select:focus, input:focus { border-color:var(--primary); box-shadow:0 0 0 3px #176b4a18; outline:none; }
+.filters .spacer { flex:1; }
+
+/* settings form */
+.settings { padding:18px; }
+.settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 20px; }
+.settings fieldset { margin:0; padding:0; border:0; display:grid; gap:12px; }
+.settings legend { margin-bottom:10px; font-size:14px; font-weight:650; }
+.input-row { display:flex; align-items:center; gap:8px; }
+.input-row input { width:100%; }
+.unit { color:var(--soft); font-size:12px; white-space:nowrap; }
+.hint { color:var(--soft); font-size:12px; }
+.err { color:var(--danger); font-size:12px; }
+input[aria-invalid=true] { border-color:#c5675c; }
+.settings-foot { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
+
+/* dialog */
+.overlay { position:fixed; inset:0; z-index:50; display:flex; justify-content:flex-end; background:#122d2155; }
+.drawer { width:min(100%,820px); height:100%; display:flex; flex-direction:column; background:#fff; box-shadow:-12px 0 40px #122d2130; }
+.drawer-head { display:flex; justify-content:space-between; gap:12px; padding:20px 22px 14px; border-bottom:1px solid var(--line); }
+.drawer-head h2 { font-size:19px; }
+.close { display:grid; place-items:center; width:36px; height:36px; border-radius:8px; font-size:20px; color:var(--muted); }
+.close:hover { background:var(--neutral-pale); }
+.drawer-meta { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:14px 22px; background:var(--caption); border-bottom:1px solid var(--line); }
+.drawer-meta > div > span:first-child { display:block; color:var(--soft); font-size:12px; }
+.drawer-meta strong { font-size:14px; font-variant-numeric:tabular-nums; }
+.drawer-body { flex:1; overflow:auto; padding:16px 22px 24px; }
+.drawer-body table { min-width:700px; }
+.drawer-body td, .drawer-body th { padding:10px 12px; }
+.err-row td { background:#fdf5f3; }
+.privacy { margin-top:14px; padding:10px 12px; border-radius:7px; background:var(--neutral-pale); color:var(--muted); font-size:12px; line-height:1.7; }
+
+/* prototype panel */
+.proto { position:fixed; right:16px; bottom:16px; z-index:40; display:grid; gap:8px; padding:12px 14px; border-radius:12px; background:#20332af2; color:#eef6f1; font-size:12px; box-shadow:0 6px 24px #0e281740; }
+.proto strong { font-size:11px; letter-spacing:.08em; color:#aac2b2; }
+.proto label { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+.proto select { min-height:30px; padding:3px 8px; background:#2d4539; color:#fff; border-color:#4a6355; }
+
+@media (max-width:960px) {
+  .shell { grid-template-columns:1fr; }
+  .sidebar { position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; gap:12px; padding:12px 16px; }
+  .workspace, .new-chat, .sidebar-foot { display:none; }
+  .nav { display:flex; overflow-x:auto; width:100%; }
+  .nav button { white-space:nowrap; padding:8px 12px; }
+  main { padding:24px 16px 160px; }
+}
+@media (max-width:700px) {
+  .page-head { flex-direction:column; align-items:flex-start; }
+  .meters, .settings-grid { grid-template-columns:1fr; }
+  .alert-item { grid-template-columns:auto minmax(0,1fr); }
+  .alert-actions { grid-column:1/-1; }
+  .drawer-meta { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .proto { position:static; margin:0 16px 16px; }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="工作空间导航">
+    <div class="brand"><span class="brand-mark">W</span><span>问源<small>知识工作台</small></span></div>
+    <div class="workspace"><span class="workspace-avatar">K</span><span>知识工作空间<small>共享工作空间</small></span></div>
+    <button class="new-chat" disabled title="原型不包含聊天">＋ 发起新对话</button>
+    <nav class="nav" aria-label="主导航">
+      <button disabled title="原型只覆盖能力中心">知识库</button>
+      <button disabled title="原型只覆盖能力中心">个人记忆</button>
+      <button aria-current="page" id="nav-cap">能力中心<span class="nav-dot" id="nav-dot" hidden></span><span class="visually-hidden" id="nav-dot-label"></span></button>
+      <button disabled title="原型只覆盖能力中心">账号管理</button>
+    </nav>
+    <div class="sidebar-foot"><strong>admin</strong>管理员</div>
+  </aside>
+
+  <main>
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">CAPABILITY CENTER</p>
+        <h1 tabindex="-1">能力中心</h1>
+        <p class="lead">管理 Skill、MCP 与内置工具；查看每次运行的模型和工具调用，设置用量额度。</p>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="能力中心分区">
+      <button role="tab" id="tab-cap" aria-controls="panel-cap" aria-selected="false" tabindex="-1">能力</button>
+      <button role="tab" id="tab-trace" aria-controls="panel-trace" aria-selected="false" tabindex="-1">链路追踪</button>
+      <button role="tab" id="tab-quota" aria-controls="panel-quota" aria-selected="true" tabindex="0">用量额度<span class="tab-badge" id="tab-badge" hidden></span></button>
+    </div>
+
+    <div role="tabpanel" id="panel-cap" aria-labelledby="tab-cap" hidden>
+      <div class="boundary"><strong>现有能力列表保持不变。</strong>MCP 服务、Skill 能力和内置工具三个分区沿用当前页面，原型不重复绘制。本次只新增右侧两个标签。</div>
+    </div>
+
+    <div role="tabpanel" id="panel-trace" aria-labelledby="tab-trace" hidden></div>
+    <div role="tabpanel" id="panel-quota" aria-labelledby="tab-quota"></div>
+  </main>
+</div>
+
+<div class="proto" aria-label="原型控制（不属于产品）">
+  <strong>原型控制 · 不属于产品</strong>
+  <label>数据状态 <select id="proto-data">
+    <option value="normal">正常</option>
+    <option value="fresh">新部署（无数据、未设额度）</option>
+    <option value="loading">加载中</option>
+    <option value="error">读取失败</option>
+  </select></label>
+  <label>保存结果 <select id="proto-save">
+    <option value="ok">成功</option>
+    <option value="fail">失败</option>
+  </select></label>
+</div>
+
+<div id="live" class="visually-hidden" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  // ---------- fixed clock and deterministic data ----------
+  const NOW = new Date('2026-12-09T16:20:00+08:00');
+  const DAY = 86400000;
+  let seed = 20261209;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const between = (a, b) => Math.round(a + rnd() * (b - a));
+  const PRICE_IN = 2, PRICE_OUT = 8; // 元 / 百万 token，原型假设的单价
+  const PURPOSE = { plan:'规划', answer:'回答', review:'评审', verify:'校验', rewrite:'改写', compact:'压缩', memory_extract:'记忆抽取', skill_inputs:'参数整理', skill_act:'执行步骤', tool:'工具调用' };
+  const ACCOUNTS = ['admin', 'zhangwei', 'liting', 'chenhao', 'wangfang'];
+  const MONTH_BASE = { admin: 1800000, zhangwei: 22500000, liting: 17200000, chenhao: 9400000, wangfang: 11900000 };
+  const OTHER_MONTH = 262000000; // 本月其他已离职或停用账户之外的历史量，保证工作空间月度用量接近预警线
+  const MODEL = 'deepseek-v4-flash';
+
+  function chat(purpose, inTok, outTok, extra = {}) {
+    return { kind:'chat', purpose, name: MODEL, inTok, outTok, dur: between(900, 4200), ...extra };
+  }
+  function tool(name, extra = {}) {
+    return { kind:'tool', purpose:'tool', name, inTok:null, outTok:null, dur: between(120, 1600), ...extra };
+  }
+  function qaRun(opts = {}) {
+    const calls = [
+      chat('plan', between(5200, 7400), between(180, 420)),
+      chat('answer', between(9000, 14000), between(500, 1300), { stream:true, first: between(600, 1400) }),
+      chat('review', between(7000, 10500), between(80, 220)),
+    ];
+    if (opts.reviewTimeout) Object.assign(calls[2], { status:'error', code:'review_timeout', dur:30000, outTok:null });
+    if (opts.noUsage) { calls[1].inTok = null; calls[1].outTok = null; calls[1].noUsage = true; }
+    if (opts.memory !== false) calls.push(chat('memory_extract', between(2400, 4200), between(120, 400), { background:true }));
+    return calls;
+  }
+  function skillRun(rounds, tools, opts = {}) {
+    const calls = [chat('skill_inputs', between(6000, 8000), between(200, 500))];
+    for (let i = 0; i < rounds; i++) {
+      calls.push(chat('skill_act', between(11500, 14200), between(120, 380)));
+      if (i % 2 === 0) calls.push(tool(tools[i % tools.length]));
+    }
+    calls.push(chat('verify', between(10000, 13000), between(150, 300)));
+    calls.push(chat('answer', between(12000, 15000), between(700, 1500), { stream:true, first: between(700, 1600) }));
+    if (opts.toolError) {
+      const t = calls.filter(c => c.kind === 'tool').at(-1);
+      Object.assign(t, { status:'error', code:'tool_timeout', dur:15000 });
+      calls.splice(calls.indexOf(t) + 1); // 运行在出错后结束
+    }
+    if (opts.cancel) calls.splice(Math.floor(calls.length * 0.6));
+    return calls;
+  }
+  const REORDER = ['erp.orders.search', 'erp.inventory.get', 'fx.rate.get', 'calculator.evaluate', 'kb.search'];
+  const PROFIT = ['erp.products.get', 'fx.rate.get', 'calculator.evaluate', 'kb.search'];
+
+  const runs = [];
+  let runNo = 0;
+  function addRun(account, at, type, calls, status = 'ok') {
+    let offset = 0;
+    calls.forEach(c => { c.status ??= 'ok'; c.offset = offset; offset += c.dur + between(40, 260); });
+    const id = 'run_' + (0x5e2a00 + (++runNo) * 7919).toString(16);
+    if (calls.some(c => c.status === 'error')) status = 'error';
+    runs.push({ id, account, at, type, calls, status });
+  }
+  const today = (h, m) => new Date(`2026-12-09T${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:00+08:00`);
+  // 今天：zhangwei 跑了 5 次补货终审，越过每账户日额度
+  [[9,12],[10,40],[13,5],[14,30],[15,48]].forEach(([h,m], i) => addRun('zhangwei', today(h,m), 'Skill · 补货终审', skillRun(30, REORDER, { toolError: i === 2 })));
+  // liting 跑了 6 次新品利润核算，进入预警
+  [[9,30],[10,5],[11,20],[13,40],[14,55],[16,2]].forEach(([h,m]) => addRun('liting', today(h,m), 'Skill · 新品利润核算', skillRun(20, PROFIT)));
+  [[9,3],[9,47],[10,22],[11,8],[13,15],[14,2],[15,10],[16,11]].forEach(([h,m], i) => addRun('chenhao', today(h,m), '问答', qaRun({ reviewTimeout: i === 4 })));
+  [[10,15],[11,45],[15,25]].forEach(([h,m], i) => addRun('wangfang', today(h,m), '问答', qaRun({ noUsage: true })));
+  addRun('wangfang', today(14,10), 'Skill · 补货终审', skillRun(18, REORDER, { cancel: true }), 'cancelled');
+  [[8,50],[12,30]].forEach(([h,m]) => addRun('admin', today(h,m), '问答', qaRun({ memory:false })));
+  // 前 6 天：较轻的历史数据
+  for (let d = 1; d <= 6; d++) {
+    ACCOUNTS.forEach(acc => {
+      const n = between(1, 3);
+      for (let k = 0; k < n; k++) {
+        const at = new Date(NOW.getTime() - d * DAY - between(0, 9) * 3600000);
+        if (acc === 'zhangwei' || (acc === 'liting' && rnd() > .4)) addRun(acc, at, acc === 'zhangwei' ? 'Skill · 补货终审' : 'Skill · 新品利润核算', skillRun(between(12, 24), acc === 'zhangwei' ? REORDER : PROFIT));
+        else addRun(acc, at, '问答', qaRun());
+      }
+    });
+  }
+  runs.sort((a, b) => b.at - a.at);
+
+  const tok = c => (c.inTok ?? 0) + (c.outTok ?? 0);
+  const runTok = r => r.calls.reduce((s, c) => s + tok(c), 0);
+  const runIn = r => r.calls.reduce((s, c) => s + (c.inTok ?? 0), 0);
+  const runOut = r => r.calls.reduce((s, c) => s + (c.outTok ?? 0), 0);
+  const runCost = r => r.calls.reduce((s, c) => s + ((c.inTok ?? 0) * PRICE_IN + (c.outTok ?? 0) * PRICE_OUT) / 1e6, 0);
+  const runDur = r => { const last = r.calls.at(-1); return last.offset + last.dur; };
+  const isToday = d => d.toDateString() === NOW.toDateString();
+
+  // ---------- formatting ----------
+  const nf = new Intl.NumberFormat('zh-CN');
+  const fmt = n => nf.format(n);
+  const wan = n => n >= 1e8 ? (n / 1e8).toFixed(2) + ' 亿' : (n / 1e4).toFixed(n >= 1e6 ? 0 : 1) + ' 万';
+  const pct = (a, b) => Math.round(a / b * 100);
+  const hm = d => d.toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Asia/Shanghai' });
+  const md = d => d.toLocaleDateString('zh-CN', { month:'2-digit', day:'2-digit', timeZone:'Asia/Shanghai' });
+  const when = d => isToday(d) ? '今天 ' + hm(d) : md(d) + ' ' + hm(d);
+  const secs = ms => ms >= 60000 ? `${Math.floor(ms / 60000)} 分 ${Math.round(ms % 60000 / 1000)} 秒` : (ms / 1000).toFixed(1) + ' 秒';
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+  const STATUS = { ok: ['good', '成功'], error: ['danger', '出错'], cancelled: ['', '已取消'] };
+  const pill = (cls, text) => `<span class="pill ${cls}"><i></i>${text}</span>`;
+
+  // ---------- state ----------
+  const state = {
+    tab: 'quota',
+    data: 'normal',
+    saveMode: 'ok',
+    filters: { range: 'today', account: 'all', status: 'all' },
+    quota: { wsDay: 20000000, wsMonth: 400000000, accDay: 2000000, accMonth: 30000000, ratio: 80 },
+    modified: { by: 'admin', at: new Date('2026-12-01T10:05:00+08:00') },
+    acked: new Map(), // alertId -> { by, at }
+    saving: false,
+    saveMsg: null,
+  };
+  const FRESH_QUOTA = { wsDay: null, wsMonth: null, accDay: null, accMonth: null, ratio: 80 };
+  let freshQuota = { ...FRESH_QUOTA };
+  const quota = () => state.data === 'fresh' ? freshQuota : state.quota;
+  const visibleRuns = () => state.data === 'fresh' ? [] : runs;
+
+  // ---------- usage & alerts ----------
+  function usage() {
+    const list = visibleRuns();
+    const day = {}, month = {};
+    let missing = 0;
+    ACCOUNTS.forEach(a => { day[a] = 0; month[a] = state.data === 'fresh' ? 0 : MONTH_BASE[a]; });
+    list.filter(r => isToday(r.at)).forEach(r => {
+      day[r.account] += runTok(r); month[r.account] += runTok(r);
+      missing += r.calls.filter(c => c.kind === 'chat' && c.inTok == null).length;
+    });
+    const wsDay = Object.values(day).reduce((a, b) => a + b, 0);
+    const wsMonth = Object.values(month).reduce((a, b) => a + b, 0) + (state.data === 'fresh' ? 0 : OTHER_MONTH);
+    return { day, month, wsDay, wsMonth, missing };
+  }
+  function crossTime(account, threshold) {
+    let sum = state.data === 'fresh' ? 0 : 0;
+    const list = visibleRuns().filter(r => isToday(r.at) && (!account || r.account === account)).sort((a, b) => a.at - b.at);
+    for (const r of list) { sum += runTok(r); if (sum >= threshold) return r.at; }
+    return null;
+  }
+  function alerts() {
+    const q = quota(), u = usage(), out = [];
+    const check = (scope, period, account, used, limit) => {
+      if (!limit) return;
+      const ratio = used / limit;
+      const level = ratio >= 1 ? 'alert' : ratio >= q.ratio / 100 ? 'warn' : null;
+      if (!level) return;
+      const threshold = level === 'alert' ? limit : limit * q.ratio / 100;
+      let at = period === 'day' ? crossTime(account, threshold) : null;
+      if (period === 'month') {
+        const base = account ? MONTH_BASE[account] : u.wsMonth - u.wsDay;
+        at = base >= threshold ? new Date('2026-12-08T11:20:00+08:00') : (crossTime(account, threshold - base) ?? NOW);
+      }
+      out.push({ id: [scope, period, account ?? 'ws', level, limit, q.ratio].join(':'), scope, period, account, used, limit, level, at: at ?? NOW });
+    };
+    check('workspace', 'day', null, u.wsDay, q.wsDay);
+    check('workspace', 'month', null, u.wsMonth, q.wsMonth);
+    ACCOUNTS.forEach(a => { check('account', 'day', a, u.day[a], q.accDay); check('account', 'month', a, u.month[a], q.accMonth); });
+    return out.sort((a, b) => (a.level === b.level ? b.at - a.at : a.level === 'alert' ? -1 : 1));
+  }
+  const alertTitle = a => `${a.scope === 'workspace' ? '工作空间' : '每账户'}${a.period === 'day' ? '日' : '月'}额度${a.account ? ' · ' + a.account : ''}`;
+
+  // ---------- rendering: quota tab ----------
+  const panelQuota = document.getElementById('panel-quota');
+  const panelTrace = document.getElementById('panel-trace');
+  const live = document.getElementById('live');
+  const announce = t => { live.textContent = ''; setTimeout(() => live.textContent = t, 30); };
+
+  function loadingOrError(target, what) {
+    if (state.data === 'loading') { target.innerHTML = `<p class="state" role="status">正在读取${what}…</p>`; return true; }
+    if (state.data === 'error') {
+      target.innerHTML = `<div class="alert-box" role="alert"><span aria-hidden="true">⚠</span><div><p>无法读取${what}：服务暂时不可用。已有数据不会丢失。</p><button class="link" data-retry>重试读取</button></div></div>`;
+      return true;
+    }
+    return false;
+  }
+
+  function meter(title, used, limit, ratio) {
+    if (!limit) return `<div class="card meter"><div class="meter-top"><h3>${title}</h3>${pill('', '未设置')}</div>
+      <p class="meter-value">${wan(used)} <small>token</small></p><p class="meter-foot unset"><span>未设置额度，不会预警或告警</span></p></div>`;
+    const p = pct(used, limit);
+    const level = used >= limit ? 'danger' : p >= ratio ? 'warning' : '';
+    const label = level === 'danger' ? pill('danger', '告警') : level === 'warning' ? pill('warning', '预警') : pill('good', '正常');
+    return `<div class="card meter"><div class="meter-top"><h3>${title}</h3>${label}</div>
+      <p class="meter-value">${wan(used)} <small>/ ${wan(limit)} token</small></p>
+      <div class="bar" role="img" aria-label="已用 ${p}%，预警线 ${ratio}%"><div class="bar-fill ${level}" style="width:${Math.min(p, 100)}%"></div><span class="bar-mark" style="left:${ratio}%"></span></div>
+      <p class="meter-foot"><span>已用 ${p}%</span><span>预警线 ${ratio}%</span></p></div>`;
+  }
+
+  function alertItem(a, acked) {
+    const ack = state.acked.get(a.id);
+    const lvl = a.level === 'alert' ? pill('danger', '告警') : pill('warning', '预警');
+    const range = a.period === 'day' ? '今日' : '本月';
+    return `<li class="alert-item">${lvl}<div><h3>${esc(alertTitle(a))}</h3>
+      <p>${range}已用 ${fmt(a.used)} token，额度 ${fmt(a.limit)}（${pct(a.used, a.limit)}%）· ${a.level === 'alert' ? '达到额度' : '达到预警线'}于 ${when(a.at)}${acked ? ` · ${esc(ack.by)} 已知悉（${hm(ack.at)}）` : ''}</p></div>
+      <div class="alert-actions">${a.account ? `<button class="link" data-view-runs="${a.account}" data-period="${a.period}">查看运行</button>` : ''}
+      ${acked ? '' : `<button class="btn" data-ack="${esc(a.id)}">已知悉</button>`}</div></li>`;
+  }
+
+  function renderQuota() {
+    if (loadingOrError(panelQuota, '用量额度')) return;
+    const q = quota(), u = usage(), all = alerts();
+    const open = all.filter(a => !state.acked.has(a.id)), done = all.filter(a => state.acked.has(a.id));
+    const topAccounts = ACCOUNTS.map(a => ({ a, d: u.day[a], m: u.month[a] })).filter(x => x.m > 0).sort((x, y) => y.d - x.d);
+    const accState = (used, limit) => !limit ? pill('', '未设置') : used >= limit ? pill('danger', '告警') : pct(used, limit) >= q.ratio ? pill('warning', '预警') : pill('good', '正常');
+    const accPct = (used, limit) => limit ? pct(used, limit) + '%' : '—';
+    const f = state.form ?? { ...q };
+    const errs = state.formErrors ?? {};
+    const input = (key, label) => `<div class="field"><label for="q-${key}">${label}</label>
+      <div class="input-row"><input id="q-${key}" name="${key}" inputmode="numeric" autocomplete="off" placeholder="留空表示不启用" value="${f[key] ?? ''}" ${errs[key] ? `aria-invalid="true" aria-describedby="q-${key}-err"` : ''}><span class="unit">token</span></div>
+      ${errs[key] ? `<p class="err" id="q-${key}-err">${errs[key]}</p>` : ''}</div>`;
+
+    panelQuota.innerHTML = `
+      <section aria-labelledby="h-alerts">
+        <div class="list-head"><h2 id="h-alerts">当前预警和告警</h2><p>只提示管理员，不限制员工使用 · 按北京时间零点和每月 1 日重新累计</p></div>
+        ${open.length ? `<div class="card"><ul class="alert-list">${open.map(a => alertItem(a, false)).join('')}</ul></div>
+          ${open.length > 1 ? `<p style="margin-top:10px"><button class="link" data-ack-all>全部标记为已知悉</button></p>` : ''}`
+          : `<div class="card state"><h3>当前没有未处理的预警或告警</h3><p>${all.length ? '已出现的提示都已知悉；出现新的预警或告警时侧栏会重新亮起红点。' : (q.wsDay || q.wsMonth || q.accDay || q.accMonth) ? '所有额度都在预警线以下。' : '还没有设置用量额度，在下方填写阈值后开始提示。'}</p></div>`}
+        ${done.length ? `<details class="acked"><summary>已知悉（${done.length}）</summary><div class="card"><ul class="alert-list">${done.map(a => alertItem(a, true)).join('')}</ul></div></details>` : ''}
+      </section>
+
+      <section aria-labelledby="h-usage">
+        <div class="list-head"><h2 id="h-usage">工作空间用量</h2><p>统计聊天模型的输入和输出 token，不含 embedding 和 rerank</p></div>
+        <div class="meters">${meter('今日', u.wsDay, q.wsDay, q.ratio)}${meter('本月', u.wsMonth, q.wsMonth, q.ratio)}</div>
+        ${u.missing ? `<p class="note" style="margin-top:10px">⚠ 今日有 ${u.missing} 次模型调用未返回 token，未计入用量。<button class="link" data-view-missing>查看这些运行</button></p>` : ''}
+      </section>
+
+      <section aria-labelledby="h-accounts">
+        <div class="list-head"><h2 id="h-accounts">账户用量</h2><p>按今日用量排序 · 每账户额度：日 ${q.accDay ? fmt(q.accDay) : '未设置'} / 月 ${q.accMonth ? fmt(q.accMonth) : '未设置'}</p></div>
+        ${topAccounts.length ? `<div class="table-wrap" role="region" aria-label="账户用量，可左右滚动" tabindex="0"><table style="min-width:720px">
+          <thead><tr><th scope="col">账户</th><th scope="col" class="num">今日 token</th><th scope="col" class="num">占日额度</th><th scope="col">日状态</th><th scope="col" class="num">本月 token</th><th scope="col" class="num">占月额度</th><th scope="col">月状态</th><th scope="col"><span class="visually-hidden">操作</span></th></tr></thead>
+          <tbody>${topAccounts.map(x => `<tr><th scope="row">${x.a}</th><td class="num">${fmt(x.d)}</td><td class="num">${accPct(x.d, q.accDay)}</td><td>${accState(x.d, q.accDay)}</td><td class="num">${fmt(x.m)}</td><td class="num">${accPct(x.m, q.accMonth)}</td><td>${accState(x.m, q.accMonth)}</td><td><button class="link" data-view-runs="${x.a}" data-period="day">查看运行</button></td></tr>`).join('')}</tbody>
+        </table></div>` : `<div class="card state"><h3>还没有用量</h3><p>员工开始提问或运行 Skill 后，这里按账户列出今日和本月的 token 用量。</p></div>`}
+      </section>
+
+      <section aria-labelledby="h-settings">
+        <div class="list-head"><h2 id="h-settings">额度设置</h2><p>最后修改：${state.data === 'fresh' && !state.freshModified ? '尚未设置' : `${esc((state.freshModified ?? state.modified).by)} · ${when((state.freshModified ?? state.modified).at)}`}</p></div>
+        <form class="card settings" id="quota-form" novalidate>
+          <div class="settings-grid">
+            <fieldset><legend>工作空间总量</legend>${input('wsDay', '日额度')}${input('wsMonth', '月额度')}</fieldset>
+            <fieldset><legend>每个账户（所有账户相同）</legend>${input('accDay', '日额度')}${input('accMonth', '月额度')}</fieldset>
+          </div>
+          <div class="field" style="margin-top:16px;max-width:280px"><label for="q-ratio">预警线</label>
+            <div class="input-row"><input id="q-ratio" name="ratio" inputmode="numeric" autocomplete="off" value="${f.ratio ?? ''}" ${errs.ratio ? 'aria-invalid="true" aria-describedby="q-ratio-err"' : 'aria-describedby="q-ratio-hint"'}><span class="unit">% 的额度</span></div>
+            ${errs.ratio ? `<p class="err" id="q-ratio-err">${errs.ratio}</p>` : `<p class="hint" id="q-ratio-hint">对四个额度统一生效，填 1–99</p>`}</div>
+          <div class="settings-foot">
+            <p class="hint">保存后立即按新阈值重新判断；后台调用（如记忆抽取）计入触发它的账户。</p>
+            <div style="display:flex;gap:8px;align-items:center">
+              ${state.saveMsg ? `<p class="notice ${state.saveMsg.error ? 'error' : ''}" role="${state.saveMsg.error ? 'alert' : 'status'}">${state.saveMsg.text}</p>` : ''}
+              <button type="submit" class="btn primary" ${state.saving ? 'aria-busy="true" aria-disabled="true"' : ''}>${state.saving ? '正在保存…' : '保存额度'}</button>
+            </div>
+          </div>
+        </form>
+      </section>`;
+  }
+
+  // ---------- rendering: trace tab ----------
+  function filteredRuns() {
+    const { range, account, status } = state.filters;
+    return visibleRuns().filter(r => (range === 'today' ? isToday(r.at) : NOW - r.at < 7 * DAY)
+      && (account === 'all' || r.account === account) && (status === 'all' || r.status === status)
+      && (!state.filters.missingOnly || r.calls.some(c => c.noUsage)));
+  }
+  function renderTrace() {
+    if (loadingOrError(panelTrace, '运行记录')) return;
+    const f = state.filters, list = filteredRuns();
+    const opt = (v, t, cur) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
+    const anyFilter = f.account !== 'all' || f.status !== 'all' || f.range !== 'today' || f.missingOnly;
+    const tot = list.reduce((s, r) => s + runTok(r), 0);
+    panelTrace.innerHTML = `
+      <section aria-labelledby="h-runs">
+        <div class="list-head"><h2 id="h-runs">运行记录</h2><p>每行是一次运行 · 只显示元数据，不显示提问和回答内容</p></div>
+        <div class="filters">
+          <div class="field"><label for="f-range">时间范围</label><select id="f-range">${opt('today', '今天', f.range)}${opt('7d', '近 7 天', f.range)}</select></div>
+          <div class="field"><label for="f-account">账户</label><select id="f-account">${opt('all', '全部账户', f.account)}${ACCOUNTS.map(a => opt(a, a, f.account)).join('')}</select></div>
+          <div class="field"><label for="f-status">状态</label><select id="f-status">${opt('all', '全部状态', f.status)}${opt('ok', '成功', f.status)}${opt('error', '出错', f.status)}${opt('cancelled', '已取消', f.status)}</select></div>
+          ${f.missingOnly ? `<span class="pill warning">仅含未返回 token 的运行</span>` : ''}
+          <span class="spacer"></span>
+          ${anyFilter ? `<button class="link" data-clear>清除筛选</button>` : ''}
+        </div>
+        ${list.length ? `<div class="table-wrap" role="region" aria-label="运行记录，可左右滚动" tabindex="0"><table class="runs-table">
+          <caption>${list.length} 次运行 · 共 ${fmt(tot)} token${f.range === '7d' ? ' · 原型只生成近 7 天数据' : ''}</caption>
+          <thead><tr><th scope="col">时间</th><th scope="col">账户</th><th scope="col">类型</th><th scope="col" class="num">模型调用</th><th scope="col" class="num">工具调用</th><th scope="col" class="num">token（输入 / 输出）</th><th scope="col" class="num">费用</th><th scope="col" class="num">耗时</th><th scope="col">状态</th><th scope="col"><span class="visually-hidden">操作</span></th></tr></thead>
+          <tbody>${list.map(r => {
+            const chats = r.calls.filter(c => c.kind === 'chat').length, tools = r.calls.length - chats;
+            const miss = r.calls.filter(c => c.noUsage).length;
+            return `<tr data-run="${r.id}"><td>${when(r.at)}</td><td>${r.account}</td><td>${esc(r.type)}</td><td class="num">${chats}</td><td class="num">${tools}</td>
+              <td class="num">${fmt(runTok(r))}<span class="sub">${fmt(runIn(r))} / ${fmt(runOut(r))}${miss ? ` · ${miss} 次未返回` : ''}</span></td>
+              <td class="num">¥${runCost(r).toFixed(2)}</td><td class="num">${secs(runDur(r))}</td><td>${pill(...STATUS[r.status])}</td>
+              <td><button class="link" data-open="${r.id}" aria-label="查看调用明细：${r.account} ${when(r.at)} ${esc(r.type)}">调用明细</button></td></tr>`;
+          }).join('')}</tbody></table></div>`
+          : visibleRuns().length ? `<div class="card state"><h3>没有符合筛选条件的运行</h3><p>换一个时间范围或账户试试。</p><button class="btn" data-clear>清除筛选</button></div>`
+          : `<div class="card state"><h3>还没有运行记录</h3><p>员工提问或运行 Skill 后，每次运行的模型和工具调用会出现在这里。记录保留 180 天。</p></div>`}
+      </section>`;
+  }
+
+  // ---------- run detail drawer ----------
+  let lastTrigger = null;
+  function openRun(id, trigger) {
+    const r = runs.find(x => x.id === id); if (!r) return;
+    lastTrigger = trigger;
+    const chats = r.calls.filter(c => c.kind === 'chat').length;
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.innerHTML = `<section class="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title">
+      <header class="drawer-head"><div><p class="eyebrow">RUN TRACE</p><h2 id="d-title">${esc(r.type)} · ${r.account}</h2><p class="note">${when(r.at)} · 运行 <code>${r.id}</code></p></div>
+        <button class="close" aria-label="关闭调用明细" data-close>×</button></header>
+      <div class="drawer-meta">
+        <div><span>状态</span>${pill(...STATUS[r.status])}</div>
+        <div><span>调用</span><strong>模型 ${chats} · 工具 ${r.calls.length - chats}</strong></div>
+        <div><span>token</span><strong>${fmt(runTok(r))}</strong></div>
+        <div><span>费用 · 耗时</span><strong>¥${runCost(r).toFixed(2)} · ${secs(runDur(r))}</strong></div>
+      </div>
+      <div class="drawer-body" tabindex="0" role="region" aria-label="调用记录列表，可滚动">
+        <table><caption>按开始时间排列 · ${r.calls.length} 条调用记录</caption>
+          <thead><tr><th scope="col" class="num">#</th><th scope="col" class="num">开始</th><th scope="col">用途</th><th scope="col">模型 / 工具</th><th scope="col" class="num">输入</th><th scope="col" class="num">输出</th><th scope="col" class="num">耗时</th><th scope="col">状态</th></tr></thead>
+          <tbody>${r.calls.map((c, i) => `<tr class="${c.status === 'error' ? 'err-row' : ''}">
+            <td class="num">${i + 1}</td><td class="num">+${(c.offset / 1000).toFixed(1)}s</td>
+            <td>${PURPOSE[c.purpose]}${c.background ? ' <span class="tag bg">后台</span>' : ''}</td>
+            <td><code>${esc(c.name)}</code></td>
+            <td class="num">${c.kind === 'tool' ? '—' : c.inTok == null ? '<span class="sub">未返回</span>' : fmt(c.inTok)}</td>
+            <td class="num">${c.kind === 'tool' ? '—' : c.outTok == null ? '<span class="sub">未返回</span>' : fmt(c.outTok)}</td>
+            <td class="num">${secs(c.dur)}${c.first ? `<span class="sub">首字 ${secs(c.first)}</span>` : ''}</td>
+            <td>${c.status === 'error' ? pill('danger', '出错') + `<span class="sub"><code>${c.code}</code></span>` : pill('good', '成功')}</td></tr>`).join('')}</tbody></table>
+        <p class="privacy">这里不展示 prompt 和模型响应的全文。全文开关打开时，全文只供离线回放脚本使用，保留 7 天。工具调用没有 token，费用只按聊天模型计算。</p>
+      </div></section>`;
+    document.body.appendChild(overlay);
+    const dialog = overlay.querySelector('.drawer');
+    const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); (document.contains(lastTrigger) ? lastTrigger : document.querySelector(`[data-open="${id}"]`))?.focus(); };
+    const onKey = e => {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Tab') {
+        const f = [...dialog.querySelectorAll('button,[tabindex="0"]')];
+        const first = f[0], last = f.at(-1);
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('click', e => { if (e.target === overlay || e.target.closest('[data-close]')) close(); });
+    dialog.querySelector('[data-close]').focus();
+  }
+
+  // ---------- tabs, badge, render ----------
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  function setTab(name, focus) {
+    state.tab = name;
+    tabs.forEach(t => {
+      const on = t.id === 'tab-' + name;
+      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      if (on && focus) t.focus();
+    });
+    render();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => setTab(t.id.slice(4)));
+    t.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); setTab(tabs[(i + d + tabs.length) % tabs.length].id.slice(4), true); }
+      if (e.key === 'Home') { e.preventDefault(); setTab('cap', true); }
+      if (e.key === 'End') { e.preventDefault(); setTab('quota', true); }
+    });
+  });
+  function renderBadge() {
+    const n = ['loading', 'error'].includes(state.data) ? 0 : alerts().filter(a => !state.acked.has(a.id)).length;
+    const dot = document.getElementById('nav-dot'), badge = document.getElementById('tab-badge');
+    dot.hidden = badge.hidden = n === 0;
+    badge.textContent = n;
+    document.getElementById('nav-dot-label').textContent = n ? `，${n} 条未处理的用量提示` : '';
+    badge.setAttribute('aria-label', `${n} 条未处理`);
+  }
+  function render() {
+    if (state.tab === 'quota') renderQuota();
+    if (state.tab === 'trace') renderTrace();
+    renderBadge();
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button,tr[data-run]'); if (!t) return;
+    if (t.dataset.ack) {
+      state.acked.set(t.dataset.ack, { by: 'admin', at: NOW });
+      render(); announce('已标记为已知悉'); document.getElementById('h-alerts')?.closest('section').querySelector('[data-ack],h2')?.focus?.();
+    } else if ('ackAll' in t.dataset) {
+      alerts().forEach(a => state.acked.has(a.id) || state.acked.set(a.id, { by: 'admin', at: NOW }));
+      render(); announce('全部标记为已知悉');
+    } else if (t.dataset.viewRuns) {
+      state.filters = { range: t.dataset.period === 'day' ? 'today' : '7d', account: t.dataset.viewRuns, status: 'all' };
+      setTab('trace', true); announce(`已筛选 ${t.dataset.viewRuns} 的运行`);
+    } else if ('viewMissing' in t.dataset) {
+      state.filters = { range: 'today', account: 'all', status: 'all', missingOnly: true };
+      setTab('trace', true);
+    } else if ('clear' in t.dataset) {
+      state.filters = { range: 'today', account: 'all', status: 'all' }; render(); document.getElementById('f-range')?.focus();
+    } else if ('retry' in t.dataset) {
+      state.data = 'loading'; document.getElementById('proto-data').value = 'loading'; render();
+      setTimeout(() => { state.data = 'normal'; document.getElementById('proto-data').value = 'normal'; render(); announce('已重新读取'); }, 900);
+    } else if (t.dataset.open) {
+      e.stopPropagation(); openRun(t.dataset.open, t);
+    } else if (t.dataset.run) {
+      openRun(t.dataset.run, t.querySelector('[data-open]'));
+    }
+  });
+  document.addEventListener('change', e => {
+    const id = e.target.id;
+    if (id === 'f-range' || id === 'f-account' || id === 'f-status') {
+      state.filters[id.slice(2)] = e.target.value; state.filters.missingOnly = false;
+      render(); document.getElementById(id)?.focus();
+    }
+    if (id === 'proto-data') { state.data = e.target.value; state.form = null; state.formErrors = null; state.saveMsg = null; render(); }
+    if (id === 'proto-save') state.saveMode = e.target.value;
+  });
+  document.addEventListener('input', e => {
+    if (e.target.form?.id === 'quota-form') { state.form ??= { ...quota() }; state.form[e.target.name] = e.target.value; }
+  });
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'quota-form') return;
+    e.preventDefault();
+    if (state.saving) return;
+    const raw = Object.fromEntries(new FormData(e.target)), errs = {}, next = {};
+    ['wsDay', 'wsMonth', 'accDay', 'accMonth'].forEach(k => {
+      const v = raw[k].replace(/[,，\s]/g, '');
+      if (v === '') next[k] = null;
+      else if (!/^\d+$/.test(v) || Number(v) < 1) errs[k] = '请填写正整数，或留空表示不启用';
+      else next[k] = Number(v);
+    });
+    if (!errs.wsDay && !errs.wsMonth && next.wsDay && next.wsMonth && next.wsDay > next.wsMonth) errs.wsMonth = '月额度不能小于日额度';
+    if (!errs.accDay && !errs.accMonth && next.accDay && next.accMonth && next.accDay > next.accMonth) errs.accMonth = '月额度不能小于日额度';
+    const r = raw.ratio.trim();
+    if (!/^\d+$/.test(r) || Number(r) < 1 || Number(r) > 99) errs.ratio = '预警线请填 1–99 之间的整数'; else next.ratio = Number(r);
+    state.form = raw; state.formErrors = errs; state.saveMsg = null;
+    if (Object.keys(errs).length) { render(); document.querySelector('#quota-form [aria-invalid=true]')?.focus(); return; }
+    state.saving = true; render();
+    setTimeout(() => {
+      state.saving = false;
+      if (state.saveMode === 'fail') {
+        state.saveMsg = { error: true, text: '保存失败：服务暂时不可用，填写的内容已保留，请重试。' };
+      } else {
+        if (state.data === 'fresh') { freshQuota = next; state.freshModified = { by: 'admin', at: NOW }; }
+        else { state.quota = next; state.modified = { by: 'admin', at: NOW }; }
+        state.form = null; state.formErrors = null;
+        state.saveMsg = { error: false, text: '已保存，已按新阈值重新判断。' };
+      }
+      render();
+      document.querySelector('#quota-form button[type=submit]')?.focus();
+    }, 800);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
