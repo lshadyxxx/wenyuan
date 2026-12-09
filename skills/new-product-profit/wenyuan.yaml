@@ -1,5 +1,14 @@
 display_name: 新品利润核算
 domain: sales
+routing_examples:
+  use:
+    - LAMP-X9 打算在德国站卖 39.99 欧，利润有多少？
+    - KETTLE-K2 上英国站想要 25% 毛利，售价定多少合适？
+    - 帮我核算 BAG-T7 在美国站卖 29.9 美元的毛利
+  skip:
+    - 新品定价一般要考虑哪些成本？
+    - 毛利率和加价率有什么区别？
+    - 亚马逊美国站的佣金比例是多少？
 inputs:
   type: object
   properties:

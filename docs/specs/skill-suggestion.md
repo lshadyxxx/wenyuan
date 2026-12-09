@@ -21,7 +21,7 @@ t1：能力尚未交付；翻单终审需要读取业务数据。请选中「翻
 - 所有 Skill 统一处理：没选 Skill 时，在意图识别（规划）阶段判断任务是否该交给当前用户可用的某个 Skill。如果是，返回可点击的选项，不再报能力缺口。
 - 选项至少包括“用「Skill 名」处理”和“按普通问答回答”。点击后不用重新输入。
 - 不自动执行 Skill。Skill 会读取业务数据、占用任务额度，由用户点击确认后才执行。
-- 新增 Skill 时只写好清单的 `display_name` 和 `SKILL.md` 的 `description`，不再改规划器提示词或代码。
+- 新增 Skill 时只写好清单的 `display_name`、`routing_examples` 和 `SKILL.md` 的 `description`，不再改规划器提示词或代码。
 
 ## 非目标
 
@@ -46,7 +46,7 @@ t1：能力尚未交付；翻单终审需要读取业务数据。请选中「翻
 
 - 来源：`capabilities.list_views(db, account)`，已按授权过滤。只保留管理员已启用且 `executable` 为真的条目，判定条件与 `require_executable_skill` 一致。这样点击时一般都能执行；状态在此期间有变化的，按显式选择的现有报错处理。
 - 引用 ID 用 `skill_1`、`skill_2` 这类 `RefId`，由应用映射到能力条目 ID。不把 UUID 交给模型。
-- 每项包含 `name`（清单 `display_name`）、`description`（`SKILL.md` frontmatter，截断到 300 字）、`domain`。
+- 每项包含 `name`（清单 `display_name`）、`description`（`SKILL.md` frontmatter，截断到 300 字）、`domain` 和 `examples`（清单 `routing_examples`，见下节）。
 - 最多 20 项，超过时按名称排序截断，并在规划记录中写明 `skill_catalog_truncated`。超过 20 个 Skill 后如何预筛，见“待定问题”。
 - 目录属于应用事实，不是证据，不能放进 `source_refs` 或 `allowed_source_refs`。
 - 目录内容计入规划输入预算（`inspect_budget`），并写入 `config_fingerprints`，方便对比目录变化前后的规划结果。
@@ -59,7 +59,62 @@ t1：能力尚未交付；翻单终审需要读取业务数据。请选中「翻
 
 提示词规则（替换 `planning.py:353-354` 两句翻单专用规则）：
 
-> skill_catalog 列出当前用户可用的业务 Skill。任务需要执行某个 Skill 描述的业务流程（读取业务数据、按 SOP 评估、核算或比价）时，在 skill_refs 填入对应引用，按匹配程度排序；只问规则、概念、字段含义或流程说明时不填。skill_refs 只能来自 skill_catalog。用户给出的单号、SKU、数量等参数照常写入 conditions，并保留在 standalone_question 中。
+> skill_catalog 列出当前用户可用的业务 Skill。任务需要执行某个 Skill 描述的业务流程（读取业务数据、按 SOP 评估、核算或比价）时，在 skill_refs 填入对应引用，按匹配程度排序；只问规则、概念、字段含义或流程说明时不填。每个 Skill 的 examples.use 和 examples.skip 分别示范应填和不应填的说法，按语义类比，不要求字面相同。skill_refs 只能来自 skill_catalog。用户给出的单号、SKU、数量等参数照常写入 conditions，并保留在 standalone_question 中。
+
+## 路由示例
+
+目前规划器提示词（`planning.py:335-362`）只有文字规则，没有少量样本示例。`docs/specs/cross-border-qa-proposed-plan.examples.json` 只被测试夹具使用。示例分两处放。
+
+### Skill 自带示例
+
+每个 Skill 在 `wenyuan.yaml` 中声明 `routing_examples`：
+
+```yaml
+routing_examples:
+  use:     # 应推荐本 Skill 的说法
+    - RO-3108 这张翻单帮我过一下终审
+  skip:    # 相关但只问规则或概念，不应推荐
+    - 翻单终审一般看哪几个指标？
+```
+
+- `use` 和 `skip` 各 1 到 3 条，每条 1 到 60 字，同一 Skill 内不重复。`skip` 帮模型划清“问概念”和“要执行”的边界，必须写。
+- `backend/app/modules/skill_runtime/loader.py` 在字段存在时校验，不合规的 Skill 标为无效（`invalid_routing_examples`），与其他清单错误一致。
+- 没有 `routing_examples` 的 Skill 仍可手动选中执行，但不进入 Skill 目录，能力中心提示补齐。
+- 示例随 Skill 包计入 `content_sha256`，修改后能在规划记录中看出来。
+- 示例里的单号、SKU 不用演示数据中的真实标识（`RO-2601`、`SOFA-M3` 等），避免模型把示例当成事实。
+
+当前三个 Skill 的示例已写入各自的 `wenyuan.yaml`。加载器支持之前，这个字段会被忽略。
+
+| Skill | use | skip |
+|---|---|---|
+| 翻单终审评估 | 帮某张翻单过终审、按数量问能不能批、问该通过还是驳回 | 终审看哪些指标、周转和补货时效怎么算、驳回后的流程 |
+| 新品利润核算 | 给站点和售价问利润、按目标毛利反推售价、核算指定售价的毛利 | 定价要考虑哪些成本、毛利率和加价率的区别、平台佣金比例 |
+| 询报价比价 | 给品项和数量问哪家最合适、比某个 SKU 的报价、报价和框架合同价对比 | 比价 SOP 要几家报价、合同类型区别、报价单包含哪些字段 |
+
+### 通用示例
+
+与具体 Skill 无关的几类判断放在 `backend/app/modules/qa/prompts/skill_routing_examples.v1.json`，加载后拼入规划器系统提示词：
+
+| 类型 | 问法 | 期望 |
+|---|---|---|
+| 闲聊 | 早上好呀，今天有点忙 | 一个 `converse` 任务，不带 `skill_refs` |
+| 能力询问 | 你都能帮我做什么？ | `converse`，不带 `skill_refs` |
+| 问概念 | 退款审核要看哪些条件？ | 普通任务，不带 `skill_refs` |
+| 要执行 | A-1 这单退款能不能批？ | 带 `退款审核` |
+| 问候加业务 | 你好，先查下退货 SOP，再审核订单 A-1 的退款 | t1 不带；t2 带 `退款审核` |
+| 引用历史 | （上一轮在聊订单 A-1）按 50 元重新审一下 | 带 `退款审核`，金额写入条件 |
+
+- 示例里的“退款审核”是虚构 Skill。提示词写明：示例只演示判断方式，`skill_refs` 只能引用本轮 `skill_catalog`。
+- 示例用“问题 → 哪个任务带 `skill_refs`”的简短格式，不放完整计划 JSON，以节省规划输入。
+- 文件带版本号，版本写入 `config_fingerprints`。这也补上了 `docs/plans/agent-foundation-gaps.md:24` 记录的规划提示词无版本问题。
+
+### 与验收题集隔离
+
+示例不能出现在验收题集里，否则验收测的只是模型会不会照抄。新增测试 `backend/tests/qa_routing/test_routing_examples.py`：去掉空白和标点后，任何 Skill 示例或通用示例都不能出现在 `cases.v1.json`、`docs/specs/cross-border-qa-routing-cases.md` 和本文的验收用例表中。
+
+### 预算
+
+20 个 Skill 各 6 条示例约 6,000 字，加通用示例约 400 字。规划输入仍由 `facts.limits.max_input_bytes`（64KB）和 `inspect_budget` 检查；超限时按目录截断规则减少 Skill 数量，不单独删减示例，并写入规划记录。
 
 ## 应用校验（`validate_plan`）
 

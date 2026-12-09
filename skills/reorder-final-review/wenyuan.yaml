@@ -1,5 +1,14 @@
 display_name: 翻单终审评估
 domain: supply_chain
+routing_examples:
+  use:
+    - RO-3108 这张翻单帮我过一下终审
+    - CHAIR-A1 翻单数量 600 件，看看能不能批
+    - 单号 RO-3215 的翻单该通过还是驳回？
+  skip:
+    - 翻单终审一般看哪几个指标？
+    - 在库周转和补货时效分别怎么算？
+    - 终审驳回以后流程怎么走？
 inputs:
   type: object
   properties:

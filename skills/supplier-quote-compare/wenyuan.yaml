@@ -1,5 +1,14 @@
 display_name: 询报价比价
 domain: supply_chain
+routing_examples:
+  use:
+    - 收纳盒要采购 2000 个，哪家供应商报价最合适？
+    - TOWEL-S4 下单 800 件，帮我比一下供应商报价
+    - 这次的报价和框架合同价比，选哪个供应商划算？
+  skip:
+    - 采购比价 SOP 要求至少几家报价？
+    - 框架合同和一次性采购合同有什么区别？
+    - 供应商报价单一般包含哪些字段？
 inputs:
   type: object
   properties:
