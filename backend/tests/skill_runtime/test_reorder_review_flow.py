@@ -341,7 +341,9 @@ def test_explicit_plain_consult_does_not_reopen_ended_reorder(flow, demo_hub):
             self.planned = 'schema' in payload
             current_ref = next(key for key, source in payload['facts']['source_catalog'].items()
                 if source['kind'] == 'current_message')
-            return json.dumps(dict(version=1, tasks=[dict(
+            reorder_ref = next(key for key, option in payload['facts']['skill_catalog'].items()
+                if option['name'] == '翻单终审评估')
+            return json.dumps(dict(version=1, tasks=[dict(skill_refs=[reorder_ref],
                 task_id='t1', action='recommend', domains=['procurement_supply', 'business_data'],
                 target='翻单终审', standalone_question='评估该翻单是否可以按 300 件通过',
                 constraints=[], input_refs=[current_ref], depends_on=[],
@@ -361,8 +363,10 @@ def test_explicit_plain_consult_does_not_reopen_ended_reorder(flow, demo_hub):
         skill_id=None, knowledge_base_ids=[])
     assert model.planned
     result = answer['result_context']['task_results'][0]
-    assert result['outcome'] == 'capability_gap' and result['evidence_keys'] == []
-    assert '请选中「翻单终审评估」后再发送' in answer['content']
+    assert result['outcome'] == 'needs_skill_selection' and result['evidence_keys'] == []
+    assert [option['name'] for option in result['skill_options']] == ['翻单终审评估']
+    assert result['suggested_question'] == '按 300 件通过'
+    assert '可以交给「翻单终审评估」处理' in answer['content'] and '能力尚未交付' not in answer['content']
     assert not answer['execution_context'].get('skill')
     assert not answer['execution_context'].get('skill_pending_turn')
     assert not answer['result_context'].get('skill_task')

@@ -127,11 +127,15 @@ async def question(db, sid, payload, settings):
         skill_context = {'entry_id': str(entry.id), 'name': entry.name,
             'content_sha256': entry.content_sha256,
             'bound_kb_ids': [str(value) for value in await capabilities.bindings(db, entry.id)]}
+    suggestion_origin = None
+    if payload.skill_suggestion_of is not None:
+        suggestion_origin = payload.skill_suggestion_of.model_dump(mode='json')
+        await validate_skill_suggestion(db, sid, payload)
     digest = question_digest(payload.question, payload.knowledge_base_ids, payload.attachment_ids,
         continuation=continuation, memory_topic_id=payload.memory_topic_id,
         clear_memory_topic=payload.clear_memory_topic, skill_id=request_skill_id,
         skill_turn=payload.skill_turn.model_dump(mode='json') if payload.skill_turn else None,
-        skill_selection=payload.skill_selection)
+        skill_selection=payload.skill_selection, skill_suggestion_of=suggestion_origin)
     mode = chat_mode(body['knowledge_base_ids'], body['attachment_ids'])
     previous = await db.get(QARequest, (sid, payload.request_id))
     if previous:
@@ -198,6 +202,8 @@ async def question(db, sid, payload, settings):
         context = v3_context(context, settings, continuation)
     if skill_context is not None:
         context['skill'] = skill_context
+    if suggestion_origin is not None:
+        context['skill_suggestion_of'] = suggestion_origin
     if selections:
         context['attachment_selections'] = selections
     user = Message(id=uuid4(), session_id=sid, request_id=payload.request_id, role='user',
@@ -240,6 +246,20 @@ async def question(db, sid, payload, settings):
     receipt = await enqueue_question_capture(db, session, user, settings)
     await db.flush()
     return user, answer, receipt
+
+
+async def validate_skill_suggestion(db, sid, payload):
+    """A suggestion click must match an offer this session actually received."""
+    origin = payload.skill_suggestion_of
+    prior = await db.get(Message, origin.run_id)
+    results = ((prior.result_context or {}).get('task_results') or []) if (
+        prior is not None and prior.session_id == sid and prior.role == 'assistant') else []
+    offer = next((item for item in results if item.get('task_id') == origin.task_id
+        and item.get('outcome') == 'needs_skill_selection'), None)
+    options = {str(item.get('entry_id')) for item in (offer or {}).get('skill_options') or []}
+    if (offer is None or offer.get('suggested_question') != payload.question
+            or (origin.choice == 'skill' and str(payload.skill_id) not in options)):
+        raise ApiError(409, 'skill_suggestion_mismatch', '该 Skill 建议不存在或已失效，请重新提问。')
 
 
 async def validate_scope(db, ids):

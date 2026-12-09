@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "note": "示例中的「退款审核」是虚构 Skill，只演示判断方式；skill_refs 只能引用本轮 skill_catalog。",
+  "examples": [
+    {"question": "早上好呀，今天有点忙", "expect": "一个 converse 任务，不填 skill_refs"},
+    {"question": "你都能帮我做什么？", "expect": "converse，不填 skill_refs"},
+    {"question": "退款审核要看哪些条件？", "expect": "只问规则或概念，不填 skill_refs"},
+    {"question": "A-1 这单退款能不能批？", "expect": "要执行业务流程，skill_refs 填「退款审核」"},
+    {"question": "你好，先查下退货 SOP，再审核订单 A-1 的退款", "expect": "t1 查 SOP 不填；t2 审核退款填「退款审核」"},
+    {"question": "（上一轮在聊订单 A-1）按 50 元重新审一下", "expect": "填「退款审核」，金额写入 conditions，standalone_question 补全订单号"}
+  ]
+}

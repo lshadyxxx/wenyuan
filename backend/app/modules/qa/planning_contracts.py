@@ -12,9 +12,10 @@ Capability = Literal['text_generation','kb_retrieval','attachment_read','full_do
     'dimension_compare','verified_calculation','evidence_reasoning','long_document_aggregation',
     'exhaustive_read','official_web','business_connector','memory_write','external_write']
 Route = Literal['direct_response','input_processing','evidence_qa','dimension_compare',
-    'verified_calculation','evidence_reasoning','memory_operation','external_action','skill_execution']
+    'verified_calculation','evidence_reasoning','memory_operation','external_action','skill_execution',
+    'skill_suggestion']
 Outcome = Literal['ready','needs_clarification','needs_source','capability_gap','source_conflict',
-    'coverage_gap','unsupported','technical_error']
+    'coverage_gap','unsupported','technical_error','needs_skill_selection']
 
 
 class Contract(BaseModel):
@@ -78,6 +79,7 @@ class Task(Contract):
     evidence: EvidenceRequirement
     required_capabilities: list[Capability] = Field(max_length=8)
     output: Output
+    skill_refs: list[RefId] = Field(default_factory=list, max_length=3)
 
 
 class ProposedPlan(Contract):
@@ -91,6 +93,20 @@ class Source(Contract):
     text: str = Field(default='', max_length=32768)
     label: str = Field(default='', max_length=255)
     metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class SkillExamples(Contract):
+    use: list[Annotated[str, Field(min_length=1, max_length=60)]] = Field(min_length=1, max_length=3)
+    skip: list[Annotated[str, Field(min_length=1, max_length=60)]] = Field(min_length=1, max_length=3)
+
+
+class SkillOption(Contract):
+    """An executable Skill the principal may choose; application fact, never evidence."""
+    entry_id: UUID
+    name: str = Field(min_length=1, max_length=64)
+    description: str = Field(min_length=1, max_length=300)
+    domain: str = Field(max_length=32)
+    examples: SkillExamples
 
 
 class CapabilityState(Contract):
@@ -129,6 +145,7 @@ class RequestFacts(Contract):
     history_summary: HistorySummary | None = None
     continuation: dict[str, Any] | None = None
     capabilities: dict[Capability, CapabilityState] = Field(default_factory=dict)
+    skill_catalog: dict[RefId, SkillOption] = Field(default_factory=dict, max_length=20)
     limits: PlanningLimits = Field(default_factory=PlanningLimits)
     policy_version: Literal['foundation_v1'] = 'foundation_v1'
     config_fingerprints: dict[str, str] = Field(default_factory=dict)
@@ -161,11 +178,12 @@ class Blocker(Contract):
 class ValidatedTask(Task):
     route: Route
     next_step: Literal['execute','clarify','request_source','report_capability_gap',
-        'report_source_conflict','report_coverage_gap','fail']
+        'report_source_conflict','report_coverage_gap','fail','suggest_skill']
     bound_inputs: list[RefId]
     condition_requirements: list[ConditionRequirement] = Field(default_factory=list)
     blockers: list[Blocker] = Field(default_factory=list)
     rewrite_status: Literal['proposed','fallback_original'] = 'proposed'
+    skill_options: list[dict[str, str]] = Field(default_factory=list, max_length=3)
 
 
 class PlanningCall(Contract):
@@ -200,6 +218,8 @@ class TaskResult(Contract):
     condition_changes: list[Condition] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
     error: dict[str, str] | None = None
+    skill_options: list[dict[str, str]] = Field(default_factory=list, max_length=3)
+    suggested_question: str | None = Field(default=None, max_length=4000)
 
 
 class ResultContext(Contract):

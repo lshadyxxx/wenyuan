@@ -189,7 +189,7 @@ def question_payload(question, knowledge_base_ids=(), attachment_ids=()):
 
 def question_digest(question, knowledge_base_ids=(), attachment_ids=(), *, continuation=None,
                     memory_topic_id=None, clear_memory_topic=False, skill_id=None, skill_turn=None,
-                    skill_selection='explicit'):
+                    skill_selection='explicit', skill_suggestion_of=None):
     # Preserve existing v1 idempotency hashes for submissions without files.
     body=question_payload(question,knowledge_base_ids,attachment_ids)
     if continuation:
@@ -206,6 +206,8 @@ def question_digest(question, knowledge_base_ids=(), attachment_ids=(), *, conti
         body['skill_selection'] = skill_selection
     if clear_memory_topic:
         body['clear_memory_topic'] = True
+    if skill_suggestion_of is not None:
+        body['skill_suggestion_of'] = skill_suggestion_of
     return hashlib.sha256(json.dumps(body,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 
 

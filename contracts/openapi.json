@@ -4568,6 +4568,16 @@
             "title": "Skill Selection",
             "type": "string"
           },
+          "skill_suggestion_of": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkillSuggestionOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "skill_turn": {
             "anyOf": [
               {
@@ -5223,6 +5233,37 @@
           "row"
         ],
         "title": "SheetRowLocator",
+        "type": "object"
+      },
+      "SkillSuggestionOrigin": {
+        "additionalProperties": false,
+        "properties": {
+          "choice": {
+            "enum": [
+              "skill",
+              "plain"
+            ],
+            "title": "Choice",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "task_id": {
+            "maxLength": 16,
+            "pattern": "^t[1-9][0-9]*$",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "task_id",
+          "choice"
+        ],
+        "title": "SkillSuggestionOrigin",
         "type": "object"
       },
       "SkillTaskPage": {

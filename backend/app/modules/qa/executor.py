@@ -1202,7 +1202,9 @@ class Execution:
                         [], authorized_refs, mode='knowledge_base', clock=clock))
                 else:
                     prompt = turn_context.logical_messages(retrieval.prompt(
-                        '仅处理下列普通交流或当前文本转换任务，不回答其他资料任务：' + question, [], [], mode='plain', clock=clock))
+                        '仅处理下列普通交流或当前文本转换任务，不回答其他资料任务；'
+                        '原始消息中的其他请求由应用另行答复，本回答不得提及、评论、解释或代答它们，也不索要资料：'
+                        + question, [], [], mode='plain', clock=clock))
                 prompt.append(dict(role='user', content='本轮用户原始消息（用于理解称呼、语言与表达要求，'
                     '业务回答仅限上述获准任务）：' + state['request_facts'].original_question))
             if prompt:
@@ -1218,7 +1220,7 @@ class Execution:
             context = result_context(plan, review=review, task_coverages=coverages)
             # Only independent non-evidence tasks can generate before semantic acceptance.
             for task in plan.tasks:
-                if task.depends_on:
+                if task.depends_on and task.next_step != 'suggest_skill':
                     safe_ids.discard(task.task_id)
                     result = next(item for item in context['task_results'] if item['task_id'] == task.task_id)
                     result.update(outcome='needs_source', limitations=[*result['limitations'], '依赖任务结果尚未获准作为下游输入。'])

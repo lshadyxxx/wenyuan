@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { relatedQuestions, offerQuestion, continuationKey, taskResults, taskAnswerText, taskAnswerNotes } from './relatedQuestions.ts'
+import { relatedQuestions, offerQuestion, continuationKey, taskResults, taskAnswerText, taskAnswerNotes, skillSuggestions } from './relatedQuestions.ts'
 const candidate = { id: '00000000-0000-0000-0000-000000000001', question: '查看适用条件？', evidence_keys: ['e_key'], source_manifest_sha256: 'a'.repeat(64) }
 const message = { id: 'run', run_state: 'succeeded', result_context: { version: 1, related_questions_status: 'ready', related_questions: [candidate] }, turn_context: { state: 'frozen', run_id: 'run', coverage: { evidence_keys: ['e_key'], evidence_review: { source_manifest_sha256: 'a'.repeat(64) } } } }
 assert.deepEqual(relatedQuestions(message), [candidate])
@@ -61,3 +61,20 @@ const skillFailure = { version: 1, task_results: [{ task_id: 't1', outcome: 'cap
   actual_route: 'skill_execution', limitations: [], error: { code: 'connector_unavailable', message: '远程连接失败，已尝试 3 次。' } }] }
 assert.deepEqual(taskAnswerNotes(skillFailure, ''), ['远程连接失败，已尝试 3 次。'])
 assert.deepEqual(taskAnswerNotes(skillFailure, '远程连接失败，已尝试 3 次。'), [])
+
+const entry = '11111111-2222-4333-8444-555555555555'
+const offerText = '这个问题可以交给「翻单终审评估」处理：查询待终审翻单并给出终审建议。'
+const offer = { version: 1, task_results: [{ task_id: 't1', outcome: 'needs_skill_selection', actual_route: 'skill_suggestion',
+  limitations: [offerText], skill_options: [{ entry_id: entry, name: '翻单终审评估' }], suggested_question: '评估 SOFA-M3 的翻单' }] }
+assert.deepEqual(skillSuggestions(offer), [{ task_id: 't1', skill_options: [{ entry_id: entry, name: '翻单终审评估' }], suggested_question: '评估 SOFA-M3 的翻单' }])
+assert.equal(taskAnswerText(offerText, offer), offerText)
+assert.deepEqual(taskAnswerNotes(offer, offerText), [])
+const mixed = { version: 1, task_results: [{ task_id: 't1', outcome: 'needs_source', limitations: [] }, offer.task_results[0]] }
+assert.equal(taskAnswerText('t1：需要补充资料' + String.fromCharCode(10) + offerText, mixed), ['第 1 项请求', '还需要相关资料，才能回答这个问题。', '', '第 2 项请求', offerText].join(String.fromCharCode(10)))
+for (const broken of [
+  { ...offer.task_results[0], skill_options: [] },
+  { ...offer.task_results[0], skill_options: [{ entry_id: 'not-a-uuid', name: 'x' }] },
+  { ...offer.task_results[0], suggested_question: ' ' },
+  { ...offer.task_results[0], outcome: 'capability_gap' },
+]) assert.deepEqual(skillSuggestions({ version: 1, task_results: [broken] }), [])
+console.log('skill suggestions: offer parsing, readable answer and malformed offers passed')

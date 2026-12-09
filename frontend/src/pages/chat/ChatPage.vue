@@ -32,7 +32,7 @@ import {
 } from '../../components/chat/evidenceSelection'
 import ChatComposer from '../../components/chat/ChatComposer.vue'
 import RelatedQuestions from '../../components/chat/RelatedQuestions.vue'
-import { relatedQuestions, offerQuestion, continuationKey, taskResults, taskAnswerText, taskAnswerNotes, clarificationQuestion, type RelatedQuestion, type Continuation } from '../../components/chat/relatedQuestions'
+import { relatedQuestions, offerQuestion, continuationKey, taskResults, taskAnswerText, taskAnswerNotes, clarificationQuestion, skillSuggestions, type RelatedQuestion, type Continuation, type SkillSuggestion } from '../../components/chat/relatedQuestions'
 import AttachmentTray from '../../components/chat/AttachmentTray.vue'
 import { attachmentBlocked, attachmentError, useChatUploadAttachments, type DraftAttachment } from '../../composables/chatUploadAttachments'
 import { getMemoryReceipt, getRunMemory, type MemoryReceipt, type MemoryRunDetail } from '../../api/memory'
@@ -1111,6 +1111,46 @@ async function send() {
   } catch (e) { if (version === epoch) error.value = attachmentError(e) }
   finally { if (version === epoch) sending.value = false }
 }
+// A Skill offer resends its stored question with the user's choice. Choosing the
+// Skill equals selecting it in the composer; the server checks the offer itself.
+let suggestionPending: { key: string; id: string } | null = null
+function suggestionUnavailable(entryId: string) {
+  const option = skills.value.find(skill => skill.id === entryId)
+  return !option || !option.executable
+}
+async function chooseSkillSuggestion(item: ChatMessage, offer: SkillSuggestion, entryId: string | null) {
+  if (!session.value || active.value || sending.value) return
+  if (entryId && suggestionUnavailable(entryId)) { error.value = '该 Skill 当前不可用，请在能力中心确认授权和状态。'; return }
+  sending.value = true; error.value = ''
+  const version = epoch, sid = session.value.id
+  const scope = messageContext(item)
+  const kb = [...new Set((scope?.selected_knowledge_base_ids || []).map(String))].sort()
+  const attachments = entryId ? [] : [...new Set((scope?.selected_attachment_ids || []).map(String))].sort()
+  const key = JSON.stringify([sid, item.id, offer.task_id, entryId])
+  if (!suggestionPending || suggestionPending.key !== key) suggestionPending = { key, id: crypto.randomUUID() }
+  try {
+    const result = await askQuestion(sid, suggestionPending.id, offer.suggested_question, kb, attachments,
+      { skill_suggestion_of: { run_id: item.id, task_id: offer.task_id, choice: entryId ? 'skill' : 'plain' } }, {}, entryId, null, 'explicit')
+    if (version !== epoch) return
+    suggestionPending = null
+    for (const message of [result.user_message, result.assistant_message]) mergeMessage(message)
+    if (entryId) {
+      plainConsult.value = false; skillId.value = entryId; skillSelection.value = 'default'
+      sessionStorage.setItem('wenyuan-skill-' + sid, entryId)
+    }
+    followStream.value = true
+    await nextTick()
+    scrollToBottom()
+    if (isActive(result.assistant_message)) subscribe(result.assistant_message)
+    else await reloadRun(result.assistant_message.id)
+    try {
+      const refreshed = await getSession(sid)
+      if (version === epoch) session.value = refreshed
+    } catch { /* The answer stays usable; session metadata refreshes on the next load. */ }
+    await refreshSessions()
+  } catch (e) { if (version === epoch) error.value = e instanceof Error ? e.message : '发送失败，请重试。' }
+  finally { if (version === epoch) sending.value = false }
+}
 watch(() => route.fullPath, () => {
   if (session.value && route.params.id === session.value.id) return
   sending.value = false
@@ -1228,6 +1268,13 @@ onBeforeUnmount(() => { epoch++; historyEpoch++; disconnect(); resetEvidenceStat
               <ul><li v-for="note in answerNotes(item)" :key="note">{{ note }}</li></ul>
             </details>
             <div v-if="!isActive(item) && (!activeSkillTask || activeSkillTask.name !== skillResult(item).skill?.name) && item.result_context?.clarification && taskResults(item.result_context).some(task => task.outcome === 'needs_clarification')" class="attempt-actions"><span>{{ clarificationQuestion(item.result_context) }}</span><button type="button" class="text-button" :disabled="active || sending" @click="clarify(item)">补充本任务条件</button></div>
+            <div v-for="offer in (isActive(item) ? [] : skillSuggestions(item.result_context))" :key="offer.task_id" class="skill-suggestion" role="group" :aria-label="'Skill 建议 ' + offer.task_id">
+              <p class="skill-suggestion-question">将发送：{{ offer.suggested_question }}</p>
+              <div class="skill-suggestion-actions">
+                <button v-for="option in offer.skill_options" :key="option.entry_id" type="button" class="skill-suggestion-primary" :disabled="active || sending || suggestionUnavailable(option.entry_id)" :title="suggestionUnavailable(option.entry_id) ? '该 Skill 当前不可用' : ''" @click="chooseSkillSuggestion(item, offer, option.entry_id)">用「{{ option.name }}」处理</button>
+                <button type="button" class="text-button" :disabled="active || sending" @click="chooseSkillSuggestion(item, offer, null)">按普通问答回答</button>
+              </div>
+            </div>
             <SkillSources :message-id="item.id" :active="isActive(item)" :steps="skillSteps[item.id] || skillResult(item).agent_steps || []" :sources="skillResult(item).external_sources || []"/>
             <a v-if="skillResult(item).task_transfer && skillResult(item).task_transfer!.target_session_id !== session?.id" :href="'/chat/'+skillResult(item).task_transfer!.target_session_id" @click.prevent="openTransferredTask(item)">前往接续任务的新会话</a>
             <RelatedQuestions :questions="relatedQuestions(item)" :disabled="active || sending" @choose="chooseRelated(item.id, $event)"/>
@@ -1325,6 +1372,12 @@ onBeforeUnmount(() => { epoch++; historyEpoch++; disconnect(); resetEvidenceStat
 .live-scope { z-index:25; max-width:calc(100vw - 85px); }
 .live-scope p { font-size:11px; line-height:1.7; margin-bottom:8px; color:#5f7e69; }
 .scope-options { max-height:min(320px,45dvh); overflow:auto; }
+.skill-suggestion { margin-top:10px; padding:12px 14px; border:1px solid #cfe5d8; border-radius:10px; background:#f5fbf7; }
+.skill-suggestion-question { margin:0 0 10px; color:#41584b; font-size:13px; overflow-wrap:anywhere; }
+.skill-suggestion-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.skill-suggestion-primary { padding:6px 14px; border:1px solid #087f46; border-radius:8px; background:#087f46; color:#fff; font:inherit; font-size:13px; cursor:pointer; }
+.skill-suggestion-primary:hover:not(:disabled) { background:#06693a; }
+.skill-suggestion-primary:disabled { opacity:.5; cursor:not-allowed; }
 .scope-options label { overflow-wrap:anywhere; }
 .scope-options input { flex-shrink:0; accent-color:#087f46; }
 .answer-references button { white-space:normal; overflow-wrap:anywhere; text-align:left; max-width:100%; }.attempt-actions { display:flex;gap:12px;margin:8px 0; }

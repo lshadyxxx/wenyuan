@@ -5,11 +5,13 @@ import hashlib
 import json
 import re
 from uuid import UUID
+from pydantic import ValidationError
 from sqlalchemy import select
 from app.core.errors import ApiError
 from app.modules.conversations.models import Message, QASession
 from app.modules.knowledge_bases.models import KnowledgeBase
-from app.modules.qa.planning_contracts import RequestFacts, Source, CapabilityState, PlanningLimits, HistorySummary
+from app.modules.qa.planning_contracts import (RequestFacts, Source, CapabilityState, PlanningLimits, HistorySummary,
+    SkillOption)
 
 REORDER_QUANTITY_REPLY = re.compile(
     r'(?:请\s*)?(?:(?:终审数量|拟通过数量)\s*(?:改为|改成|调整为|为)?\s*[：:]?\s*'
@@ -120,6 +122,36 @@ def summary_fact(history_summary):
         generation=history_summary['generation'])
 
 
+SKILL_CATALOG_LIMIT = 20
+
+
+async def skill_catalog(db, principal_id):
+    """Granted, enabled and executable Skills with routing examples, by display name."""
+    from app.modules.accounts.models import Account
+    from app.modules.capabilities.models import CapabilityEntry
+    from app.modules.capabilities.registry import executable, granted
+    account = await db.get(Account, principal_id) if principal_id else None
+    if account is None:
+        return [], False
+    entries = list((await db.scalars(select(CapabilityEntry))).all())
+    tools = {entry.name: entry for entry in entries if entry.source != 'skill'}
+    options = []
+    for entry in entries:
+        manifest = entry.manifest or {}
+        if (entry.source != 'skill' or not manifest.get('routing_examples')
+                or not executable(entry, tools)[0] or not await granted(db, account, entry.id)):
+            continue
+        try:
+            options.append(SkillOption(entry_id=entry.id,
+                name=(manifest.get('display_name') or entry.name)[:64],
+                description=(entry.description or manifest.get('display_name') or entry.name)[:300],
+                domain=str(manifest.get('domain') or 'other')[:32], examples=manifest['routing_examples']))
+        except ValidationError:
+            continue  # A stale or hand-edited manifest never breaks planning.
+    options.sort(key=lambda item: (item.name, str(item.entry_id)))
+    return options[:SKILL_CATALOG_LIMIT], len(options) > SKILL_CATALOG_LIMIT
+
+
 async def request_facts(db, run, history, settings, history_summary=None):
     context = run.execution_context
     session = await db.get(QASession, run.session_id)
@@ -159,6 +191,18 @@ async def request_facts(db, run, history, settings, history_summary=None):
         'dimension_compare': evidence_ready, 'evidence_reasoning': evidence_ready}
     capabilities = {key: CapabilityState(status='available' if enabled else 'not_configured')
         for key, enabled in available.items()}
+    fingerprints = {'base_config_hash': context['base_config_hash']}
+    catalog_options = {}
+    if not context.get('skill') and (context.get('skill_suggestion_of') or {}).get('choice') != 'plain':
+        options, truncated = await skill_catalog(db, session.principal_id)
+        catalog_options = {f'skill_{index}': option for index, option in enumerate(options, 1)}
+        if options:
+            from app.modules.qa.planning import skill_routing_examples
+            fingerprints['skill_catalog_sha256'] = fingerprint(
+                [option.model_dump(mode='json') for option in options])
+            fingerprints['skill_routing_examples_sha256'] = skill_routing_examples()[1]
+        if truncated:
+            fingerprints['skill_catalog_truncated'] = 'true'
     stamp = original.created_at
     if stamp.tzinfo is None:
         stamp = stamp.replace(tzinfo=UTC)
@@ -168,7 +212,7 @@ async def request_facts(db, run, history, settings, history_summary=None):
         continuation=continuation, capabilities=capabilities,
         limits=PlanningLimits(max_tasks=settings.qa_planning_max_tasks, max_depth=settings.qa_planning_max_depth,
             timeout_seconds=settings.qa_planning_timeout_seconds, max_input_bytes=settings.qa_planning_max_input_bytes),
-        config_fingerprints={'base_config_hash': context['base_config_hash']})
+        skill_catalog=catalog_options, config_fingerprints=fingerprints)
 
 
 def append_revision(existing, facts, plan=None, *, calls=(), error=None):

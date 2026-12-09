@@ -4,7 +4,14 @@ from app.modules.qa.planning_contracts import ResultContext, TaskResult
 
 BLOCKED = dict(clarify='needs_clarification', request_source='needs_source',
     report_capability_gap='capability_gap', report_source_conflict='source_conflict',
-    report_coverage_gap='coverage_gap', fail='technical_error')
+    report_coverage_gap='coverage_gap', fail='technical_error', suggest_skill='needs_skill_selection')
+
+
+def skill_suggestion_text(options):
+    if len(options) == 1:
+        return f'这个问题可以交给「{options[0]["name"]}」处理：{options[0]["description"]}'
+    return '这个问题可以交给以下 Skill 处理：' + '；'.join(
+        f'「{item["name"]}」：{item["description"]}' for item in options)
 
 
 def condition_name(name):
@@ -30,6 +37,8 @@ def result_context(plan, *, review=None, coverage=None, task_coverages=None, err
         status = assessments.get(task.task_id)
         outcome = BLOCKED.get(task.next_step)
         limitation = [blocker.message for blocker in task.blockers]
+        if task.next_step == 'suggest_skill':
+            limitation = [skill_suggestion_text(task.skill_options)]
         failure = error
         if failure:
             outcome = 'technical_error'
@@ -69,7 +78,11 @@ def result_context(plan, *, review=None, coverage=None, task_coverages=None, err
             actual_route=task.route, evidence_keys=keys, coverage={**(task_coverage or {}),
                 'semantic_verified': status == 'verified',
                 'generation_authorized': outcome == 'ready'},
-            limitations=limitation, error=failure))
+            limitations=limitation, error=failure,
+            skill_options=[dict(entry_id=item['entry_id'], name=item['name']) for item in task.skill_options]
+                if outcome == 'needs_skill_selection' else [],
+            suggested_question=(plan.original_question if len(plan.tasks) == 1 else task.standalone_question)
+                if outcome == 'needs_skill_selection' else None))
         if outcome == 'needs_clarification':
             missing = [item.name for item in task.condition_requirements if item.status != 'satisfied']
             if review and review.get('review'):
@@ -88,8 +101,10 @@ def result_context(plan, *, review=None, coverage=None, task_coverages=None, err
 def result_text(context):
     labels = dict(needs_clarification='需要澄清', needs_source='需要补充资料', capability_gap='能力尚未交付',
         source_conflict='资料存在待确认分歧', coverage_gap='资料覆盖不足', unsupported='现有资料不能支持结论',
-        technical_error='本轮未能完成证据验证')
-    lines = [item['task_id'] + '：' + labels.get(item['outcome'], item['outcome']) +
+        technical_error='本轮未能完成证据验证', needs_skill_selection='可用 Skill 处理')
+    # A Skill offer is already a readable sentence; it needs no status label.
+    lines = ['；'.join(item['limitations']) if item['outcome'] == 'needs_skill_selection' and item['limitations']
+        else item['task_id'] + '：' + labels.get(item['outcome'], item['outcome']) +
         ('；' + '；'.join(item['limitations']) if item['limitations'] else '') for item in context['task_results']]
     if context.get('clarification'):
         lines.append(context['clarification']['question'])

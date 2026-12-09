@@ -79,6 +79,13 @@ def load_package(directory, max_bytes=65536):
                 or not isinstance(interaction.get('confirm_inputs', []), list)
                 or any(key not in properties for key in interaction.get('confirm_inputs', []))):
             raise SkillInvalid('invalid_interaction')
+        examples = config.get('routing_examples')
+        if examples is not None and (not isinstance(examples, dict) or set(examples) != {'use', 'skip'}
+                or any(not isinstance(values, list) or not 1 <= len(values) <= 3
+                    or len(set(map(str, values))) != len(values)
+                    or any(not isinstance(value, str) or value != value.strip() or not 1 <= len(value) <= 60
+                        for value in values) for values in examples.values())):
+            raise SkillInvalid('invalid_routing_examples')
         resources = config.get('resources', {})
         if not isinstance(resources, dict) or set(resources) - {'consult','inputs','act','compose','recovery'}:
             raise SkillInvalid('invalid_resource_purposes')

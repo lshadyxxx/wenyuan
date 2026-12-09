@@ -20,9 +20,21 @@ export function continuationKey(value: Continuation | null) { return value ? JSO
 export function clarificationQuestion(context: Record<string, any> | undefined): string {
   return typeof context?.clarification?.question === 'string' ? context.clarification.question : ''
 }
-export function taskResults(context: Record<string, any> | undefined): Array<{ task_id: string; outcome: string; limitations: string[]; actual_route?: string; error?: Record<string, string> | null }> {
+export interface SkillOption { entry_id: string; name: string }
+export interface TaskResult { task_id: string; outcome: string; limitations: string[]; actual_route?: string; error?: Record<string, string> | null; skill_options?: SkillOption[]; suggested_question?: string | null }
+export interface SkillSuggestion { task_id: string; skill_options: SkillOption[]; suggested_question: string }
+export function taskResults(context: Record<string, any> | undefined): TaskResult[] {
   if (context?.version !== 1 || !Array.isArray(context.task_results)) return []
-  return context.task_results.filter((item: any) => item && /^t[1-9][0-9]*$/.test(item.task_id) && ['ready', 'needs_clarification', 'needs_source', 'capability_gap', 'source_conflict', 'coverage_gap', 'unsupported', 'technical_error'].includes(item.outcome)).slice(0, 6)
+  return context.task_results.filter((item: any) => item && /^t[1-9][0-9]*$/.test(item.task_id) && ['ready', 'needs_clarification', 'needs_source', 'capability_gap', 'source_conflict', 'coverage_gap', 'unsupported', 'technical_error', 'needs_skill_selection'].includes(item.outcome)).slice(0, 6)
+}
+// Offers the planner matched to a granted Skill; the server rechecks every choice.
+export function skillSuggestions(context: Record<string, any> | undefined): SkillSuggestion[] {
+  return taskResults(context).flatMap(task => {
+    const options = Array.isArray(task.skill_options) ? task.skill_options.filter(item => item && uuid.test(String(item.entry_id)) && typeof item.name === 'string' && item.name.trim()).slice(0, 3) : []
+    const question = typeof task.suggested_question === 'string' ? task.suggested_question.trim() : ''
+    return task.outcome === 'needs_skill_selection' && options.length && question && question.length <= 4000
+      ? [{ task_id: task.task_id, skill_options: options, suggested_question: question }] : []
+  })
 }
 const taskSummaries: Record<string, string> = {
   needs_clarification: '请补充需要处理的对象或适用条件。',
@@ -32,13 +44,15 @@ const taskSummaries: Record<string, string> = {
   coverage_gap: '现有资料不完整，暂时无法给出完整结论。',
   unsupported: '现有资料不足以支持这个结论。',
   technical_error: '这次未能完成回答核验，请重试。',
+  needs_skill_selection: '这个问题可以交给 Skill 处理。',
 }
 const genericLimitations = new Set([
   '当前未交付该任务所需能力。',
   '该执行路径尚未交付，未生成任务结论。',
 ])
 
-function taskSummary(task: { outcome: string; actual_route?: string; error?: Record<string, string> | null }) {
+function taskSummary(task: { outcome: string; actual_route?: string; error?: Record<string, string> | null; limitations?: string[] }) {
+  if (task.outcome === 'needs_skill_selection' && typeof task.limitations?.[0] === 'string' && task.limitations[0].trim()) return task.limitations[0]
   if (task.actual_route === 'skill_execution' && typeof task.error?.message === 'string' && task.error.message.trim()) return task.error.message
   return task.actual_route === 'memory_operation' && task.outcome === 'capability_gap'
     ? '请在个人记忆页查看和管理已保存的内容。'
@@ -69,8 +83,11 @@ export function taskAnswerText(content: string, context: Record<string, any> | u
     needs_clarification: '需要澄清', needs_source: '需要补充资料', capability_gap: '能力尚未交付',
     source_conflict: '资料存在待确认分歧', coverage_gap: '资料覆盖不足',
     unsupported: '现有资料不能支持结论', technical_error: '本轮未能完成证据验证',
+    needs_skill_selection: '可用 Skill 处理',
   }
-  const lines = results.map(task => `${task.task_id}：${labels[task.outcome] || task.outcome}${task.limitations.length ? '；' + task.limitations.join('；') : ''}`)
+  const lines = results.map(task => task.outcome === 'needs_skill_selection' && task.limitations.length
+    ? task.limitations.join('；')
+    : `${task.task_id}：${labels[task.outcome] || task.outcome}${task.limitations.length ? '；' + task.limitations.join('；') : ''}`)
   const question = clarificationQuestion(context)
   if (question) lines.push(question)
   if (content.trim() !== lines.join('\n')) return content

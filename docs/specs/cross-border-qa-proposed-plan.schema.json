@@ -363,6 +363,17 @@
           "title": "Required Capabilities",
           "type": "array"
         },
+        "skill_refs": {
+          "items": {
+            "maxLength": 32,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Skill Refs",
+          "type": "array"
+        },
         "standalone_question": {
           "maxLength": 4000,
           "minLength": 1,

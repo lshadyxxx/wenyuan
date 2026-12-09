@@ -12,6 +12,13 @@ class SuggestionOrigin(BaseModel):
     suggestion_id: UUID
 
 
+class SkillSuggestionOrigin(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    run_id: UUID
+    task_id: str = Field(pattern=r'^t[1-9][0-9]*$', max_length=16)
+    choice: Literal['skill', 'plain']
+
+
 class QuestionCreate(BaseModel):
     model_config = ConfigDict(extra='forbid')
     request_id: UUID
@@ -25,6 +32,7 @@ class QuestionCreate(BaseModel):
     skill_turn: SkillTurn | None = None
     clarification_of: UUID | None = None
     suggestion_of: SuggestionOrigin | None = None
+    skill_suggestion_of: SkillSuggestionOrigin | None = None
     memory_topic_id: UUID | None = None
     clear_memory_topic: bool = False
 
@@ -34,6 +42,14 @@ class QuestionCreate(BaseModel):
             raise ValueError('skill_turn and legacy continuation are mutually exclusive')
         if self.clarification_of is not None and self.suggestion_of is not None:
             raise ValueError('clarification_of and suggestion_of are mutually exclusive')
+        if self.skill_suggestion_of is not None:
+            if (self.skill_turn is not None or self.clarification_of is not None
+                    or self.suggestion_of is not None):
+                raise ValueError('skill_suggestion_of excludes other continuations')
+            if (self.skill_suggestion_of.choice == 'skill') != (self.skill_id is not None):
+                raise ValueError('skill choice requires skill_id; plain choice forbids it')
+            if self.skill_selection != 'explicit':
+                raise ValueError('skill_suggestion_of requires explicit skill_selection')
         if self.memory_topic_id is not None and self.clear_memory_topic:
             raise ValueError('memory_topic_id and clear_memory_topic are mutually exclusive')
         return self

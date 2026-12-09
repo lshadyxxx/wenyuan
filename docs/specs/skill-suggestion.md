@@ -1,6 +1,6 @@
 # 未选 Skill 时的 Skill 建议
 
-设计稿 · 2026-12-09 · 状态：待实施
+设计稿 · 2026-12-09 · 状态：已实施，待真实模型验收
 
 ## 背景
 
@@ -122,11 +122,11 @@ routing_examples:
 2. 任务带 `skill_refs` 时：
    - `next_step='suggest_skill'`；
    - 不绑定证据，不检查 `message_is_not_fresh_evidence`，也不生成能力缺口阻断。任务不在普通问答里执行，所以对话消息里的数量等参数只作为 Skill 的输入，不当作证据；
-   - 依赖该任务的后续任务沿用现有 `blocked()` 传递，标记为等待前置任务。
+   - 依赖该任务的后续任务改为 `request_source`，阻断原因为“需先用建议的 Skill 完成前一项请求，本项暂未执行”。它不复制前置任务的 `suggest_skill`，因为点击只发送前置任务的问题。
 3. 任务不带 `skill_refs` 时，行为与现在一致。真正未交付的能力仍报能力缺口。
 4. 删除 `reorder_gap` 及其专用文案（`planning.py:198-212`、`236`、`254-255`）。普通模式下的改数量回复由规划器通过目录匹配到翻单 Skill。
 
-契约改动：`ValidatedTask.next_step` 增加 `suggest_skill`；`Outcome` 增加 `needs_skill_selection`。同步更新 `contracts/openapi.json` 和前端 `api/generated.ts`。
+契约改动：`ValidatedTask.next_step` 增加 `suggest_skill`；`Route` 增加 `skill_suggestion`；`Outcome` 增加 `needs_skill_selection`；`TaskResult` 增加 `skill_options` 和 `suggested_question`。同步更新 `contracts/openapi.json`、`docs/specs/cross-border-qa-proposed-plan.schema.json` 和前端 `api/generated.ts`。
 
 ## 结果与文案
 
@@ -142,8 +142,8 @@ routing_examples:
 }
 ```
 
-- `suggested_question`：计划只有一个任务时取用户原问，否则取该任务的 `standalone_question`。
-- 回答正文用固定模板，不调用模型生成：
+- `suggested_question`：计划只有一个任务时取用户原问，否则取该任务经应用校验的 `standalone_question`。真实模型验收中，模型会把 Skill 描述写进改写（如“按翻单终审 SOP 查询……”），所以单任务不用改写。
+- 回答正文用固定模板，不调用模型生成。建议行不带“t1：”状态标签；同一轮的其他任务仍按原格式列出：
 
 ```text
 这个问题可以交给「翻单终审评估」处理：查询待终审翻单的库存周转、工厂报价与分平台核算，按翻单终审 SOP 给出通过、驳回或人工判断建议。
