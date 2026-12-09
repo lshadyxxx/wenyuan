@@ -202,14 +202,13 @@ def validate_plan(plan, facts):
                 and type(c.value) is int and c.value > 0 for c in task.conditions))
         if route in EVIDENCE_ROUTES:
             task.evidence.basis = 'required'
+            # Conversation messages supply parameters and conditions, never
+            # evidence. Drop them from the binding instead of failing the plan;
+            # the task then binds the selected KB or reports what is missing.
+            bound = [ref for ref in bound if facts.source_catalog[ref].kind
+                not in ('current_message','history_user','history_assistant')]
             if not bound:
                 bound = list(kb_refs)
-            conversation_refs = {ref for ref in bound
-                if facts.source_catalog[ref].kind in ('current_message','history_user','history_assistant')}
-            if reorder_gap:
-                bound = [ref for ref in bound if ref not in conversation_refs]
-            elif conversation_refs:
-                raise ValueError('message_is_not_fresh_evidence')
         task.evidence.allowed_source_refs = bound
         kb_bound = any(facts.source_catalog[ref].kind == 'selected_knowledge_base' for ref in bound)
         if (route in EVIDENCE_ROUTES and kb_bound

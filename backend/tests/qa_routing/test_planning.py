@@ -393,8 +393,54 @@ def test_current_question_is_not_fresh_evidence_for_policy_lookup():
     task=proposal['tasks'][0]
     task.update(action='lookup',constraints=[])
     task['evidence'].update(basis='required',allowed_source_refs=['msg_1'])
-    with pytest.raises(ValueError):
-        validate_plan(proposal,facts('德国站退货怎么处理？'))
+    result=validate_plan(proposal,facts('德国站退货怎么处理？')).tasks[0]
+    assert result.route=='evidence_qa'
+    assert result.bound_inputs==['kb_1'] and result.evidence.allowed_source_refs==['kb_1']
+
+
+def _plain_facts(question, **changes):
+    return facts(question, resource_mode='plain',
+        source_catalog={'msg_1': dict(kind='current_message', text=question)}, **changes)
+
+
+def _plain_reorder_task(**evidence):
+    proposal = concept()
+    task = proposal['tasks'][0]
+    task.update(action='recommend', domains=['procurement_supply'], target='评估 SOFA-M3 的翻单',
+        standalone_question='评估 SOFA-M3 的翻单', input_refs=['msg_1'], constraints=[],
+        conditions=[dict(name='sku', value='SOFA-M3', raw_text='SOFA-M3', status='explicit',
+            source_refs=[dict(ref_id='msg_1', quote='SOFA-M3')], applies_to=['t1'])],
+        required_capabilities=['business_connector', 'evidence_reasoning', 'text_generation'])
+    task['evidence'].update(sections=[], dimensions=[], **evidence)
+    return proposal
+
+
+@pytest.mark.parametrize('evidence, step', [
+    (dict(basis='input_bound', allowed_source_refs=['msg_1'], freshness='live'), 'report_capability_gap'),
+    (dict(basis='none', allowed_source_refs=[], freshness='unspecified'), 'request_source'),
+], ids=['live_message_cited_as_evidence', 'message_only_in_input_refs'])
+def test_plain_business_recommendation_never_fails_planning_on_message_refs(evidence, step):
+    """Run 1215d4dd: both proposals failed with plan_invalid in plain mode."""
+    question = '评估 SOFA-M3 的翻单'
+    result = validate_plan(_plain_reorder_task(**evidence),
+        _plain_facts(question, capabilities=_caps('evidence_reasoning'))).tasks[0]
+    assert result.route == 'evidence_reasoning'
+    assert result.bound_inputs == [] and result.evidence.allowed_source_refs == []
+    assert result.input_refs == ['msg_1']
+    assert any(c.name == 'sku' and c.value == 'SOFA-M3' for c in result.conditions)
+    assert result.next_step == step
+    if step == 'report_capability_gap':
+        assert any(b.capability == 'business_connector' for b in result.blockers)
+    else:
+        assert [b.code for b in result.blockers] == ['source_required']
+
+
+def test_plain_business_recommendation_plans_through_the_model_without_plan_invalid():
+    question = '评估 SOFA-M3 的翻单'
+    model = ProposalModel(_plain_reorder_task(basis='input_bound', allowed_source_refs=['msg_1'], freshness='live'))
+    result = asyncio.run(plan_request(_plain_facts(question, capabilities=_caps('evidence_reasoning')), model))
+    assert len(model.calls) == 1, 'a valid first proposal must not need a repair'
+    assert result.tasks[0].next_step == 'report_capability_gap'
 
 
 def test_condition_raw_text_cannot_expand_a_quote_into_another_market():
