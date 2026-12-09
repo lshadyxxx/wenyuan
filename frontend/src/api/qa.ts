@@ -67,7 +67,7 @@ export interface SkillTaskView {
   status: string; version: number; parameters: Record<string, unknown>; field_sources: Record<string, unknown>;
   scope: string[]; result_run_id: string | null; last_run_id: string | null;
   input_schema: { properties?: Record<string, { type?: string; description?: string }> };
-  interaction: { id: string; kind: string; task_version: number; payload: { question: string; fields?: string[]; parameters?: Record<string, unknown>; options?: Array<{ id: string; label: string }>; differences?: { tool: string; before: unknown; after: unknown }[]; scope_evidence?: {field:string;sources:{source:string;quote:string}[]}[]; allow_other?: boolean; allow_skip?: boolean } } | null;
+  interaction: { id: string; kind: string; task_version: number; payload: { question: string; fields?: string[]; parameters?: Record<string, unknown>; options?: Array<{ id: string; label: string; description?: string }>; differences?: { tool: string; before: unknown; after: unknown }[]; scope_evidence?: {field:string;sources:{source:string;quote:string}[]}[]; allow_other?: boolean; allow_skip?: boolean } } | null;
 }
 export const getSkillTasks = (sid: string) => request<{ items: SkillTaskView[]; active_task: SkillTaskView | null; selection_revision: number }>(`/api/v1/sessions/${sid}/skill-tasks`)
 export const getSkillTask = (id: string) => request<SkillTaskView>(`/api/v1/skill-tasks/${id}`)

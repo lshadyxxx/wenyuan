@@ -619,15 +619,20 @@ class SkillExecution:
                 if (not source or not all(isinstance(option[key], str) and 0 < len(option[key]) <= 128 for key in ('id','label'))
                         or not contains_value(source['result'], option['id'])):
                     return False
-                if self.skill.name == 'reorder-final-review' and (
-                    args['kind'] != 'select' or field != 'reorder_keyword'
-                    or source['tool'] != 'demo-hub.pur_list_reorders'
-                    or not any(row.get('state') == 8 and row.get('reorder_id') == option['id']
-                        for row in source['result'].get('records', []))
-                ):
-                    return False
+                description = None
+                if self.skill.name == 'reorder-final-review':
+                    row = next((row for row in source['result'].get('records', [])
+                        if row.get('state') == 8 and row.get('reorder_id') == option['id']), None)
+                    if args['kind'] != 'select' or field != 'reorder_keyword' \
+                            or source['tool'] != 'demo-hub.pur_list_reorders' or row is None:
+                        return False
+                    quantity = row.get('quantity')
+                    description = ' · '.join(str(part) for part in (row.get('sku'), row.get('name'),
+                        f'{quantity} 件' if quantity is not None else None, row.get('platforms')) if part)
                 identities.append(option['id'])
                 option['label'] = option['id']
+                if description:
+                    option['description'] = description
             if len(identities) != len(set(identities)):
                 return False
         checkpoint = dict(trace=self.trace, references=self.references, steps=self.steps,

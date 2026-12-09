@@ -1,6 +1,6 @@
 # 翻单终审评估流程
 
-1. 用 `reorder_keyword` 调用 `pur_list_reorders`，只保留 `state=8` 的记录。没有待终审记录时，列出命中的非待终审记录及状态，说明原因并结束。多条待终审记录时，单独调用 `user__request` 发起 `select`，将 `field` 设为 `reorder_keyword`，候选 `id` 用 `reorder_id`，`source_ref` 用该工具步骤编号。只有一条时直接继续。
+1. 用 `reorder_keyword` 调用 `pur_list_reorders`，只保留 `state=8` 的记录。没有待终审记录时，列出命中的非待终审记录及状态，说明原因并结束。多条待终审记录时，单独调用 `user__request` 发起 `select`，将 `field` 设为 `reorder_keyword`，候选 `id` 用 `reorder_id`，`source_ref` 用该工具步骤编号。`question` 只写一句话说明命中几条待终审翻单、请用户选择，候选的 SKU、品名和数量由界面展示，不在 `question` 里重复。只有一条时直接继续。面向用户的文字用 `state_label` 中的中文状态（如「待终审」），不写 `state` 编码或字段名。
 2. 按选定翻单的 SKU 查询库存周转、补货参数和合同批次，按 `reorder_id` 查询报价和核算。
 3. 调用 `fin_get_fx_rate`。`from_currency` 取 `fin_get_reorder_accounting.records[].currency`（平台售价币种），`to_currency` 取 `fac_get_quotes.records[].currency`（工厂报价币种）。演示数据为 USD→CNY，即 `from_currency="USD"`、`to_currency="CNY"`。查不到该方向的汇率时直接列为缺口，禁止自行取倒数。
 4. 检索翻单终审 SOP，取得数量差异阈值和低毛利阈值。

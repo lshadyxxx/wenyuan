@@ -169,6 +169,9 @@ def select_sofa(flow, demo_hub, *, attempt_historical=False):
     assert task['status'] == 'waiting'
     assert task['interaction']['kind'] == 'select'
     assert [row['id'] for row in task['interaction']['payload']['options']] == candidates
+    assert [row['description'] for row in task['interaction']['payload']['options']] == [
+        'SOFA-M3-GRY · 三人位布艺沙发（灰） · 450 件 · Amazon,Wayfair',
+        'SOFA-M3-BEI · 三人位布艺沙发（米） · 1200 件 · Amazon']
     assert len(trace(message)['steps']) == 1
     args = calc_args(demo_hub, 'RO-2601', 'SOFA-M3-GRY')
     response = client.post(f"/api/v1/skill-tasks/{task['id']}/respond", json=dict(request_id=str(uuid4()),
