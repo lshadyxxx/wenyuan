@@ -155,6 +155,9 @@ class SkillExecution:
                         raise
                     raise QAFailure(error.code, error.message) from None
             self.task_id = self.task.id
+            trace = getattr(self.execution, 'trace', None)
+            if trace is not None:
+                trace.task_id = self.task.id  # Shared scope object: already-copied child contexts see it.
             if not self.task.runtime.get('package_snapshot'):
                 self.task.runtime={**self.task.runtime,'package_snapshot':snapshot(self.package)}
             if (self.task.runtime or {}).get('legacy_budget_unknown'):

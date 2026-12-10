@@ -16,6 +16,8 @@ from app.modules.conversations.models import Message, QASession
 from app.modules.memory import evidence, policy
 from app.modules.memory.extraction import ExtractionFailure, extract_operations
 from app.modules.memory.models import MemoryJob, MemorySource, MemorySubject, MemoryTopic, MemoryReceipt
+from app.modules.telemetry.context import TraceScope, bind_trace, span_purpose
+from app.modules.telemetry.sink import SyncSpanSink
 
 
 def now():
@@ -98,6 +100,9 @@ def run_capture(engine, settings, claimed):
     try:
         with Session(engine) as session, session.begin():
             job = _job(session, claimed)
+            # Background extraction is traced under the run that triggered it.
+            trace = TraceScope(trace_id=job.trace_id, account_id=job.owner_id,
+                sink=SyncSpanSink(engine, None, settings), background=True)
             _, source, message = _context(session, job, settings)
             if job.capture_report is None:
                 job.capture_report = _report(source, message.content or '', settings,
@@ -201,10 +206,11 @@ def run_capture(engine, settings, claimed):
             result, failure = None, None
             observation = {}
             try:
-                result = extract_operations(settings, text=original,
-                    topics=[topic_data] if topic_data else [], current_topic=topic_data,
-                    candidates=[], explicit=frozen['explicit'], units=evidence.public_units([unit], original),
-                    models=models, timeout=timeout_ms / 1000)
+                with bind_trace(trace), span_purpose('memory_extract'):
+                    result = extract_operations(settings, text=original,
+                        topics=[topic_data] if topic_data else [], current_topic=topic_data,
+                        candidates=[], explicit=frozen['explicit'], units=evidence.public_units([unit], original),
+                        models=models, timeout=timeout_ms / 1000)
                 observation = result._provider_observation
                 if not boundary.body_written_at:
                     raise ExtractionFailure('capture_transport_unverified')

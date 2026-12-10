@@ -186,12 +186,15 @@ class Models:
         with span_purpose('verify'):
             return await self.invoke(messages, max_output_tokens=max_output_tokens)
 
-    async def stream(self, messages, *, max_output_tokens=None):
+    def stream(self, messages, *, max_output_tokens=None):
+        # Read the trace scope and purpose when the call is made, not on first iteration:
+        # callers often start iterating later, from another task or outside the label block.
         observation = ChatObservation.start(self.settings, 'stream', messages)
         if observation is None:
-            async for delta in self._stream(messages, max_output_tokens=max_output_tokens):
-                yield delta
-            return
+            return self._stream(messages, max_output_tokens=max_output_tokens)
+        return self._observed_stream(observation, messages, max_output_tokens)
+
+    async def _observed_stream(self, observation, messages, max_output_tokens):
         state = {}
         status, failure = 'cancelled', None
         try:

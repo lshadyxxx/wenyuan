@@ -10,6 +10,7 @@ from app.modules.capabilities.registry import granted
 from app.modules.accounts.models import Account
 from app.modules.conversations.models import Message, QASession
 from app.integrations.models.chat_budget import inspect_budget, require_budget
+from app.modules.telemetry.context import span_purpose
 
 
 async def relation(execution, state, task, catalog):
@@ -22,9 +23,10 @@ async def relation(execution, state, task, catalog):
         HumanMessage(content=json.dumps(dict(purpose='skill_relation', question=state['question'],
             current_task=task, skills=catalog, history=state.get('history', [])[-3:]), ensure_ascii=False))]
     require_budget(await inspect_budget(execution.models, execution.settings, messages, purpose='plan'))
-    response = await asyncio.wait_for(execution.models.invoke(messages,
-        max_output_tokens=execution.settings.qa_planning_output_max_tokens),
-        min(execution.settings.qa_planning_timeout_seconds, max(.01, execution.run_deadline-time.monotonic())))
+    with span_purpose('skill_relation'):
+        response = await asyncio.wait_for(execution.models.invoke(messages,
+            max_output_tokens=execution.settings.qa_planning_output_max_tokens),
+            min(execution.settings.qa_planning_timeout_seconds, max(.01, execution.run_deadline-time.monotonic())))
     data = json.loads(response if isinstance(response, str) else response.content)
     if not isinstance(data, dict) or data.get('relation') not in ('continue','explain','new','switch','exit','unclear'):
         raise ValueError('invalid_task_relation')

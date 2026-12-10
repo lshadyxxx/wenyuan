@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from pydantic import ValidationError
 from app.core.qa_errors import QAFailure
+from app.modules.telemetry.context import span_purpose
 from app.modules.qa.planning_contracts import (RequestFacts, ProposedPlan, ValidatedPlan,
     ValidatedTask, PlanningCall, ConditionRequirement, Blocker)
 from app.modules.memory.policy import explicit_remember
@@ -420,8 +421,9 @@ async def plan_request(facts, model, *, settings=None):
             budget = await asyncio.wait_for(inspect_budget(model, settings, messages,
                 purpose='repair' if attempt else 'plan'), max(0.001, deadline - time.monotonic()))
             require_budget(budget)
-            response = await asyncio.wait_for(model.invoke(messages, max_output_tokens=budget['output_reserved']),
-                max(0.001, deadline - time.monotonic()))
+            with span_purpose('repair' if attempt else 'plan'):
+                response = await asyncio.wait_for(model.invoke(messages, max_output_tokens=budget['output_reserved']),
+                    max(0.001, deadline - time.monotonic()))
             parsed = parse_proposal(getattr(response, 'content', response), facts.limits.max_response_bytes)
             validated = validate_plan(parsed, facts)
         except QAFailure as failure:

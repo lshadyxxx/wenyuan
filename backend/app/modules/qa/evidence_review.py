@@ -11,6 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, ValidationError
 from app.core.qa_errors import QAFailure
+from app.modules.telemetry.context import span_purpose
 from app.integrations.models.chat_budget import digest, inspect_budget, require_budget
 
 from app.modules.qa.planning_contracts import Contract, RequestFacts, TaskId
@@ -896,7 +897,8 @@ async def review_current_evidence(snapshot_reader, model, *, settings, deadline,
                     if (await read_snapshot()).manifest_sha256 != current.manifest_sha256:
                         call['error'] = 'evidence_changed'
                         continue
-                    response = await model.invoke(deepcopy(messages), max_output_tokens=budget['output_reserved'])
+                    with span_purpose('review'):
+                        response = await model.invoke(deepcopy(messages), max_output_tokens=budget['output_reserved'])
                     text = getattr(response, 'content', response)
                     _record_review_response(call, response, text, settings)
                     try:

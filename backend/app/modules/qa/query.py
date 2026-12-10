@@ -1,3 +1,6 @@
+from app.modules.telemetry.context import span_purpose
+
+
 async def rewrite_query(models, query, history, *, settings=None, diagnostics=None, summary=None):
     if not history and not summary:
         return query
@@ -16,6 +19,7 @@ async def rewrite_query(models, query, history, *, settings=None, diagnostics=No
             diagnostics['rewrite_budget'] = report
         require_budget(report)
         options['max_output_tokens'] = report['output_reserved']
-    result = await models.invoke(messages, **options)
+    with span_purpose('rewrite'):
+        result = await models.invoke(messages, **options)
     text = result.content if isinstance(result.content, str) else ''
     return text.strip() if text.strip() and len(text) <= 4000 else query

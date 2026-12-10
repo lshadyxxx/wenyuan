@@ -245,6 +245,12 @@ async def question(db, sid, payload, settings):
     from app.modules.memory.capture import enqueue_question_capture
     receipt = await enqueue_question_capture(db, session, user, settings)
     await db.flush()
+    from app.modules.memory.models import MemoryJob, MemorySource
+    capture = await db.scalar(select(MemoryJob).join(MemorySource, MemoryJob.source_id == MemorySource.id)
+        .where(MemorySource.message_id == user.id, MemoryJob.kind == 'capture'))
+    if capture is not None and capture.trace_id is None:
+        capture.trace_id = answer.id  # The first answer to this question owns the background extraction.
+        await db.flush()
     return user, answer, receipt
 
 

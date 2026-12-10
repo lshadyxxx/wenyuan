@@ -4,6 +4,10 @@ from app.core.qa_errors import QAFailure
 from app.modules.capabilities.models import CapabilityEntry
 from app.modules.skill_runtime import tasks
 from app.modules.skill_runtime.errors import task_budget_message
+from app.modules.telemetry.context import UNLABELED, current_label, span_purpose
+
+PHASE_PURPOSES = {'inputs': 'skill_inputs', 'act': 'skill_act', 'compose': 'skill_compose',
+    'repair': 'skill_repair', 'skill_intent': 'skill_intent', 'skill_consult': 'skill_consult'}
 
 
 class BudgetedModels:
@@ -52,10 +56,18 @@ class BudgetedModels:
             else:
                 run.execution_context = state
 
+    def label(self, identifier):
+        # A purpose set by an inner caller (e.g. the retrieval agent) wins; the dispatch id is always attached.
+        purpose, _ = current_label()
+        if purpose == UNLABELED:
+            purpose = PHASE_PURPOSES.get(self.phase, UNLABELED)
+        return span_purpose(purpose, identifier)
+
     async def call(self, method, *args, **kwargs):
         identifier = await self.reserve(method)
         try:
-            result = await getattr(self.inner, method)(*args, **kwargs)
+            with self.label(identifier):
+                result = await getattr(self.inner, method)(*args, **kwargs)
         except Exception:
             await self.settle(identifier, 'failed')
             raise
@@ -74,7 +86,9 @@ class BudgetedModels:
     async def stream(self, *args, **kwargs):
         identifier = await self.reserve('stream')
         try:
-            async for delta in self.inner.stream(*args, **kwargs):
+            with self.label(identifier):
+                inner = self.inner.stream(*args, **kwargs)
+            async for delta in inner:
                 yield delta
         except Exception:
             await self.settle(identifier, 'failed')

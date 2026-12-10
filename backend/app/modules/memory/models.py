@@ -236,6 +236,8 @@ class MemoryJob(Base):
     idempotency_key: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
     error_code: Mapped[str | None] = mapped_column(String(64))
     capture_report: Mapped[dict | None] = mapped_column(JSON_VALUE, nullable=True)
+    # Run (assistant message id) whose question queued this capture; used only for tracing.
+    trace_id: Mapped[UUID | None] = mapped_column(Uuid())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     __table_args__ = (

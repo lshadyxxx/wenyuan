@@ -25,6 +25,8 @@ from app.integrations.models.chat import Models
 from app.integrations.models.chat_budget import prompt_cost, text_cost, tokenizer_context_available
 from app.core.qa_errors import QAFailure
 from app.modules.qa.models import RunEvent
+from app.modules.telemetry.context import TraceScope, span_purpose, trace_scope
+from app.modules.telemetry.sink import AsyncSpanSink
 from app.modules.qa.service import ACTIVE, TERMINAL, config_hash, event, get_run, now
 
 log = logging.getLogger(__name__)
@@ -107,6 +109,7 @@ class Execution:
         self.memory_admission_rejected = False
         self.memory_stream_started = False
         self.memory_stream_completed = False
+        self.trace = None
 
     async def ensure_memory(self, state):
         """Compile one frozen, owner-scoped packet per run.
@@ -221,8 +224,9 @@ class Execution:
         from app.modules.qa import turn_context
 
         async def start():
-            iterator = self.models.stream(
-                turn_context.model_messages(prompt_messages), **options).__aiter__()
+            with span_purpose('answer'):
+                iterator = self.models.stream(
+                    turn_context.model_messages(prompt_messages), **options).__aiter__()
             try:
                 first_part = await anext(iterator)
             except StopAsyncIteration:
@@ -339,6 +343,8 @@ class Execution:
             run = await get_run(db, self.id)
             await get_session(db, run.session_id)
             context = read_execution_context(run.execution_context)
+            if self.trace is not None and context.get('principal_id'):
+                self.trace.account_id = UUID(context['principal_id'])
             self.skill_context = context.get('skill')
             if context['attachment_ids'] and not self.settings.attachment_enabled:
                 raise QAFailure('attachments_not_ready', '会话附件问答尚未启用。')
@@ -621,9 +627,10 @@ class Execution:
                     rebuilt=bool(audit.get('rebuilt')), timeout_seconds=round(timeout, 1),
                     capacity_ratio=round(capacity, 3), forced=forced)
                 started = True
-                response = await asyncio.wait_for(
-                    self.models.invoke(messages, max_output_tokens=report['output_reserved']),
-                    timeout)
+                with span_purpose('compaction'):
+                    response = await asyncio.wait_for(
+                        self.models.invoke(messages, max_output_tokens=report['output_reserved']),
+                        timeout)
             except LostLease:
                 raise
             except Exception as error:
@@ -1490,8 +1497,9 @@ class Execution:
                 if self.memory_admission_rejected:
                     await self.activity('个人记忆已在发送前撤销或关闭，本轮未使用记忆上下文。')
         if iterator is None:
-            iterator = self.models.stream(
-                turn_context.model_messages(prompt_messages), **options).__aiter__()
+            with span_purpose('answer'):
+                iterator = self.models.stream(
+                    turn_context.model_messages(prompt_messages), **options).__aiter__()
         else:
             preloaded_iterator = iterator
 
@@ -1671,6 +1679,10 @@ class Execution:
         return graph.compile()
 
     async def run(self):
+        # Bind before creating child tasks so they copy the scope; validate_scope fills the account.
+        self.trace = TraceScope(trace_id=self.id, account_id=None,
+            sink=AsyncSpanSink(self.factory, None, self.settings))
+        trace_token = trace_scope.set(self.trace)
         heartbeat = asyncio.create_task(self.heartbeat())
         graph_task = asyncio.create_task(self.graph().ainvoke({}))
         try:
@@ -1709,6 +1721,7 @@ class Execution:
             if close:
                 with contextlib.suppress(Exception):
                     await close()
+            trace_scope.reset(trace_token)
 
 
 class Executor:

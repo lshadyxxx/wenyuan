@@ -11,6 +11,10 @@ from app.integrations.models.chat_budget import inspect_budget, require_budget
 from app.modules.qa import retrieval
 from app.modules.retrieval_agent.contracts import EvidencePack
 from app.modules.retrieval_agent import prompts
+from app.modules.telemetry.context import span_purpose
+
+PURPOSES = {prompts.ANALYZE: 'retrieval_analyze', prompts.HYDE: 'retrieval_hyde',
+    prompts.REFINE: 'retrieval_refine', prompts.JUDGE: 'retrieval_judge'}
 
 
 class State(TypedDict, total=False):
@@ -37,7 +41,9 @@ class RetrievalNodes:
         report = await inspect_budget(self.models, self.settings, messages, purpose='rewrite')
         require_budget(report)
         self.calls += 1
-        result = await asyncio.wait_for(self.models.invoke(messages, max_output_tokens=self.settings.qa_rewrite_output_max_tokens), self.remaining())
+        # Inside a Skill the retrieval purpose replaces the outer one; the dispatch id is kept.
+        with span_purpose(PURPOSES.get(system, 'unlabeled')):
+            result = await asyncio.wait_for(self.models.invoke(messages, max_output_tokens=self.settings.qa_rewrite_output_max_tokens), self.remaining())
         text = result if isinstance(result, str) else result.content
         return json.loads(text.strip().removeprefix('```json').removeprefix('```').removesuffix('```').strip())
 

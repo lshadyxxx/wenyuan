@@ -83,3 +83,27 @@ def test_price_settings_accept_empty_values():
     assert (defaults.trace_capture_content, defaults.trace_content_retention_days,
         defaults.trace_metadata_retention_days, defaults.trace_content_bucket,
         defaults.trace_stream_usage) == (False, 7, 180, 'wenyuan-trace-content', True)
+
+
+def test_sqlite_memory_job_trace_roundtrip(tmp_path):
+    spec = importlib.util.spec_from_file_location('migration_0028',
+        ROOT / 'backend/migrations/versions/0028_memory_job_trace.py')
+    migration = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(migration)
+    assert migration.down_revision == '0027_trace_spans'
+    engine = sa.create_engine('sqlite:///' + (tmp_path / 'jobs.sqlite').as_posix())
+    try:
+        with engine.begin() as connection:
+            jobs = sa.Table('memory_jobs', sa.MetaData(), sa.Column('id', sa.String(36), primary_key=True),
+                sa.Column('kind', sa.String(24)))
+            jobs.create(connection)
+            connection.execute(jobs.insert().values(id='kept', kind='capture'))
+            with Operations.context(MigrationContext.configure(connection)):
+                migration.upgrade()
+                assert 'trace_id' in {c['name'] for c in sa.inspect(connection).get_columns('memory_jobs')}
+                migration.downgrade()
+                assert 'trace_id' not in {c['name'] for c in sa.inspect(connection).get_columns('memory_jobs')}
+                migration.upgrade()
+            assert connection.execute(sa.text('SELECT kind, trace_id FROM memory_jobs')).one() == ('capture', None)
+    finally:
+        engine.dispose()
