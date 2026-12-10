@@ -5,6 +5,8 @@ import hashlib
 import json
 from app.integrations.models.embedding import EmbeddingClient
 from app.modules.indexing.policy import input_tokens
+from app.modules.telemetry.capture import ChatObservation, observed
+from app.modules.telemetry.context import span_purpose
 
 
 class Models:
@@ -78,7 +80,8 @@ class Models:
         options = {'max_tokens': max_output_tokens} if max_output_tokens is not None else {}
         if stream:
             options['stream'] = True
-            if self.chat._should_stream_usage(None, **options):
+            # stream() requests usage when TRACE_STREAM_USAGE is on; mirror that body here.
+            if self.settings.trace_stream_usage or self.chat._should_stream_usage(None, **options):
                 options['stream_options'] = {'include_usage': True}
         payload = self.chat._get_request_payload(messages, **options)
         # invoke() disables thinking for structured calls; keep the offline
@@ -92,6 +95,7 @@ class Models:
             return dict(status='unsupported', reason='model_configuration_drift', count=None, exact=False)
         return await asyncio.to_thread(diagnose_request, payload, endpoint)
 
+    @observed('invoke')
     async def invoke(self, messages, *, max_output_tokens=None):
         from app.integrations.models.chat_budget import completion_budget, prompt_usage, require_budget, tokenizer_drift
         from app.integrations.models.memory_transport import async_boundary
@@ -111,6 +115,7 @@ class Models:
             tokenizer_drift.observe(self.settings, report, prompt_usage(response))
         return response
 
+    @observed('invoke_sync')
     def invoke_sync(self, messages, *, max_output_tokens=None, timeout=None, response_format=None):
         """Synchronous structured call for Celery workers.
 
@@ -157,6 +162,7 @@ class Models:
             # short-lived and will be closed by the interpreter/loop.
             pass
 
+    @observed('invoke_tools')
     async def invoke_tools(self, messages, tools, *, max_output_tokens=None):
         from app.integrations.models.chat_budget import prompt_usage, require_tool_budget, tokenizer_drift
         limit = max_output_tokens or self.settings.qa_output_max_tokens
@@ -177,9 +183,32 @@ class Models:
 
     async def verify(self, messages, *, max_output_tokens=None):
         """Independent semantic-entailment pass; never shares review authority."""
-        return await self.invoke(messages, max_output_tokens=max_output_tokens)
+        with span_purpose('verify'):
+            return await self.invoke(messages, max_output_tokens=max_output_tokens)
 
     async def stream(self, messages, *, max_output_tokens=None):
+        observation = ChatObservation.start(self.settings, 'stream', messages)
+        if observation is None:
+            async for delta in self._stream(messages, max_output_tokens=max_output_tokens):
+                yield delta
+            return
+        state = {}
+        status, failure = 'cancelled', None
+        try:
+            async for delta in self._stream(messages, max_output_tokens=max_output_tokens, state=state):
+                observation.mark_first_token()
+                yield delta
+            status = 'ok'
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            status, failure = 'error', error
+            raise
+        finally:
+            # A consumer that stops early closes the generator: recorded as cancelled.
+            await observation.write(status, response=state.get('response'), error=failure)
+
+    async def _stream(self, messages, *, max_output_tokens=None, state=None):
         from app.integrations.models.chat_budget import (completion_budget, completion_options,
             prompt_usage, require_budget, tokenizer_drift)
         from app.integrations.models.memory_transport import async_boundary
@@ -188,12 +217,17 @@ class Models:
             boundary.prepare(messages, self.settings.chat_model_name, True)
         chat = self._private_chat() if boundary is not None else self.chat
         options = {'max_tokens': max_output_tokens} if max_output_tokens is not None else {}
+        if self.settings.trace_stream_usage:
+            options['stream_options'] = {'include_usage': True}
         report, provider_tokens = None, None
         if self.settings.qa_chat_budget_admission == 'tokenizer':
             options = completion_options(self.settings, stream=True, options=options)
             report = require_budget(await asyncio.to_thread(completion_budget, chat, self.settings, messages,
                 output_limit=max_output_tokens or chat.max_tokens, options=options, stream=True))
         async for part in chat.astream(messages, **options):
+            if state is not None:
+                # Merge chunks so the trailing usage-only chunk and finish_reason are kept.
+                state['response'] = part if 'response' not in state else state['response'] + part
             if report is not None:
                 provider_tokens = prompt_usage(part) or provider_tokens
             if isinstance(part.content, str) and part.content:
