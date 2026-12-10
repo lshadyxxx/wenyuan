@@ -143,18 +143,7 @@ class ChatObservation:
             record = self.span(status, response=response, error=error)
         except Exception:
             return
-        transaction = asyncio.ensure_future(self._guarded(record))
-        try:
-            await asyncio.shield(transaction)
-        except asyncio.CancelledError:
-            await transaction
-            raise
-
-    async def _guarded(self, record):
-        try:
-            await self.scope.sink.write(record)
-        except Exception as error:
-            logger.warning('Trace span write failed error_type=%s', type(error).__name__)
+        await write_shielded(self.scope, record)
 
     def write_sync(self, status, *, response=None, error=None):
         try:
@@ -168,6 +157,35 @@ class ChatObservation:
             return
         if asyncio.iscoroutine(result):
             result.close()  # An async sink cannot run from synchronous code.
+
+
+async def write_shielded(scope, record):
+    async def guarded():
+        try:
+            await scope.sink.write(record)
+        except Exception as error:
+            logger.warning('Trace span write failed error_type=%s', type(error).__name__)
+    transaction = asyncio.ensure_future(guarded())
+    try:
+        await asyncio.shield(transaction)
+    except asyncio.CancelledError:
+        await transaction
+        raise
+
+
+async def record_tool(tool_name, *, status, started_at, duration_ms, error_code=None,
+        input_schema=None, response_sha256=None):
+    """One span per Skill tool call; retries stay inside the same span."""
+    scope = current_scope()
+    if scope is None or scope.sink is None:
+        return
+    record = dict(id=uuid4(), trace_id=scope.trace_id, task_id=scope.task_id, account_id=scope.account_id,
+        kind='tool', operation='execute_tool', purpose='skill_act', tool_name=tool_name,
+        tool_schema_sha256=sha256_json(input_schema) if input_schema is not None else None,
+        started_at=started_at, duration_ms=duration_ms, status='ok' if status == 'ran' else 'error',
+        error_code=None if status == 'ran' else (error_code or status)[:64],
+        background=scope.background, response_sha256=response_sha256 or None)
+    await write_shielded(scope, record)
 
 
 def observed(method):

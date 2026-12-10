@@ -30,6 +30,7 @@ from app.modules.skill_runtime.tools import ToolPayloads
 from app.modules.skill_runtime.errors import task_budget_message, tool_error
 from app.modules.qa.planning_contracts import ResultContext
 from app.integrations.models.chat_budget import inspect_budget, require_budget
+from app.modules.telemetry.capture import record_tool
 
 
 def model_input_schema(entry):
@@ -544,6 +545,11 @@ class SkillExecution:
                         status=status, result=stored, result_ref=result['result_ref'],
                         result_sha256=result['result_sha256'], truncated=truncated, elapsed_ms=elapsed, started_at=started_at,
                         attempts=result['attempts'], attempt_history=result['attempt_history'],source_binding=binding))
+                    entry = self.entries.get(tool)
+                    await record_tool(tool, status=status, started_at=datetime.fromisoformat(started_at),
+                        duration_ms=elapsed, error_code=error.get('code') if error else None,
+                        input_schema=entry.manifest.get('inputSchema', {}) if entry is not None else None,
+                        response_sha256=result['result_sha256'])
                     await self.step_event(key, kind, tool, status, elapsed, attempts=result['attempts'], error=error)
                     if self.active_budget_exhausted():
                         self.exhaust_task_budget('skill_active_budget_exhausted', end=True)

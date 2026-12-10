@@ -1,7 +1,7 @@
 """Trace binding and purpose labels on real QA and Skill runs with controlled models.
 
-``Traced`` routes a controlled fixture model through the same span capture that
-``Models`` uses, so the spans below come from the production capture path.
+``support.telemetry.Traced`` routes each fixture model through the production
+span capture, so the spans below come from the same path as ``Models``.
 """
 import asyncio
 import json
@@ -18,7 +18,6 @@ from app.modules.accounts.models import Account
 from app.modules.capabilities.models import CapabilityEntry
 from app.modules.skill_runtime.mcp_client import McpConnections
 from app.modules.skill_runtime.models import SkillTask
-from app.modules.telemetry.capture import observed
 from app.modules.telemetry.context import TraceScope, UNLABELED, bind_trace, span_purpose
 from app.modules.telemetry.models import TraceSpan
 from qa_routing.planning_fixtures import concept
@@ -26,42 +25,7 @@ from support.indexing import world  # noqa: F401
 from support.qa import FakeModels, create_question, execute, ready
 from support.qa_models import bound_review, execute_planned
 from support.skill_tasks import TaskModel, setup as skill_setup
-
-
-class Traced:
-    def __init__(self, fake):
-        object.__setattr__(self, 'fake', fake)
-
-    def __getattr__(self, name):
-        if name == 'verify' and hasattr(self.fake, 'verify'):
-            return self._verify
-        return getattr(self.fake, name)
-
-    def __setattr__(self, name, value):
-        setattr(self.fake, name, value)
-
-    @observed('invoke')
-    async def invoke(self, messages, **kwargs):
-        return await self.fake.invoke(messages, **kwargs)
-
-    @observed('invoke_tools')
-    async def invoke_tools(self, messages, tools, **kwargs):
-        return await self.fake.invoke_tools(messages, tools, **kwargs)
-
-    @observed('invoke')
-    async def _verify_call(self, messages, **kwargs):
-        return await self.fake.verify(messages, **kwargs)
-
-    async def _verify(self, messages, **kwargs):
-        with span_purpose('verify'):
-            return await self._verify_call(messages, **kwargs)
-
-    stream = Models.stream
-    _observed_stream = Models._observed_stream
-
-    def _stream(self, messages, *, max_output_tokens=None, state=None):
-        options = {} if max_output_tokens is None else {'max_output_tokens': max_output_tokens}
-        return self.fake.stream(messages, **options)
+from support.telemetry import Traced
 
 
 def spans(world, trace_id=None):
