@@ -25,7 +25,7 @@ from app.integrations.models.chat import Models
 from app.integrations.models.chat_budget import prompt_cost, text_cost, tokenizer_context_available
 from app.core.qa_errors import QAFailure
 from app.modules.qa.models import RunEvent
-from app.modules.telemetry.context import TraceScope, span_purpose, trace_scope
+from app.modules.telemetry.context import TraceScope, labeled_stream, span_purpose, trace_scope
 from app.modules.telemetry.sink import AsyncSpanSink, content_store
 from app.modules.qa.service import ACTIVE, TERMINAL, config_hash, event, get_run, now
 
@@ -224,9 +224,8 @@ class Execution:
         from app.modules.qa import turn_context
 
         async def start():
-            with span_purpose('answer'):
-                iterator = self.models.stream(
-                    turn_context.model_messages(prompt_messages), **options).__aiter__()
+            iterator = labeled_stream('answer', lambda: self.models.stream(
+                turn_context.model_messages(prompt_messages), **options))
             try:
                 first_part = await anext(iterator)
             except StopAsyncIteration:
@@ -1497,9 +1496,8 @@ class Execution:
                 if self.memory_admission_rejected:
                     await self.activity('个人记忆已在发送前撤销或关闭，本轮未使用记忆上下文。')
         if iterator is None:
-            with span_purpose('answer'):
-                iterator = self.models.stream(
-                    turn_context.model_messages(prompt_messages), **options).__aiter__()
+            iterator = labeled_stream('answer', lambda: self.models.stream(
+                turn_context.model_messages(prompt_messages), **options))
         else:
             preloaded_iterator = iterator
 

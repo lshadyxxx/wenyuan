@@ -51,6 +51,35 @@ def span_purpose(purpose: str, dispatch_id: Any = _KEEP):
         call_label.reset(token)
 
 
+def labeled_stream(purpose: str, start):
+    """Start a model stream under ``purpose`` and keep that label on every step.
+
+    ``Models.stream`` reads the label when it is called. A caller-side wrapper that is
+    itself an async generator only calls it on the first step, after the label block
+    has ended, so the label is also set around each step.
+    """
+    with span_purpose(purpose):
+        iterator = start().__aiter__()
+    return _LabeledIterator(purpose, iterator)
+
+
+class _LabeledIterator:
+    def __init__(self, purpose, iterator):
+        self._purpose, self._iterator = purpose, iterator
+
+    def __aiter__(self):
+        return self
+
+    async def __anext__(self):
+        with span_purpose(self._purpose):
+            return await self._iterator.__anext__()
+
+    async def aclose(self):
+        close = getattr(self._iterator, 'aclose', None)
+        if close is not None:
+            await close()
+
+
 def current_scope() -> TraceScope | None:
     return trace_scope.get()
 

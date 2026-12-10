@@ -90,6 +90,39 @@ def test_foundation_qa_run_labels_every_call_and_binds_run_and_account(world, tm
     assert all(row.dispatch_id is None for row in rows)
 
 
+class DeferredStream:
+    """A caller-side wrapper whose stream is an async generator, as in qa_routing/run_baseline.py.
+
+    It calls the inner ``stream`` only on the first iteration, after the executor's label block.
+    """
+
+    def __init__(self, inner):
+        object.__setattr__(self, 'inner', inner)
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def __setattr__(self, name, value):
+        setattr(self.inner, name, value)
+
+    async def stream(self, messages, **kwargs):
+        async for part in self.inner.stream(messages, **kwargs):
+            yield part
+
+
+def test_answer_label_survives_a_wrapper_that_starts_the_stream_late(world, tmp_path):
+    _, _, _, search = ready(world, tmp_path)
+    world[4].qa_routing_policy = 'foundation_v1'
+    question = '退货规则是什么？'
+    _, _, response = create_question(world, question=question)
+    rid = response.json()['assistant_message']['id']
+    run_async(execute_planned(world, rid, DeferredStream(Traced(PlannedReview(question))), search))
+    assert world[0].get('/api/v1/runs/' + rid).json()['run_state'] == 'succeeded'
+    rows = spans(world, rid)
+    assert [(row.purpose, row.method) for row in rows if row.method == 'stream'] == [('answer', 'stream')]
+    assert UNLABELED not in [row.purpose for row in rows]
+
+
 def test_legacy_qa_rewrite_and_answer_are_labelled(world, tmp_path):
     _, _, _, search = ready(world, tmp_path)
     world[4].qa_compaction_enabled = False
