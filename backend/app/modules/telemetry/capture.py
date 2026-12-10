@@ -204,7 +204,7 @@ async def record_tool(tool_name, *, status, started_at, duration_ms, error_code=
     record = dict(id=uuid4(), trace_id=scope.trace_id, task_id=scope.task_id, account_id=scope.account_id,
         kind='tool', operation='execute_tool', purpose='skill_act', tool_name=tool_name,
         tool_schema_sha256=sha256_json(input_schema) if input_schema is not None else None,
-        started_at=started_at, duration_ms=duration_ms, status='ok' if status == 'ran' else 'error',
+        started_at=started_at.astimezone(UTC), duration_ms=duration_ms, status='ok' if status == 'ran' else 'error',
         error_code=None if status == 'ran' else (error_code or status)[:64],
         background=scope.background, response_sha256=response_sha256 or None)
     await write_shielded(scope, record)

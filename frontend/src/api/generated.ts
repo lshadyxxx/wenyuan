@@ -1,7 +1,8 @@
 // Generated from contracts/openapi.json. Do not edit by hand.
-// schema-sha256: 2604bfd52e18165cdc7b3f6a7f3ba2c6ef15aaf5db88fd007040611f5edb7ec9
+// schema-sha256: c6527511d2d35d7173125a2f473a7c0d18b9cd9a05eb470776bf487e9a796aac
 export interface ApiSchemas {
   "AccountPage": { "items": Array<ApiSchemas["AccountView"]> }
+  "AccountUsage": { "account_id": string; "username": string; "tokens": number; "missing_usage": number }
   "AccountView": { "id": string; "username": string; "role": "admin" | "member"; "enabled": boolean; "must_change_password": boolean; "created_at": string }
   "ArtifactResponse": { "id": string; "name": string; "kind": string; "media_type": string; "size_bytes": number; "sha256": string }
   "AttachmentCoverage": { "complete"?: boolean; "total_units"?: number; "available_units"?: number; "missing"?: Array<{ [key: string]: unknown }>; "limitations"?: Array<string> }
@@ -127,11 +128,17 @@ export interface ApiSchemas {
   "TaskTimeline": { "task": ApiSchemas["TaskResponse"]; "current_draft_set_id": string | null; "active_generation_id": string | null; "executions": Array<ApiSchemas["ExecutionResponse"]>; "total": number; "limit": number; "offset": number; "history_incomplete": boolean; "observed_at": string }
   "TierRejection": { "strategy": string; "reason": string }
   "ToolTest": { "args"?: { [key: string]: unknown } }
+  "TraceRun": { "id": string; "account_id": string | null; "username": string | null; "started_at": string; "kind": "qa" | "skill"; "skill_name": string | null; "model_calls": number; "tool_calls": number; "input_tokens": number | null; "output_tokens": number | null; "cost_micro": number | null; "currency": string | null; "duration_ms": number | null; "status": "running" | "succeeded" | "failed" | "cancelled" | "interrupted"; "missing_usage": number }
+  "TraceRunPage": { "items": Array<ApiSchemas["TraceRun"]>; "next_cursor": string | null }
+  "TraceRunSpans": { "run_id": string; "items": Array<ApiSchemas["TraceSpanView"]> }
+  "TraceSpanView": { "id": string; "kind": "chat" | "tool"; "operation": string; "purpose": string; "method": string | null; "request_model": string | null; "response_model": string | null; "tool_name": string | null; "input_tokens": number | null; "output_tokens": number | null; "cost_micro": number | null; "currency": string | null; "started_at": string; "duration_ms": number; "first_token_ms": number | null; "status": "ok" | "error" | "cancelled"; "error_code": string | null; "finish_reason": string | null; "background": boolean }
   "TurnContext": { "version"?: 2; "skill_trace"?: { [key: string]: unknown } | null; "run_id": string; "mode": "plain" | "knowledge_base" | "attachment" | "combined"; "state"?: "pending" | "frozen"; "selected_knowledge_base_ids"?: Array<string>; "selected_attachment_ids"?: Array<string>; "retrieved"?: Array<{ [key: string]: unknown }>; "included"?: Array<{ [key: string]: unknown }>; "skipped"?: Array<{ [key: string]: unknown }>; "prompt_messages"?: Array<{ [key: string]: string }>; "cited_ref_nos"?: Array<number>; "coverage"?: { [key: string]: unknown }; "frozen_at"?: string | null }
   "UploadCapabilities": { "formats": Array<ApiSchemas["FormatCapability"]>; "max_file_bytes": number; "max_batch_bytes": number; "max_files": number; "max_pdf_pages": number; "parsing_available": boolean; "message": string }
   "UploadCheck": { "files": Array<ApiSchemas["CheckFile"]> }
   "UploadCheckResult": { "duplicates": Array<ApiSchemas["DuplicateMatch"]> }
   "UploadResult": { "batch_id": string; "documents": Array<ApiSchemas["DocumentResponse"]> }
+  "UsagePeriod": { "start": string; "end": string; "workspace_tokens": number | null; "workspace_missing_usage": number | null; "accounts": Array<ApiSchemas["AccountUsage"]> }
+  "UsageSummary": { "date": string; "day": ApiSchemas["UsagePeriod"]; "month": ApiSchemas["UsagePeriod"] }
 }
 
 export interface ApiPaths {
@@ -1209,6 +1216,36 @@ export interface ApiPaths {
     "get": {
       responses: {
         "200": ApiSchemas["TaskTimeline"]
+        "404": ApiSchemas["ErrorResponse"]
+        "422": ApiSchemas["ErrorResponse"]
+        "500": ApiSchemas["ErrorResponse"]
+      }
+    }
+  }
+  "/api/v1/telemetry/runs": {
+    "get": {
+      responses: {
+        "200": ApiSchemas["TraceRunPage"]
+        "404": ApiSchemas["ErrorResponse"]
+        "422": ApiSchemas["ErrorResponse"]
+        "500": ApiSchemas["ErrorResponse"]
+      }
+    }
+  }
+  "/api/v1/telemetry/runs/{run_id}/spans": {
+    "get": {
+      responses: {
+        "200": ApiSchemas["TraceRunSpans"]
+        "404": ApiSchemas["ErrorResponse"]
+        "422": ApiSchemas["ErrorResponse"]
+        "500": ApiSchemas["ErrorResponse"]
+      }
+    }
+  }
+  "/api/v1/telemetry/usage": {
+    "get": {
+      responses: {
+        "200": ApiSchemas["UsageSummary"]
         "404": ApiSchemas["ErrorResponse"]
         "422": ApiSchemas["ErrorResponse"]
         "500": ApiSchemas["ErrorResponse"]

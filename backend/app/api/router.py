@@ -15,6 +15,7 @@ from app.api.v1.chunks.indexing_router import router as indexing_router
 from app.api.v1.conversations.router import router as conversations_router
 from app.api.v1.qa.router import router as qa_router
 from app.api.v1.capabilities.router import router as capabilities_router
+from app.api.v1.telemetry.router import router as telemetry_router
 from app.api.v1.memory.router import router as memory_router, run_router as memory_run_router
 
 router = APIRouter()
@@ -37,3 +38,5 @@ router.include_router(attachment_router, dependencies=[Depends(require_business)
 
 router.include_router(accounts_router)
 router.include_router(capabilities_router)
+# Like capabilities: no require_business; each route checks require_ready and the service scopes by role.
+router.include_router(telemetry_router)
