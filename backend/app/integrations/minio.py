@@ -18,10 +18,11 @@ class MinioObjectStore:
         self.client = Minio(settings.minio_endpoint, access_key=settings.minio_access_key_id,
                             secret_key=settings.minio_secret_access_key, secure=settings.minio_secure, http_client=self.http)
 
-    def _ensure_bucket(self):
-        if not self.client.bucket_exists(self.bucket):
+    def _ensure_bucket(self, bucket=None):
+        bucket = bucket or self.bucket
+        if not self.client.bucket_exists(bucket):
             try:
-                self.client.make_bucket(self.bucket)
+                self.client.make_bucket(bucket)
             except S3Error as error:
                 if error.code != "BucketAlreadyOwnedByYou":
                     raise
@@ -48,11 +49,31 @@ class MinioObjectStore:
     def remove(self, key: str) -> None:
         self.client.remove_object(self.bucket, key)
 
-    def ready(self) -> bool:
-        self._ensure_bucket()
+    def put_to(self, bucket: str, key: str, data: bytes) -> None:
+        """Write a small JSON object to another private bucket (trace content)."""
+        import io
+        if not self.ready(bucket):
+            raise RuntimeError("Trace content bucket must be private")
+        self.client.put_object(bucket, key, io.BytesIO(data), len(data),
+            content_type="application/json", num_parallel_uploads=1)
+
+    def read_from(self, bucket: str, key: str) -> bytes:
+        response = self.client.get_object(bucket, key)
+        try:
+            return response.read()
+        finally:
+            response.close()
+            response.release_conn()
+
+    def remove_from(self, bucket: str, key: str) -> None:
+        self.client.remove_object(bucket, key)
+
+    def ready(self, bucket=None) -> bool:
+        bucket = bucket or self.bucket
+        self._ensure_bucket(bucket)
         # An existing public bucket violates the private-storage contract.
         try:
-            self.client.get_bucket_policy(self.bucket)
+            self.client.get_bucket_policy(bucket)
         except S3Error as error:
             if error.code == "NoSuchBucketPolicy":
                 return True

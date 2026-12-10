@@ -22,7 +22,7 @@ from app.modules.qa.service import validate_scope
 from app.modules.retrieval_agent.contracts import RetrievalDeps, RetrievalRequest
 from app.modules.retrieval_agent.graph import run_retrieval
 from app.modules.telemetry.context import TraceScope, bind_trace
-from app.modules.telemetry.sink import AsyncSpanSink
+from app.modules.telemetry.sink import AsyncSpanSink, content_store
 
 
 class SearchResult(BaseModel):
@@ -71,7 +71,8 @@ class RetrievalMcp:
             try:
                 # MCP calls belong to no run: trace_id stays empty, the authenticated account is kept.
                 with bind_trace(TraceScope(trace_id=None, account_id=account_id,
-                        sink=AsyncSpanSink(self.application.state.session_factory, None, self.settings))):
+                        sink=AsyncSpanSink(self.application.state.session_factory,
+                            content_store(self.settings), self.settings))):
                     result = await asyncio.wait_for(operation(), self.settings.qa_total_timeout_seconds)
                 await self.account()
             except Exception as error:

@@ -26,7 +26,7 @@ from app.integrations.models.chat_budget import prompt_cost, text_cost, tokenize
 from app.core.qa_errors import QAFailure
 from app.modules.qa.models import RunEvent
 from app.modules.telemetry.context import TraceScope, span_purpose, trace_scope
-from app.modules.telemetry.sink import AsyncSpanSink
+from app.modules.telemetry.sink import AsyncSpanSink, content_store
 from app.modules.qa.service import ACTIVE, TERMINAL, config_hash, event, get_run, now
 
 log = logging.getLogger(__name__)
@@ -1681,7 +1681,7 @@ class Execution:
     async def run(self):
         # Bind before creating child tasks so they copy the scope; validate_scope fills the account.
         self.trace = TraceScope(trace_id=self.id, account_id=None,
-            sink=AsyncSpanSink(self.factory, None, self.settings))
+            sink=AsyncSpanSink(self.factory, content_store(self.settings), self.settings))
         trace_token = trace_scope.set(self.trace)
         heartbeat = asyncio.create_task(self.heartbeat())
         graph_task = asyncio.create_task(self.graph().ainvoke({}))
@@ -1731,6 +1731,25 @@ class Executor:
         self.tasks = set()
         self.stop = asyncio.Event()
         self.next_cleanup = 0.0
+        self.next_trace_sweep = 0.0
+        self.trace_store = None
+
+    async def sweep_traces(self):
+        clock = asyncio.get_running_loop().time()
+        if clock < self.next_trace_sweep:
+            return
+        self.next_trace_sweep = clock + 30
+        from app.modules.telemetry.retention import sweep
+
+        def store():
+            if self.trace_store is None:
+                from app.integrations.minio import MinioObjectStore
+                self.trace_store = MinioObjectStore(self.settings)
+            return self.trace_store
+        try:
+            await sweep(self.factory, self.settings, store)
+        except Exception as error:
+            log.warning('Trace retention sweep failed error_type=%s', type(error).__name__)
 
     async def cleanup_events(self):
         clock = asyncio.get_running_loop().time()
@@ -1793,6 +1812,7 @@ class Executor:
                 self.tasks = {task for task in self.tasks if not task.done()}
                 try:
                     await self.cleanup_events()
+                    await self.sweep_traces()
                     if len(self.tasks) < self.settings.qa_concurrency:
                         claim = await self.claim()
                         if claim:
@@ -1807,3 +1827,5 @@ class Executor:
             for task in self.tasks:
                 task.cancel()
             await asyncio.gather(*self.tasks, return_exceptions=True)
+            if self.trace_store is not None:
+                self.trace_store.close()

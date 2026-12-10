@@ -17,7 +17,7 @@ from app.modules.memory import evidence, policy
 from app.modules.memory.extraction import ExtractionFailure, extract_operations
 from app.modules.memory.models import MemoryJob, MemorySource, MemorySubject, MemoryTopic, MemoryReceipt
 from app.modules.telemetry.context import TraceScope, bind_trace, span_purpose
-from app.modules.telemetry.sink import SyncSpanSink
+from app.modules.telemetry.sink import SyncSpanSink, content_store
 
 
 def now():
@@ -102,7 +102,7 @@ def run_capture(engine, settings, claimed):
             job = _job(session, claimed)
             # Background extraction is traced under the run that triggered it.
             trace = TraceScope(trace_id=job.trace_id, account_id=job.owner_id,
-                sink=SyncSpanSink(engine, None, settings), background=True)
+                sink=SyncSpanSink(engine, content_store(settings), settings), background=True)
             _, source, message = _context(session, job, settings)
             if job.capture_report is None:
                 job.capture_report = _report(source, message.content or '', settings,

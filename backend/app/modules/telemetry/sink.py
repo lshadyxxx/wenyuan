@@ -41,3 +41,17 @@ class SyncSpanSink:
                 db.add(_row(span))
         except Exception as error:
             logger.warning('Trace span write failed error_type=%s', type(error).__name__)
+
+
+_stores = {}
+
+
+def content_store(settings):
+    """Process-wide trace content store, created only when full content capture is on."""
+    if not getattr(settings, 'trace_capture_content', False):
+        return None
+    key = (settings.minio_endpoint, settings.minio_access_key_id, settings.trace_content_bucket)
+    if key not in _stores:
+        from app.integrations.minio import MinioObjectStore
+        _stores[key] = MinioObjectStore(settings)
+    return _stores[key]

@@ -137,19 +137,41 @@ class ChatObservation:
             request_sha256=self.request_hash,
             response_sha256=sha256_json(response_payload(response)) if response is not None else None)
 
+    def content(self, response):
+        """Normalized request messages, tool definitions and response; never headers or keys."""
+        return json.dumps(dict(version=1, request=normalized_messages(self.messages), tools=self.tools,
+            response=response_payload(response)), ensure_ascii=False, sort_keys=True, default=str).encode('utf-8')
+
+    def store_content(self, record, response):
+        store = getattr(self.scope.sink, 'store', None)
+        if not getattr(self.settings, 'trace_capture_content', False) or store is None:
+            return
+        key = 'trace/' + record['started_at'].strftime('%Y-%m-%d') + '/' + str(record['id']) + '.json'
+        try:
+            store.put_to(self.settings.trace_content_bucket, key, self.content(response))
+        except Exception as error:
+            logger.warning('Trace content write failed error_type=%s', type(error).__name__)
+            return
+        record.update(content_captured=True, content_ref=key)
+
     async def write(self, status, *, response=None, error=None):
         """Write in a shielded task so cancellation still leaves a record."""
         try:
             record = self.span(status, response=response, error=error)
         except Exception:
             return
-        await write_shielded(self.scope, record)
+
+        async def persist():
+            await asyncio.to_thread(self.store_content, record, response)
+            await self.scope.sink.write(record)
+        await write_shielded(self.scope, record, persist)
 
     def write_sync(self, status, *, response=None, error=None):
         try:
             record = self.span(status, response=response, error=error)
         except Exception:
             return
+        self.store_content(record, response)
         try:
             result = self.scope.sink.write(record)
         except Exception as error:
@@ -159,10 +181,10 @@ class ChatObservation:
             result.close()  # An async sink cannot run from synchronous code.
 
 
-async def write_shielded(scope, record):
+async def write_shielded(scope, record, persist=None):
     async def guarded():
         try:
-            await scope.sink.write(record)
+            await (persist() if persist is not None else scope.sink.write(record))
         except Exception as error:
             logger.warning('Trace span write failed error_type=%s', type(error).__name__)
     transaction = asyncio.ensure_future(guarded())
