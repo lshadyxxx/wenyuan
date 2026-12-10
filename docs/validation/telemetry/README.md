@@ -164,3 +164,90 @@ tests/unit/test_memory_transport_contract.py::test_sync_partial_write_timeout_ha
 ```
 
 </details>
+
+## 任务 7：第一期真实验证
+
+### 环境
+
+- 代码：`52c8502`（与开发分支 `a1a1c95` 内容相同，只是排在任务 0 之后）。时间为 2026-12-10，下文时间均为北京时间。
+- 容器：`docker compose up --build` 在构建 `migrate` 镜像时失败，原因是 `deb.debian.org` 返回 `502 Bad Gateway`。随后改用 `up -d --wait`，沿用 25 小时前构建的镜像。`compose.override.yaml` 以只读方式挂载当前的 `backend/app` 和 `backend/migrations`，所以容器内运行的是本次代码。本次没有新增依赖，镜像依赖与代码一致。
+- 数据：沿用主目录 `docker_data/runtime/` 的现有数据，配置读取根 `.env`，没有改动其中的值。迁移前用 `pg_dump -Fc` 备份了数据库，备份文件不入库。
+- 迁移：`0026_capability_enabled -> 0027_trace_spans -> 0028_memory_job_trace`，`alembic_version` 为 `0028_memory_job_trace`。
+- 内容采集保持默认关闭，`TRACE_*` 未写入根 `.env`。
+
+### 应用内运行（真实服务）
+
+在浏览器里（ego-browser）用管理员 `admin` 和新建的普通账号 `telemetry_member_1210` 各跑一次问答和一次 Skill。成员账号只获得“询报价比价”一个 Skill 的授权。
+
+| 运行 | 账号 | 类型 | 模型调用 | 工具调用 | 输入 token | 输出 token | 后台 span | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `7abbed5e` 售后 SOP 问答 | admin | qa | 5 | 0 | 20131 | 5935 | 1（memory_extract） | succeeded，25.9 s |
+| `f654f985` 翻单终审 RO-2601 | admin | skill | 11 | 9 | 35194 | 3492 | 1（memory_extract） | succeeded，25.1 s |
+| `e727e234` 物流与单证 SOP 问答 | telemetry_member_1210 | qa | 4 | 0 | 18765 | 3359 | 0 | succeeded，19.0 s |
+| `cad17dce` 询报价比价 PILLOW-002 | telemetry_member_1210 | skill | 7 | 4 | 11910 | 1409 | 0 | succeeded，14.7 s |
+
+用途标签：问答为 `plan`、`review`、`verify`、`answer`（流式，带首字时间）；Skill 为 `skill_intent`、`skill_inputs`、`skill_act`、`skill_compose`、`skill_repair`；Skill 内检索为 `retrieval_analyze`、`retrieval_refine`。记忆抽取 span 为 `memory_extract`，标记 `background=true`，挂在对应运行下。成员账号没有开启个人记忆（没有 `MemorySubject`），按原有逻辑不创建记忆任务，因此没有后台 span。询报价比价得到的是部分结果，原因是演示 ERP 中没有 PILLOW 的报价，与链路追踪无关。
+
+核对结果：
+
+- 共 27 个 chat span 和 13 个 tool span。全部带有 `trace_id` 和 `account_id`，缺少用量的 span 为 0，`content_captured` 全部为 false。
+- `/telemetry/runs` 每行的模型调用、工具调用和 token 合计，与数据库按 `trace_id` 汇总的结果一致（上表）。
+- `/telemetry/usage` 当日合计为 100195：admin 64752，telemetry_member_1210 35443，与数据库中 chat span 的 `input + output` 直接求和一致（86000 + 14195）。
+- 成员带 `account_id=<admin>` 查询时只返回自己的 2 次运行。成员读取管理员运行的明细时返回 404 `run_not_found`。成员用量接口中 `workspace_tokens` 为 null，只包含本人条目。
+- 运行列表响应中不含提问和回答原文。
+
+### qa_routing 子集（受控测试，真实模型）
+
+运行 12 个 ready 案例：CB-01、02、04、06、09、11、12、14、20、21、23、24。使用 `tests/qa_routing/run_baseline.py`（临时 SQLite、私有 Milvus 集合、进程内 TestClient），时间为 15:33–15:36。题集里有 22 个案例的来源文档不在仓库中，与基线里 `test_catalog.py` 的失败原因相同。因此本次通过一个不入库的包装脚本运行：只对来源文档存在的案例做哈希和行号校验，其余检查不变；所选案例都不依赖缺失的文档。该脚本还会在临时目录删除前复制 SQLite，用于统计 span。12 个案例全部 executed，Milvus 集合已删除。
+
+共 16 次运行（含历史铺垫轮）、42 个 chat span，没有缺少用量或出错的 span。耗时按最近秩计算：
+
+| purpose | method | 次数 | p50 ms | p95 ms | 首字 p50 ms | 首字 p95 ms | 输入 token | 输出 token |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plan | invoke | 15 | 1566 | 2390 | — | — | 46563 | 4064 |
+| review | invoke | 7 | 2730 | 3260 | — | — | 21815 | 4259 |
+| verify | invoke | 7 | 1796 | 2142 | — | — | 11924 | 1693 |
+| answer（记为 unlabeled，见下） | stream | 13 | 2487 | 4080 | 1609 | 3774 | 4866 | 3489 |
+
+在这个子集里，回答 span 的 purpose 记成了 `unlabeled`。原因是 `run_baseline.py` 用一个异步生成器包装了 `Models.stream`：执行器的 `span_purpose('answer')` 块结束后，包装器才在第一次迭代时调用内层的 `stream()`，所以没有读到标签。应用里直接调用 `Models.stream`，上表四次真实运行中流式回答都记为 `answer`。
+
+按用户要求已修复：`telemetry/context.py` 新增 `labeled_stream`，在创建流和每次取下一段时都设置标签；执行器的两处回答调用改用它。`tests/telemetry/test_labels.py` 新增一个用异步生成器包装模型的用例，修复前失败（`[('unlabeled', 'stream')] == [('answer', 'stream')]`），修复后通过。修复后在 16:28:48–16:29:08 用同一脚本重跑 CB-01、02、04：8 个 chat span，3 个回答 span 全部记为 `answer`（p50 1156 ms，首字 p50 774 ms），没有 unlabeled。上表保留修复前的数据。这次重跑在上面核对的 15:00–16:00 窗口之外，另外产生了 8 次 DeepSeek 调用（输入 14508，输出 1970 token）。
+
+### 与 DeepSeek 控制台对比
+
+用户在 16:20 左右读取 DeepSeek 开放平台“用量信息”页，并提供了截图。当天只有 15:00–16:00 一个小时有用量，模型为 `deepseek-flash`，来自同一个 API key（`sk-30aae**22d6`）。控制台最细只能看到小时，因此按这一小时比较。
+
+| 来源 | 请求数 | tokens |
+| --- | --- | --- |
+| DeepSeek 控制台，15:00–16:00 | 71 | 199543 |
+| span 合计：应用内 27 个 + qa_routing 42 个 | 69 | 198868（输入 171168，输出 27700） |
+| 差 | 2 | 675（0.34%） |
+
+差出的 2 次请求来自启动探测。`bootstrap.py:58` 在每个 API 进程启动时调用一次 `supports_native_tools`。这次调用不在运行内，没有 trace scope，按技术设计第 55 行不记录。这一小时内 API 启动过两次：约 15:06 用户启动 Docker Desktop 时一次，15:18:53 重建容器时一次。`/health/ready` 的分词器漂移记录显示，那次 provider 调用的 prompt 为 291 token。两次合计 582，剩下 93 约为两次工具调用回复的输出，数量吻合。qa_routing 进程启动时 `qa_executor_enabled=false`，所以不做这次探测。
+
+控制台显示消费 ¥0.46。本次未配置 `TRACE_PRICE_*`，span 的 `cost_micro` 为空，所以没有比较金额。
+
+核对人：用户读数，Claude 汇总 span 并解释差额。差额的解释来自代码和启动时间的推断，没有单独抓取这两次请求。
+
+需求文档 `agent-tracing.md` 第 118 行写的是“没有账户的调用（如启动探测）只计入工作空间合计”，技术设计第 55 行写的是“不记录”。两者不一致，以技术设计为准实现，因此工作空间合计比供应商账单少这两次探测。用户确认本期先不修。
+
+### 全量回归
+
+版本 52c8502（任务 1–6），15:38 开始，在 `backend/` 下运行 `PYTHONPATH=. .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider`：
+
+```
+126 failed, 3045 passed, 439 skipped, 2 xfailed, 4 warnings, 58 subtests passed in 5536.21s (1:32:16)
+```
+
+失败用例与任务 0 的 126 个逐条比对，完全相同：没有新增失败，也没有基线失败变为通过。通过数比基线多 58、跳过数多 1，对应任务 1–6 新增的测试。
+
+前端构建：`npm run build` 成功（`✓ built in 39.33s`）。
+
+标签修复（d96eb3a）在这次全量回归开始后才提交，只有以下受控测试覆盖了它：
+
+| 范围 | 版本 | 结果 |
+| --- | --- | --- |
+| `tests/telemetry`、`tests/api/test_telemetry.py` | d96eb3a | 59 passed, 1 skipped |
+| `tests/api/chat_context`、`tests/qa_routing`、`tests/integration` | d96eb3a | 5 failed, 505 passed, 379 skipped；5 个失败都在基线中，`test_token_budget` 的断言与基线相同 |
+
+修复只改动后端的执行器和 telemetry 上下文，没有在 d96eb3a 上重跑全量回归。
