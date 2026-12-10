@@ -1,7 +1,8 @@
+from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -157,6 +158,20 @@ class Settings(BaseSettings):
     vision_model_base_url: str = ""
     vision_model_name: str = ""
     vision_model_api_key: str = ""
+    # Call-level tracing. Full content is off by default and never served by any API.
+    trace_capture_content: bool = False
+    trace_content_retention_days: int = Field(default=7, ge=1, le=365)
+    trace_metadata_retention_days: int = Field(default=180, ge=1, le=3650)
+    trace_content_bucket: str = "wenyuan-trace-content"
+    trace_stream_usage: bool = True
+    # CNY per million tokens; empty means unpriced and span cost stays empty.
+    trace_price_input_cny_per_mtoken: Decimal | None = Field(default=None, ge=0)
+    trace_price_output_cny_per_mtoken: Decimal | None = Field(default=None, ge=0)
+
+    @field_validator('trace_price_input_cny_per_mtoken', 'trace_price_output_cny_per_mtoken', mode='before')
+    @classmethod
+    def empty_price(cls, value):
+        return None if isinstance(value, str) and not value.strip() else value
 
     minio_endpoint: str = "127.0.0.1:19010"
     minio_access_key_id: str = "minioadmin"

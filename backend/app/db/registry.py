@@ -13,5 +13,6 @@ from app.modules.agent_runtime import models as agent_runtime
 from app.modules.capabilities import models as capabilities
 from app.modules.skill_runtime import models as skill_runtime
 from app.modules.memory import models as memory
+from app.modules.telemetry import models as telemetry
 
 from app.modules.attachments import models as attachments
