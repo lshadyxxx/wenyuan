@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { listAccounts, type Account } from '../../api/auth'
 import { listRuns, type TraceRun } from '../../api/telemetry'
 import { DEFAULT_FILTER, formatCost, formatDuration, formatNumber, formatWhen, RANGE_LABELS, rangeDates, RUN_STATUS, type TraceFilter, type TraceRange } from '../../utils/telemetry'
+import SelectMenu from '../shared/SelectMenu.vue'
 import RunSpansDrawer from './RunSpansDrawer.vue'
 
 const filter = defineModel<TraceFilter>('filter', { required: true })
@@ -11,11 +12,21 @@ const accounts = ref<Account[]>([])
 const cursor = ref<string | null>(null)
 const loading = ref(true), more = ref(false), error = ref('')
 const open = ref<TraceRun>()
-const rangeSelect = ref<HTMLSelectElement>()
+const rangeSelect = ref<InstanceType<typeof SelectMenu>>()
 let opener: HTMLElement | null = null
 let seq = 0, disposed = false
 
-const STATUS_OPTIONS = [['succeeded', '成功'], ['failed', '出错'], ['cancelled', '已取消'], ['running', '进行中'], ['interrupted', '已中断']]
+const RANGE_OPTIONS = Object.entries(RANGE_LABELS).map(([value, label]) => ({ value, label }))
+const STATUS_OPTIONS = [
+  { value: '', label: '全部状态' }, { value: 'succeeded', label: '成功' }, { value: 'failed', label: '出错' },
+  { value: 'cancelled', label: '已取消' }, { value: 'running', label: '进行中' }, { value: 'interrupted', label: '已中断' },
+]
+const accountOptions = computed(() => {
+  const options = [{ value: '', label: '全部账户' }]
+  const account = filter.value.account
+  if (account && !accounts.value.some(item => item.id === account)) options.push({ value: account, label: '所选账户' })
+  return options.concat(accounts.value.map(item => ({ value: item.id, label: item.username })))
+})
 
 function query(extra: { cursor?: string } = {}) {
   const { from, to } = rangeDates(filter.value.range)
@@ -82,24 +93,12 @@ onBeforeUnmount(() => { disposed = true; seq++ })
   <section class="tm-section" aria-labelledby="tm-runs-heading">
     <div class="sc-list-head"><h2 id="tm-runs-heading">运行记录</h2><p>每行是一次运行 · 只显示元数据，不显示提问和回答内容</p></div>
     <div class="tm-filters">
-      <label class="tm-field"><span>时间范围</span>
-        <select ref="rangeSelect" :value="filter.range" @change="update({ range: ($event.target as HTMLSelectElement).value as TraceRange })">
-          <option v-for="(label, value) in RANGE_LABELS" :key="value" :value="value">{{ label }}</option>
-        </select>
-      </label>
-      <label class="tm-field"><span>账户</span>
-        <select :value="filter.account" @change="update({ account: ($event.target as HTMLSelectElement).value })">
-          <option value="">全部账户</option>
-          <option v-if="filter.account && !accounts.some(item => item.id === filter.account)" :value="filter.account">所选账户</option>
-          <option v-for="item in accounts" :key="item.id" :value="item.id">{{ item.username }}</option>
-        </select>
-      </label>
-      <label class="tm-field"><span>状态</span>
-        <select :value="filter.status" @change="update({ status: ($event.target as HTMLSelectElement).value })">
-          <option value="">全部状态</option>
-          <option v-for="[value, label] in STATUS_OPTIONS" :key="value" :value="value">{{ label }}</option>
-        </select>
-      </label>
+      <SelectMenu ref="rangeSelect" class="tm-field" label="时间范围" :options="RANGE_OPTIONS"
+        :model-value="filter.range" @update:model-value="update({ range: $event as TraceRange })" />
+      <SelectMenu class="tm-field" label="账户" :options="accountOptions"
+        :model-value="filter.account" @update:model-value="update({ account: $event })" />
+      <SelectMenu class="tm-field" label="状态" :options="STATUS_OPTIONS"
+        :model-value="filter.status" @update:model-value="update({ status: $event })" />
       <span v-if="filter.missing" class="sc-pill sc-pill-small warning">仅含未返回 token 的运行</span>
       <span class="tm-spacer" />
       <button v-if="filtered()" type="button" class="tm-link" @click="clear">清除筛选</button>

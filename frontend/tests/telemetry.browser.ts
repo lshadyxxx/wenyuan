@@ -127,7 +127,8 @@ function route(method: string, url: URL, body: AnyRecord | null): Response {
   }
   if (path === '/api/v1/telemetry/runs') {
     const account = url.searchParams.get('account_id')
-    const items = state.runs.filter(item => !account || item.account_id === account)
+    const status = url.searchParams.get('status')
+    const items = state.runs.filter(item => (!account || item.account_id === account) && (!status || item.status === status))
     return respond(200, { items, next_cursor: null })
   }
   const spans = path.match(/^\/api\/v1\/telemetry\/runs\/([^/]+)\/spans$/)
@@ -162,7 +163,10 @@ async function openTab(name: string) {
   await until(() => $(`#cap-panel-${name}`), `panel ${name}`)
   await settle()
 }
-const keydown = (target: Element, key: string) => target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+const keydown = (target: Element, key: string, altKey = false) => target.dispatchEvent(new KeyboardEvent('keydown', { key, altKey, bubbles: true, cancelable: true }))
+const filters = () => $$<HTMLButtonElement>('.tm-filters [role=combobox]')
+const listFor = (combo: Element) => document.getElementById(combo.getAttribute('aria-controls')!)!
+const activeOption = (combo: Element) => document.getElementById(combo.getAttribute('aria-activedescendant')!)
 const lastRunsQuery = () => [...state.requests].reverse().find(item => item.path === '/api/v1/telemetry/runs')?.query
 
 // ---------- checks ----------
@@ -263,13 +267,13 @@ export async function viewRuns() {
   button('每账户日额度 · zhangwei').click()
   await until(() => $('#cap-panel-trace .tm-runs, #cap-panel-trace .tm-state'), 'trace panel')
   check('day alert opens the trace tab filtered to the account and today', JSON.stringify(lastRunsQuery()) === JSON.stringify({ from: day, to: day, account_id: ZHANG.id, limit: '50' }), lastRunsQuery())
-  check('the filters show the account and today', $<HTMLSelectElement>('.tm-filters select')!.value === 'today' && $$<HTMLSelectElement>('.tm-filters select')[1].value === ZHANG.id)
+  check('the filters show the account and today', text(filters()[0]) === '今天' && text(filters()[1]) === ZHANG.username)
   check('focus lands on the trace tab', document.activeElement?.id === 'cap-tab-trace')
   await openTab('quota'); await until(() => $$('.tm-alert').length === 3, 'alerts again')
   button('每账户月额度 · zhangwei').click()
   await until(() => lastRunsQuery()?.from === `${day.slice(0, 8)}01`, 'month query')
   check('month alert filters to this month', JSON.stringify(lastRunsQuery()) === JSON.stringify({ from: `${day.slice(0, 8)}01`, to: day, account_id: ZHANG.id, limit: '50' }), lastRunsQuery())
-  check('the range select shows 本月', $<HTMLSelectElement>('.tm-filters select')!.value === 'month' && text($<HTMLSelectElement>('.tm-filters select')!.selectedOptions[0]) === '本月')
+  check('the range select shows 本月', text(filters()[0]) === '本月')
   await openTab('quota'); await until(() => $('.tm-missing'), 'missing note')
   $('.tm-missing .tm-link')!.click()
   await until(() => lastRunsQuery()?.missing_usage === 'true', 'missing query')
@@ -282,6 +286,45 @@ export async function viewRuns() {
   check('runs show the new status names', rows.some(row => row.includes('已中断')) && rows.some(row => row.includes('进行中')), rows.map(row => row[8]))
   check('a running run has no duration', rows.find(row => row.includes('进行中'))?.[7] === '—')
   check('a skill run is labelled with its name', rows.some(row => row[2] === 'Skill · 补货终审'))
+  return report()
+}
+
+export async function selectMenus() {
+  checks.length = 0
+  await openTab('trace')
+  const [range, account, status] = filters()
+  check('all three comboboxes have labels', filters().map(combo => text(document.getElementById(combo.getAttribute('aria-labelledby')!))).join('|') === '时间范围|账户|状态')
+  range.focus(); keydown(range, ' '); await settle()
+  check('Space opens the range list with the selected option active', range.getAttribute('aria-expanded') === 'true' && listFor(range).role === 'listbox' && activeOption(range)?.getAttribute('aria-selected') === 'true')
+  keydown(range, 'End'); await settle()
+  check('End previews the month without changing the value', text(activeOption(range)) === '本月' && text(range) === '今天')
+  keydown(range, 'Enter'); await settle()
+  check('Enter commits month and closes', range.getAttribute('aria-expanded') === 'false' && text(range) === '本月' && lastRunsQuery().from === `${today().slice(0, 8)}01`, lastRunsQuery())
+  account.focus(); keydown(account, 'ArrowDown', true); await settle()
+  check('Alt+Down opens accounts', account.getAttribute('aria-expanded') === 'true' && text(activeOption(account)) === '全部账户')
+  keydown(account, 'End'); keydown(account, 'ArrowUp'); await settle()
+  check('Up moves to the previous account', text(activeOption(account)) === ZHANG.username)
+  keydown(account, 'Escape'); await settle()
+  check('Escape closes without committing and keeps focus', document.activeElement === account && account.getAttribute('aria-expanded') === 'false' && !account.hasAttribute('aria-activedescendant') && !lastRunsQuery().account_id)
+  account.click(); await settle()
+  listFor(account).querySelectorAll<HTMLElement>('[role=option]')[1].click(); await settle()
+  check('clicking an account sends its id', lastRunsQuery().account_id === ADMIN.id && text(account) === ADMIN.username, lastRunsQuery())
+  status.focus(); keydown(status, 'Enter'); await settle()
+  check('Enter opens the status list', status.getAttribute('aria-expanded') === 'true' && text(activeOption(status)) === '全部状态')
+  keydown(status, 'End'); keydown(status, 'Home'); keydown(status, 'ArrowDown'); keydown(status, 'ArrowDown'); await settle()
+  check('Home and Down move the active option', text(activeOption(status)) === '出错' && !lastRunsQuery().status)
+  keydown(status, 'Enter'); await settle()
+  const query = lastRunsQuery()
+  check('selecting failed retains month and account', query.status === 'failed' && query.account_id === ADMIN.id && query.from === `${today().slice(0, 8)}01` && query.to === today() && $$('.tm-runs tbody tr').length === 1, query)
+  keydown(status, 'Enter'); await settle()
+  check('the selected status is marked on reopen', text(listFor(status).querySelector('[role=option][aria-selected=true]')) === '出错')
+  const tabAllowed = keydown(status, 'Tab'); await settle()
+  check('Tab closes without trapping focus', tabAllowed && status.getAttribute('aria-expanded') === 'false')
+  status.click(); await settle()
+  $('#tm-runs-heading')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await settle()
+  check('outside pointer closes the menu', status.getAttribute('aria-expanded') === 'false')
+  $('.tm-filters .tm-link')!.click(); await settle()
+  check('clear resets all filters and focuses the range', document.activeElement === range && filters().map(text).join('|') === '今天|全部账户|全部状态' && !lastRunsQuery().status && !lastRunsQuery().account_id)
   return report()
 }
 
@@ -309,7 +352,7 @@ export async function drawer() {
   const reason = failed.querySelector('.tm-reason')
   check('failed runs show the stored reason and code', text(reason) === '本轮任务规划未完成，请重试。' && reason?.getAttribute('title') === 'plan_invalid')
   failed.querySelector<HTMLButtonElement>('[data-open]')!.click()
-  await until(() => $('.tm-drawer .tm-privacy'), 'failed run drawer loaded')
+  await until(() => $('.tm-drawer-body .tm-note, .tm-drawer-body table, .tm-drawer-body [role=alert]'), 'failed run drawer loaded')
   check('the drawer shows the failure reason and code', text($('.tm-drawer .tm-reason')).includes('失败原因：本轮任务规划未完成，请重试。') && text($('.tm-drawer .tm-reason code')) === 'plan_invalid')
   check('a run with no calls explains the empty state instead of showing a table', !$('.tm-drawer table') && text($('.tm-drawer-body')).includes('这次运行没有调用记录，可能发生在链路追踪启用之前。'))
   closeDrawer(); await settle()
@@ -338,6 +381,16 @@ export async function layout(arg: { tab: string; drawer?: boolean }) {
   }).slice(0, 5).map(node => `${node.tagName.toLowerCase()}.${String(node.className).slice(0, 40)} right=${Math.round(node.getBoundingClientRect().right)}`)
   check(`no horizontal page overflow on ${arg.drawer ? 'drawer' : arg.tab} at ${innerWidth}px`, doc.scrollWidth <= doc.clientWidth + 1 && overflowing.length === 0,
     { scrollWidth: doc.scrollWidth, clientWidth: doc.clientWidth, overflowing })
+  if (arg.tab === 'trace' && !arg.drawer) {
+    for (const combo of filters()) {
+      combo.click(); await settle()
+      const list = listFor(combo)
+      const rect = list.getBoundingClientRect()
+      check(`${text(combo)} list fits at ${innerWidth}px`, rect.width > 0 && rect.left >= 0 && rect.right <= doc.clientWidth + 1 &&
+        doc.scrollWidth <= doc.clientWidth + 1 && list.scrollWidth <= list.clientWidth + 1 && list.contains(document.elementFromPoint(rect.left + 10, rect.bottom - 10)), rect.toJSON())
+      keydown(combo, 'Escape'); await settle()
+    }
+  }
   if (arg.drawer) {
     const rect = $('.tm-drawer')!.getBoundingClientRect()
     check('the drawer fits the viewport', rect.left >= -1 && rect.right <= innerWidth + 1, { left: rect.left, right: rect.right })
