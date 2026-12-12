@@ -41,9 +41,7 @@ async def read_quota(account=Depends(require_admin), db=Depends(get_session)):
 
 @router.put('/quota', response_model=QuotaView)
 async def update_quota(body: QuotaUpdate, account=Depends(require_admin), db=Depends(get_session)):
-    result = await quota.save(db, account, body.model_dump())
-    await db.commit()
-    return result
+    return await quota.save(db, account, body.model_dump())
 
 
 @router.get('/alerts', response_model=UsageAlerts)
@@ -59,12 +57,10 @@ async def alert_summary(account=Depends(require_admin), db=Depends(get_session))
 @router.post('/alerts/ack-all', response_model=UsageAlerts)
 async def acknowledge_all(account=Depends(require_admin), db=Depends(get_session)):
     await quota.acknowledge(db, account)
-    await db.commit()
     return await quota.alerts(db)
 
 
 @router.post('/alerts/{alert_id}/ack', response_model=UsageAlerts)
 async def acknowledge(alert_id: UUID, account=Depends(require_admin), db=Depends(get_session)):
     await quota.acknowledge(db, account, alert_id)
-    await db.commit()
     return await quota.alerts(db)

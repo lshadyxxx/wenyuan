@@ -58,7 +58,7 @@ async def add(factory, *rows):
 
 
 async def configure(factory, admin, today=DAY, **values):
-    async with factory() as db, db.begin():
+    async with factory() as db:
         return await quota.save(db, admin, {**EMPTY, **values}, today=today)
 
 
@@ -154,7 +154,7 @@ def test_acknowledged_entries_leave_unread_and_new_levels_or_accounts_reopen(tmp
         await configure(factory, admin, account_day=1000)
         await add(factory, span(zhang.id, at(DAY, 9), 850))
         await evaluate(factory)
-        async with factory() as db, db.begin():
+        async with factory() as db:
             assert await quota.acknowledge(db, admin, today=DAY) == 1
         acked = await listed(factory)
         await evaluate(factory)
@@ -162,7 +162,7 @@ def test_acknowledged_entries_leave_unread_and_new_levels_or_accounts_reopen(tmp
         await add(factory, span(lina.id, at(DAY, 10), 900), span(zhang.id, at(DAY, 11), 200))
         await evaluate(factory)
         reopened = await listed(factory)
-        async with factory() as db, db.begin():
+        async with factory() as db:
             target = reopened[0]['open'][0]['id']
             assert await quota.acknowledge(db, admin, target, today=DAY) == 1
             with pytest.raises(ApiError) as missing:
@@ -246,7 +246,7 @@ def test_save_records_editor_and_rejects_invalid_values(tmp_path):
         async with factory() as db:
             empty = await quota.view(db)
         saved = await configure(factory, admin, account_day=2000, warn_ratio=70)
-        async with factory() as db, db.begin():
+        async with factory() as db:
             with pytest.raises(ApiError) as invalid:
                 await quota.save(db, admin, {**EMPTY, 'account_day': 0}, today=DAY)
         async with factory() as db:

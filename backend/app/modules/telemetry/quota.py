@@ -80,6 +80,7 @@ async def save(db, account, values: dict, *, today: date | None = None) -> dict:
     row.updated_by, row.updated_at = account.id, datetime.now(UTC)
     await db.flush()
     await evaluate(db, today=today)
+    await db.commit()
     return await view(db)
 
 
@@ -215,5 +216,5 @@ async def acknowledge(db, account, alert_id: UUID | None = None, *, today: date 
     stamp = datetime.now(UTC)
     for alert in targets:
         alert.acknowledged_by, alert.acknowledged_at = account.id, stamp
-    await db.flush()
+    await db.commit()
     return len(targets)
