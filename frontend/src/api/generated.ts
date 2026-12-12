@@ -1,9 +1,10 @@
 // Generated from contracts/openapi.json. Do not edit by hand.
-// schema-sha256: c6527511d2d35d7173125a2f473a7c0d18b9cd9a05eb470776bf487e9a796aac
+// schema-sha256: b1a9a870309cbc22ad6c218d7a85aca8137a10c12dc2271d8188bdd249d199f4
 export interface ApiSchemas {
   "AccountPage": { "items": Array<ApiSchemas["AccountView"]> }
   "AccountUsage": { "account_id": string; "username": string; "tokens": number; "missing_usage": number }
   "AccountView": { "id": string; "username": string; "role": "admin" | "member"; "enabled": boolean; "must_change_password": boolean; "created_at": string }
+  "AlertSummary": { "unread": number }
   "ArtifactResponse": { "id": string; "name": string; "kind": string; "media_type": string; "size_bytes": number; "sha256": string }
   "AttachmentCoverage": { "complete"?: boolean; "total_units"?: number; "available_units"?: number; "missing"?: Array<{ [key: string]: unknown }>; "limitations"?: Array<string> }
   "AttachmentError": { "code": string; "message": string }
@@ -89,6 +90,8 @@ export interface ApiSchemas {
   "ProcessingPreviewRequest": { "chunking"?: ApiSchemas["ChunkOverrides"] }
   "QuestionCreate": { "request_id": string; "question": string; "knowledge_base_ids"?: Array<string>; "attachment_ids"?: Array<string>; "skill_id"?: string | null; "skill_selection"?: "explicit" | "default"; "skill_turn"?: ApiSchemas["SkillTurn"] | null; "clarification_of"?: string | null; "suggestion_of"?: ApiSchemas["SuggestionOrigin"] | null; "skill_suggestion_of"?: ApiSchemas["SkillSuggestionOrigin"] | null; "memory_topic_id"?: string | null; "clear_memory_topic"?: boolean }
   "QuestionResponse": { "user_message": ApiSchemas["MessageResponse"]; "assistant_message": ApiSchemas["MessageResponse"]; "memory_receipt"?: ApiSchemas["MemoryReceiptView"] | null }
+  "QuotaUpdate": { "workspace_day"?: number | null; "workspace_month"?: number | null; "account_day"?: number | null; "account_month"?: number | null; "warn_ratio"?: number }
+  "QuotaView": { "workspace_day": number | null; "workspace_month": number | null; "account_day": number | null; "account_month": number | null; "warn_ratio": number; "updated_by": string | null; "updated_at": string | null }
   "RebuildRequest": { "chunking"?: ApiSchemas["ChunkOverrides"]; "preview_token": string }
   "ReprocessConfig": { "attempt_id": string; "format": "pdf" | "docx" | "xlsx" | "pptx" | "txt" | "csv" | "json" | "markdown" | "html" | "png" | "jpg" | "xml" | "yaml" | "log" | "gif" | "bmp" | "tiff" | "webp" | "doc" | "xls" | "ppt" | "docm" | "xlsm" | "pptm" | "odt" | "ods" | "odp" | "rtf" | "epub" | "mhtml" | "xmind"; "engine": "lightweight" | "builtin" | "markitdown" | "mineru_cloud"; "options": { [key: string]: unknown }; "chunking": ApiSchemas["ChunkConfig"]; "config_fingerprint": string; "can_rebuild": boolean; "busy": boolean }
   "ReprocessParser": { "engine": "lightweight" | "builtin" | "markitdown" | "mineru_cloud"; "expected_attempt_id": string; "options"?: ApiSchemas["ReselectOptions"]; "expected_config_fingerprint": string; "chunking"?: ApiSchemas["ChunkOverrides"] }
@@ -137,6 +140,8 @@ export interface ApiSchemas {
   "UploadCheck": { "files": Array<ApiSchemas["CheckFile"]> }
   "UploadCheckResult": { "duplicates": Array<ApiSchemas["DuplicateMatch"]> }
   "UploadResult": { "batch_id": string; "documents": Array<ApiSchemas["DocumentResponse"]> }
+  "UsageAlertView": { "id": string; "scope": "workspace" | "account"; "account_id": string | null; "username": string | null; "period": "day" | "month"; "period_start": string; "level": "warn" | "alert"; "limit_tokens": number; "warn_ratio": number; "used_tokens": number; "triggered_at": string; "acknowledged_by": string | null; "acknowledged_at": string | null }
+  "UsageAlerts": { "open": Array<ApiSchemas["UsageAlertView"]>; "acknowledged": Array<ApiSchemas["UsageAlertView"]> }
   "UsagePeriod": { "start": string; "end": string; "workspace_tokens": number | null; "workspace_missing_usage": number | null; "accounts": Array<ApiSchemas["AccountUsage"]> }
   "UsageSummary": { "date": string; "day": ApiSchemas["UsagePeriod"]; "month": ApiSchemas["UsagePeriod"] }
 }
@@ -1216,6 +1221,65 @@ export interface ApiPaths {
     "get": {
       responses: {
         "200": ApiSchemas["TaskTimeline"]
+        "404": ApiSchemas["ErrorResponse"]
+        "422": ApiSchemas["ErrorResponse"]
+        "500": ApiSchemas["ErrorResponse"]
+      }
+    }
+  }
+  "/api/v1/telemetry/alerts": {
+    "get": {
+      responses: {
+        "200": ApiSchemas["UsageAlerts"]
+        "404": ApiSchemas["ErrorResponse"]
+        "422": ApiSchemas["ErrorResponse"]
+        "500": ApiSchemas["ErrorResponse"]
+      }
+    }
+  }
+  "/api/v1/telemetry/alerts/ack-all": {
+    "post": {
+      responses: {
+        "200": ApiSchemas["UsageAlerts"]
+        "404": ApiSchemas["ErrorResponse"]
+        "422": ApiSchemas["ErrorResponse"]
+        "500": ApiSchemas["ErrorResponse"]
+      }
+    }
+  }
+  "/api/v1/telemetry/alerts/summary": {
+    "get": {
+      responses: {
+        "200": ApiSchemas["AlertSummary"]
+        "404": ApiSchemas["ErrorResponse"]
+        "422": ApiSchemas["ErrorResponse"]
+        "500": ApiSchemas["ErrorResponse"]
+      }
+    }
+  }
+  "/api/v1/telemetry/alerts/{alert_id}/ack": {
+    "post": {
+      responses: {
+        "200": ApiSchemas["UsageAlerts"]
+        "404": ApiSchemas["ErrorResponse"]
+        "422": ApiSchemas["ErrorResponse"]
+        "500": ApiSchemas["ErrorResponse"]
+      }
+    }
+  }
+  "/api/v1/telemetry/quota": {
+    "get": {
+      responses: {
+        "200": ApiSchemas["QuotaView"]
+        "404": ApiSchemas["ErrorResponse"]
+        "422": ApiSchemas["ErrorResponse"]
+        "500": ApiSchemas["ErrorResponse"]
+      }
+    }
+    "put": {
+      body: ApiSchemas["QuotaUpdate"]
+      responses: {
+        "200": ApiSchemas["QuotaView"]
         "404": ApiSchemas["ErrorResponse"]
         "422": ApiSchemas["ErrorResponse"]
         "500": ApiSchemas["ErrorResponse"]

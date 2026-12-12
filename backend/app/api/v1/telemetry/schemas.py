@@ -3,7 +3,7 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, StrictInt
 
 RunStatus = Literal['running', 'succeeded', 'failed', 'cancelled', 'interrupted']
 
@@ -77,3 +77,48 @@ class UsageSummary(BaseModel):
     date: date
     day: UsagePeriod
     month: UsagePeriod
+
+
+class QuotaView(BaseModel):
+    workspace_day: int | None
+    workspace_month: int | None
+    account_day: int | None
+    account_month: int | None
+    warn_ratio: int
+    updated_by: str | None
+    updated_at: datetime | None
+
+
+class QuotaUpdate(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+    workspace_day: StrictInt | None = None
+    workspace_month: StrictInt | None = None
+    account_day: StrictInt | None = None
+    account_month: StrictInt | None = None
+    warn_ratio: StrictInt = 80
+
+
+class UsageAlertView(BaseModel):
+    id: UUID
+    scope: Literal['workspace', 'account']
+    account_id: UUID | None
+    username: str | None
+    period: Literal['day', 'month']
+    period_start: date
+    level: Literal['warn', 'alert']
+    limit_tokens: int
+    warn_ratio: int
+    used_tokens: int
+    triggered_at: datetime
+    acknowledged_by: str | None
+    acknowledged_at: datetime | None
+
+
+class UsageAlerts(BaseModel):
+    open: list[UsageAlertView]
+    acknowledged: list[UsageAlertView]
+
+
+class AlertSummary(BaseModel):
+    unread: int

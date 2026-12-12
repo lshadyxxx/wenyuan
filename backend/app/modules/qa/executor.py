@@ -1730,7 +1730,20 @@ class Executor:
         self.stop = asyncio.Event()
         self.next_cleanup = 0.0
         self.next_trace_sweep = 0.0
+        self.next_quota_check = 0.0
         self.trace_store = None
+
+    async def check_quota(self):
+        clock = asyncio.get_running_loop().time()
+        if clock < self.next_quota_check:
+            return
+        self.next_quota_check = clock + 30
+        from app.modules.telemetry.quota import evaluate
+        try:
+            async with self.factory() as db, db.begin():
+                await evaluate(db)
+        except Exception as error:
+            log.warning('Usage quota check failed error_type=%s', type(error).__name__)
 
     async def sweep_traces(self):
         clock = asyncio.get_running_loop().time()
@@ -1811,6 +1824,7 @@ class Executor:
                 try:
                     await self.cleanup_events()
                     await self.sweep_traces()
+                    await self.check_quota()
                     if len(self.tasks) < self.settings.qa_concurrency:
                         claim = await self.claim()
                         if claim:

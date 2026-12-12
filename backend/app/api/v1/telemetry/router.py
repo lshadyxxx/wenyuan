@@ -1,13 +1,15 @@
-"""Trace runs, run spans and usage. Admins read all accounts; members only their own."""
+"""Trace runs, run spans and usage (admins read all accounts; members only their own),
+plus admin-only usage quota and alerts."""
 from datetime import date
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.auth import require_ready
+from app.api.auth import require_admin, require_ready
 from app.api.dependencies import get_session
-from app.api.v1.telemetry.schemas import RunStatus, TraceRunPage, TraceRunSpans, UsageSummary
-from app.modules.telemetry import service
+from app.api.v1.telemetry.schemas import (AlertSummary, QuotaUpdate, QuotaView, RunStatus, TraceRunPage,
+    TraceRunSpans, UsageAlerts, UsageSummary)
+from app.modules.telemetry import quota, service
 
 router = APIRouter(prefix='/api/v1/telemetry', tags=['telemetry'])
 
@@ -30,3 +32,39 @@ async def run_spans(run_id: UUID, account=Depends(require_ready), db=Depends(get
 async def usage(value: date | None = Query(None, alias='date'), account=Depends(require_ready),
         db=Depends(get_session)):
     return await service.usage(db, account, value)
+
+
+@router.get('/quota', response_model=QuotaView)
+async def read_quota(account=Depends(require_admin), db=Depends(get_session)):
+    return await quota.view(db)
+
+
+@router.put('/quota', response_model=QuotaView)
+async def update_quota(body: QuotaUpdate, account=Depends(require_admin), db=Depends(get_session)):
+    result = await quota.save(db, account, body.model_dump())
+    await db.commit()
+    return result
+
+
+@router.get('/alerts', response_model=UsageAlerts)
+async def read_alerts(account=Depends(require_admin), db=Depends(get_session)):
+    return await quota.alerts(db)
+
+
+@router.get('/alerts/summary', response_model=AlertSummary)
+async def alert_summary(account=Depends(require_admin), db=Depends(get_session)):
+    return dict(unread=await quota.unread(db))
+
+
+@router.post('/alerts/ack-all', response_model=UsageAlerts)
+async def acknowledge_all(account=Depends(require_admin), db=Depends(get_session)):
+    await quota.acknowledge(db, account)
+    await db.commit()
+    return await quota.alerts(db)
+
+
+@router.post('/alerts/{alert_id}/ack', response_model=UsageAlerts)
+async def acknowledge(alert_id: UUID, account=Depends(require_admin), db=Depends(get_session)):
+    await quota.acknowledge(db, account, alert_id)
+    await db.commit()
+    return await quota.alerts(db)
