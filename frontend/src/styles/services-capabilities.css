@@ -124,7 +124,7 @@
 }
 
 /* ---------- pills ---------- */
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill {
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -138,40 +138,40 @@
   white-space: nowrap;
 }
 
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill > i {
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill > i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: currentColor;
 }
 
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.good,
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.ready {
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill.good,
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill.ready {
   background: var(--sc-good-pale);
   color: var(--sc-good);
 }
 
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.warning,
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.degraded,
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.not_configured,
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.unknown {
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill.warning,
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill.degraded,
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill.not_configured,
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill.unknown {
   background: var(--sc-warning-pale);
   color: var(--sc-warning);
 }
 
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.danger,
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.unavailable {
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill.danger,
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill.unavailable {
   background: var(--sc-danger-pale);
   color: var(--sc-danger);
 }
 
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.neutral,
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill.not_implemented {
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill.neutral,
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill.not_implemented {
   background: var(--sc-neutral-pale);
   color: var(--sc-neutral);
 }
 
-:is(.services-page, .capability-center, .cap-result-dialog) .sc-pill-small {
+:is(.services-page, .capability-center, .cap-result-dialog, .tm-drawer) .sc-pill-small {
   padding: 3px 8px;
   font-size: 12px;
 }
@@ -200,7 +200,7 @@
   overflow-wrap: anywhere;
 }
 
-:is(.services-page, .capability-center, .memory-page) .sc-inline-action {
+:is(.services-page, .capability-center, .memory-page, .tm-drawer) .sc-inline-action {
   margin-top: 6px;
   padding: 4px 0;
   color: var(--sc-danger);

@@ -14,6 +14,7 @@ import './styles/document-processing.css'
 import './styles/capabilities.css'
 import './styles/main-chain-frame.css'
 import './styles/services-capabilities.css'
+import './styles/telemetry.css'
 import { router } from './router'
 import { watchIdentity } from './api/auth'
 

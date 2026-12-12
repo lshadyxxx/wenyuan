@@ -2,14 +2,26 @@
 import CapabilityDetail from './CapabilityDetail.vue'
 import CapabilitySwitch from './CapabilitySwitch.vue'
 import McpServiceDirectory from './McpServiceDirectory.vue'
-import { nextTick, onBeforeUnmount, onMounted, ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { nextTick, onBeforeUnmount, onMounted, ref, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import TraceRuns from '../../components/telemetry/TraceRuns.vue'
+import { DEFAULT_FILTER, periodRange, type TraceFilter } from '../../utils/telemetry'
 import WorkspaceShell from '../../components/shared/WorkspaceShell.vue'
 import ModalSurface from '../../components/shared/ModalSurface.vue'
 import AppIcon from '../../components/shared/AppIcon.vue'
 import { listCapabilities, scanCapabilities, setCapabilityEnabled, testCapability, type CapabilityEntry, type CapabilityTestResult, type McpServer } from '../../api/capabilities'
 
 const router = useRouter()
+const route = useRoute()
+
+// Tabs: the existing capability list, run traces and usage quota; ?tab= keeps the choice.
+type CenterTab = 'capabilities' | 'trace'
+const TABS: CenterTab[] = ['capabilities', 'trace']
+const TAB_LABELS: Record<CenterTab, string> = { capabilities: '能力', trace: '链路追踪' }
+const parseTab = (value: unknown): CenterTab => TABS.includes(value as CenterTab) ? value as CenterTab : 'capabilities'
+const tab = ref<CenterTab>(parseTab(route.query.tab))
+const tabButtons = ref<Partial<Record<CenterTab, HTMLButtonElement>>>({})
+const traceFilter = ref<TraceFilter>({ ...DEFAULT_FILTER })
 const detailId = ref('')
 const items = ref<CapabilityEntry[]>([])
 const servers = ref<McpServer[]>([])
@@ -225,6 +237,27 @@ function retry() {
   else void load()
 }
 
+function changeTab(value: CenterTab, focus = false) {
+  tab.value = value
+  void router.replace({ query: { ...route.query, tab: value === 'capabilities' ? undefined : value } })
+  if (focus) void nextTick(() => tabButtons.value[value]?.focus())
+}
+function onTabKeydown(event: KeyboardEvent, current: CenterTab) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  const index = TABS.indexOf(current)
+  const next = event.key === 'ArrowRight' ? TABS[(index + 1) % TABS.length]
+    : event.key === 'ArrowLeft' ? TABS[(index - 1 + TABS.length) % TABS.length]
+    : event.key === 'Home' ? TABS[0] : event.key === 'End' ? TABS[TABS.length - 1] : null
+  if (!next) return
+  event.preventDefault()
+  changeTab(next, true)
+}
+function viewRuns(target: { account?: string; period?: 'day' | 'month'; missing?: boolean }) {
+  traceFilter.value = { ...DEFAULT_FILTER, range: periodRange(target.period || 'day'), account: target.account || '', missing: !!target.missing }
+  changeTab('trace', true)
+}
+watch(() => route.query.tab, value => { tab.value = parseTab(value) })
+
 function navigate(page: string) {
   void router.push(page === 'new-chat' ? '/chat' : page === 'models' ? '/services' : page === 'tasks' ? '/tasks' : '/')
 }
@@ -245,13 +278,24 @@ onBeforeUnmount(() => {
         <div class="sc-page-head-copy">
           <p class="sc-eyebrow">CAPABILITY CENTER</p>
           <h1 ref="heading" tabindex="-1">能力中心</h1>
-          <p class="sc-lead">管理 Skill、MCP 与内置工具，维护账号授权与默认知识库。</p>
+          <p class="sc-lead">管理 Skill、MCP 与内置工具，维护账号授权与默认知识库；查看每次运行的模型和工具调用。</p>
         </div>
-        <t-button ref="scanButton" class="sc-action sc-primary" :loading="busy === 'scan'" :disabled="loading || !!busy" @click="scan">
+        <t-button v-if="tab === 'capabilities'" ref="scanButton" class="sc-action sc-primary" :loading="busy === 'scan'" :disabled="loading || !!busy" @click="scan">
           <template #icon><AppIcon name="refresh" :size="16" /></template>{{ busy === 'scan' ? '扫描中…' : '重新扫描来源' }}
         </t-button>
       </header>
 
+      <div class="tm-tabs" role="tablist" aria-label="能力中心分区">
+        <button v-for="name in TABS" :id="`cap-tab-${name}`" :key="name" :ref="element => { if (element) tabButtons[name] = element as HTMLButtonElement }"
+          type="button" role="tab" :aria-selected="tab === name" :aria-controls="`cap-panel-${name}`" :tabindex="tab === name ? 0 : -1"
+          @click="changeTab(name)" @keydown="onTabKeydown($event, name)">{{ TAB_LABELS[name] }}</button>
+      </div>
+
+      <div v-if="tab === 'trace'" id="cap-panel-trace" role="tabpanel" aria-labelledby="cap-tab-trace">
+        <TraceRuns v-model:filter="traceFilter" />
+      </div>
+
+      <div v-show="tab === 'capabilities'" id="cap-panel-capabilities" role="tabpanel" aria-labelledby="cap-tab-capabilities">
       <div v-if="error" class="sc-alert" role="alert">
         <AppIcon name="warning" :size="18" />
         <div><p>{{ error }}</p><button v-if="errorKind === 'load' || errorKind === 'scan'" type="button" class="sc-inline-action" @click="retry">{{ errorKind === 'scan' ? '重试扫描' : '重试读取' }}</button></div>
@@ -315,6 +359,7 @@ onBeforeUnmount(() => {
       </div>
 
       <p class="sc-footnote">Skill 执行使用已授权的只读工具，示例服务的业务结果标记为演示数据。</p>
+      </div>
 
       <CapabilityDetail v-if="detailId" :entry-id="detailId" @close="detailId = ''" @saved="notice = '授权与知识库绑定已保存。'; load()"/>
 
