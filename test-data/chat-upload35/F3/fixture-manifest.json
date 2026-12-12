@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "origin": "P0-O originals plus F3 variants",
+  "files": {
+    "samples/active-external.xlsm": {
+      "size": 10690,
+      "sha256": "43f1731cc1ec8351f5f887fc4fe1f930244e1e8cd6e91fb1fd7a6793a5540545"
+    },
+    "samples/budget.ods": {
+      "size": 6223,
+      "sha256": "09d70a465e2c116654c5781454808d05227a7d29d88eeff18c32242c0c7d01c2"
+    },
+    "samples/empty-cache.xls": {
+      "size": 6144,
+      "sha256": "154c5ab233385b142bd6601e530ea356ba163857f243fa66478c56d8db906ed1"
+    },
+    "samples/empty.docm": {
+      "size": 3793,
+      "sha256": "ba4f9a7d49fa0712bbf2d4a5161722bab927d6d9161d39fbddde57057026dce0"
+    },
+    "samples/empty.ods": {
+      "size": 6206,
+      "sha256": "c9d0aff021a48b1a3cdb8de7e10e19bf46cf90a5037d3975b79b4fbb0a274a8e"
+    },
+    "samples/external-link.xlsm": {
+      "size": 10331,
+      "sha256": "b8ebd4ab44b1b03aa3dbd6b499550cad132df38c0714bc7dd7c6adf5023ab289"
+    },
+    "samples/minimal.doc": {
+      "size": 10240,
+      "sha256": "e02ed054898732a6f5782407b8951d7b201c6664cc467cb1e862697fe36ce6ce"
+    },
+    "samples/minimal.docm": {
+      "size": 4563,
+      "sha256": "f9f1f9f035a079b3d1498a6bb8dcab79bd7385a6dc1a7714a0ec837a426b2347"
+    },
+    "samples/minimal.odp": {
+      "size": 10767,
+      "sha256": "6c5838459421228c9a98374a0b5bca76d52a78d8f5a932b3ef8c8146fa649397"
+    },
+    "samples/minimal.ods": {
+      "size": 8759,
+      "sha256": "919c741f845d1fb3c9376d60e8915d5d7c149ca1cebad4112a6e217aac54a507"
+    },
+    "samples/minimal.odt": {
+      "size": 10055,
+      "sha256": "ba4970fc3d50b21ea7c2bae849391b2ef06b14f68efa4d53a95a9aa53b8560ca"
+    },
+    "samples/minimal.ppt": {
+      "size": 461824,
+      "sha256": "96a75c74040b2d8456d45051fbe53c5f01b9ee936dea25d365114f69a095eb83"
+    },
+    "samples/minimal.pptm": {
+      "size": 30068,
+      "sha256": "89665e22d433f1443da2bf7045f4945fade7e52e3cc0de57b4357fb099328716"
+    },
+    "samples/minimal.rtf": {
+      "size": 3922,
+      "sha256": "86f90020062ce99decb614aef3b4ec284b08cd5852e9927e1db30695b019f0bb"
+    },
+    "samples/minimal.xls": {
+      "size": 6144,
+      "sha256": "badb1b75b26ef0e9fd604400ab3b8e7f74a707b559d41f6a35ec55a0a885e757"
+    },
+    "samples/minimal.xlsm": {
+      "size": 10401,
+      "sha256": "8fb1c035e9dee9d83d260ee58c64c2e58cb4d42363e0daa597373257a4492f28"
+    },
+    "samples/missing-cache.ods": {
+      "size": 7775,
+      "sha256": "1e72dd9b73da5cb96e4105284377c2ecd37b61489d940c69c7bbbcb21afb0df8"
+    },
+    "samples/missing-cache.xlsm": {
+      "size": 10271,
+      "sha256": "2502f43cafcfe73556672b9b7fb3ce1a2ce5aa4d81323a862b351e187c098c67"
+    },
+    "samples/nested-repeat.ods": {
+      "size": 6408,
+      "sha256": "b4e8c6718a7d3ef64174bad89b0bba5d815f16cf3ad0d2f2ecefefd49b2ec700"
+    },
+    "samples/opaque-vba.docm": {
+      "size": 9081,
+      "sha256": "2694db384ad1ad0321694e8dad777fff1c8a20a64fee91e2d18413ca9c758c34"
+    },
+    "samples/opaque-vba.pptm": {
+      "size": 34585,
+      "sha256": "2095c0a942373d34f24f2b57e8dfd32f1502d679effbba2dcae559b0dcb13ae9"
+    },
+    "samples/partial.ods": {
+      "size": 6372,
+      "sha256": "dfa9f915d6dea5acb4da63c83d7987342928b6dfe054f13170f612c629dfc961"
+    },
+    "samples/partial.pptm": {
+      "size": 29401,
+      "sha256": "c30c37683760d8f608e59a63b8517fb11676e392d727cbd2b71f9ddcf48d08f0"
+    },
+    "samples/partial.xls": {
+      "size": 6144,
+      "sha256": "ba2d3a9776340526a7db9e410d12b029c40cda904b3d1c8284e2f51d982c8750"
+    },
+    "samples/stale-cache.ods": {
+      "size": 7782,
+      "sha256": "962cad0537d4bdfc93390c745e2e13870073b8f3d9763fa5969552cd236e6794"
+    },
+    "samples/stale-cache.xls": {
+      "size": 6144,
+      "sha256": "56171112d712bdd93bd779cacec7c3a6dfae6c6345fbf6aea66127fc5a0c7701"
+    },
+    "samples/stale-cache.xlsm": {
+      "size": 10275,
+      "sha256": "36fdef750a199c4a725f5afbe751480294f2ac0d902288a5c0f31bbdb252453a"
+    },
+    "samples/unicode.rtf": {
+      "size": 32,
+      "sha256": "ca19eac758ea0ca7482f786bfd131204943d12c12a8dede6578cc4382bb825e0"
+    }
+  }
+}

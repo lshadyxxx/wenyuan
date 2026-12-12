@@ -27,5 +27,20 @@ Skill 与检索 MCP 使用官方 Python MCP SDK `mcp==2.3.0`（MIT）和
 `jsonschema==4.26.0`（MIT）。上游许可原文分别保留于
 `licenses/skill-runtime/LICENSE.mcp` 与 `licenses/skill-runtime/LICENSE.jsonschema`。
 
+## Office 解析测试样本
+
+`test-data/chat-upload35/{P0-O,F3,F5}` 是 Office 解析测试夹具，以原始字节保留，
+摘要见各目录的 `fixture-manifest.json` 或 `provenance.json`。除下列第三方字节外均为合成样本。
+
+- `P0-O/negative/upstream-encrypted.{doc,docm,ppt,xls}` 取自 nolze/msoffcrypto-tool
+  的 `tests/inputs`（MIT，Copyright (c) 2015 nolze）。来源 URL、blob 与摘要见
+  `P0-O/evidence/upstream/encryption-index.json`，许可原文为同目录 `msoffcrypto-license.txt`。
+- 全部 `.xlsm` 样本以及 `F3/samples/opaque-vba.{docm,pptm}` 内嵌的 `vbaProject.bin`
+  （SHA-256 `0ced1464…`）取自 jmcnamara/XlsxWriter 的
+  `examples/vbaProject.bin`（BSD-2-Clause，Copyright (c) 2013-2026 John McNamara）。
+  来源记录见 `P0-O/evidence/upstream/retry-index.json`，许可原文为同目录
+  `xlsxwriter-license-api.txt`。测试从不执行其中的宏。
+- `F5` 下的 MinerU 解析结果是对合成文档调用 MinerU 云端服务得到的输出，未包含 MinerU 程序本身。
+
 
 Python、前端包、容器镜像及测试夹具依照各自许可证和来源声明分发。保留第三方名称、作者、许可证、模型标识和真实服务协议，不把第三方组件重新标为问源自有服务。

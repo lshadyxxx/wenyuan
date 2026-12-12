@@ -1,0 +1,37 @@
+[
+  {
+    "url": "https://api.github.com/repos/nolze/msoffcrypto-tool/contents/LICENSE.txt",
+    "path": "evidence/upstream/msoffcrypto-license.txt",
+    "sha256": "b221010ab98a91225fe06a99b9f0528050b89dad97e7855fe771079a59714b25",
+    "git_blob": "99b4e87a6994b79c588029fe0f397b5357717c3a",
+    "bytes": 1062
+  },
+  {
+    "url": "https://api.github.com/repos/nolze/msoffcrypto-tool/contents/tests/inputs/rc4cryptoapi_password.doc",
+    "path": "negative/upstream-encrypted.doc",
+    "sha256": "9c5217bea80fb1a7811ad7709dd9bb35f6c639bac7154580dd4c99d54e1fc0e0",
+    "git_blob": "ff8516f79a645dbfe74de10fc63cb12353e86371",
+    "bytes": 23040
+  },
+  {
+    "url": "https://api.github.com/repos/nolze/msoffcrypto-tool/contents/tests/inputs/rc4cryptoapi_password.xls",
+    "path": "negative/upstream-encrypted.xls",
+    "sha256": "b804cba40c27ea88f2ea994b6b7d75145661532f9356e7246d2499f63d58abfe",
+    "git_blob": "85164ee77ec73b14f0e82486f555c1617ccf09d7",
+    "bytes": 25600
+  },
+  {
+    "url": "https://api.github.com/repos/nolze/msoffcrypto-tool/contents/tests/inputs/rc4cryptoapi_password.ppt",
+    "path": "negative/upstream-encrypted.ppt",
+    "sha256": "17a57bcbe7cb517c088410fed763ccc58b9b10d23258571c1ab67830d2591a49",
+    "git_blob": "ee8efce34a5ebdd1cd2ebef7a2effd2692bb5301",
+    "bytes": 43008
+  },
+  {
+    "url": "https://api.github.com/repos/nolze/msoffcrypto-tool/contents/tests/inputs/example_password.docx",
+    "path": "negative/upstream-encrypted.docm",
+    "sha256": "0605624697328060fdc75ca9929ea20b9d63ebed9387ff1a97aaf9979757234a",
+    "git_blob": "e36bff91729b1bf720b4b1b6762f6b9d0151e01c",
+    "bytes": 18432
+  }
+]

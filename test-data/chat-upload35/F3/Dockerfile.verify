@@ -1,0 +1,10 @@
+# Ticket-only verification image, never used to modify permanent containers.
+ARG BASE_IMAGE=wenyuan-api:latest
+FROM ${BASE_IMAGE}
+USER root
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libreoffice-writer libreoffice-impress python3-uno libseccomp2 \
+ && rm -rf /var/lib/apt/lists/*
+COPY .venv/xlrd-2.0.2-py2.py3-none-any.whl /opt/f3/xlrd-2.0.2-py2.py3-none-any.whl
+ENV PYTHONPATH=/workspace:/opt/f3/xlrd-2.0.2-py2.py3-none-any.whl
+USER 10001:10001

@@ -1,0 +1,17 @@
+[
+  {
+    "file": "minimal.doc.docx",
+    "sha256": "558f8bf6825ec874054fc6b6a73e4b148e4d925e39dc6f61c7f1f59fa93dbcba",
+    "origin": "historical conversion of synthetic minimal Office sample; not a Wenyuan live run"
+  },
+  {
+    "file": "minimal.ppt.pptx",
+    "sha256": "9cadee84d4fd2dc08d09885f1c38592cd3ab47f6270b012d54ff72ab0b970c0a",
+    "origin": "historical conversion of synthetic minimal Office sample; not a Wenyuan live run"
+  },
+  {
+    "file": "minimal.rtf.docx",
+    "sha256": "8014698341e7a9cb0c766048a0eae85cc892902359dc5458e94ab051915ba60f",
+    "origin": "historical conversion of synthetic minimal Office sample; not a Wenyuan live run"
+  }
+]

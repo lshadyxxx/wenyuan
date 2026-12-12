@@ -1,0 +1,2 @@
+evidence/upstream/*.txt -text -diff
+evidence/antiword.txt -text -diff

@@ -1,0 +1,76 @@
+[
+  {
+    "name": "xlrd-license-official",
+    "url": "https://xlrd.readthedocs.io/en/latest/licenses.html",
+    "status": 200,
+    "sha256": "34073950fd0339a8305d06cd102777ba1d09958fc7db9cc0aa28fa2b4b2cd505",
+    "bytes": 11083,
+    "git_blob": null
+  },
+  {
+    "name": "xlrd-api",
+    "url": "https://xlrd.readthedocs.io/en/latest/api.html",
+    "error": "Expecting value: line 3 column 1 (char 2)"
+  },
+  {
+    "name": "xlrd-pypi",
+    "url": "https://pypi.org/pypi/xlrd/json",
+    "status": 200,
+    "sha256": "65908571f5145477e6c9858e4692abcae819f6955e46b6ec2a70d3c137a4c9d2",
+    "bytes": 36791,
+    "git_blob": null
+  },
+  {
+    "name": "libreoffice-load-service",
+    "url": "https://api.libreoffice.org/docs/idl/ref/servicecom_1_1sun_1_1star_1_1document_1_1MediaDescriptor.html",
+    "status": 200,
+    "sha256": "a66f1e11324d294786d9e710fc5e0689baeab739b1cd4da69e77f1878afba142",
+    "bytes": 99296,
+    "git_blob": null
+  },
+  {
+    "name": "libreoffice-update-mode",
+    "url": "https://api.libreoffice.org/docs/idl/ref/namespacecom_1_1sun_1_1star_1_1document_1_1UpdateDocMode.html",
+    "status": 200,
+    "sha256": "77a8689d1cfb63dd89d0185b00972da6fb9b69e2378c6b698a507b2e9324ace7",
+    "bytes": 9181,
+    "git_blob": null
+  },
+  {
+    "name": "libreoffice-sdk",
+    "url": "https://api.libreoffice.org/examples/examples.html",
+    "status": 200,
+    "sha256": "1297639859b6bb647a236431fa04d0562add8516776f1e4cdb5c4b54e8310d36",
+    "bytes": 52488,
+    "git_blob": null
+  },
+  {
+    "name": "xlsxwriter-vba-api",
+    "url": "https://api.github.com/repos/jmcnamara/XlsxWriter/contents/examples/vbaProject.bin",
+    "status": 200,
+    "sha256": "0ced1464b3677e98f5e3a8c5d80135e18dc98dca39299f1a8cfd2a00999fbf9f",
+    "bytes": 15872,
+    "git_blob": "3d4d49967b1f5d501864bb67b9220fdd2df6bab0"
+  },
+  {
+    "name": "xlsxwriter-license-api",
+    "url": "https://api.github.com/repos/jmcnamara/XlsxWriter/contents/LICENSE.txt",
+    "status": 200,
+    "sha256": "79cd3a88b65ecd9996f4bbfb7f3adf0a75df366aa1d3bbb7fe150b9e43d5b4c7",
+    "bytes": 1349,
+    "git_blob": "9c654741b8e1aeabfb4eac1430e7bf589c66ff41"
+  },
+  {
+    "name": "odf-spec-download",
+    "url": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.odt",
+    "error": "The read operation timed out"
+  },
+  {
+    "name": "libreoffice-rtf",
+    "url": "https://help.libreoffice.org/latest/en-US/text/shared/00/00000020.html",
+    "status": 200,
+    "sha256": "902f4f7a2079dfdbc7e47c6c30aaa02889f9dbe9b85ba49872f8b7799f3e642d",
+    "bytes": 27981,
+    "git_blob": null
+  }
+]

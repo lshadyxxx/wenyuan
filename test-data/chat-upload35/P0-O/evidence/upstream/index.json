@@ -1,0 +1,124 @@
+[
+  {
+    "name": "xlrd-docs",
+    "url": "https://xlrd.readthedocs.io/en/latest/",
+    "final_url": "https://xlrd.readthedocs.io/en/latest/",
+    "status": 200,
+    "bytes": 14252,
+    "sha256": "311dac85b1c1ff3541468942571484c147d23e6242a219922ebd9117dec387fb"
+  },
+  {
+    "name": "xlrd-install",
+    "url": "https://xlrd.readthedocs.io/en/latest/installation.html",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "xlrd-license",
+    "url": "https://raw.githubusercontent.com/python-excel/xlrd/master/LICENSE",
+    "error": "<urlopen error [WinError 10054] \u8fdc\u7a0b\u4e3b\u673a\u5f3a\u8feb\u5173\u95ed\u4e86\u4e00\u4e2a\u73b0\u6709\u7684\u8fde\u63a5\u3002>"
+  },
+  {
+    "name": "xlrd-readme",
+    "url": "https://raw.githubusercontent.com/python-excel/xlrd/master/README.rst",
+    "error": "<urlopen error [WinError 10054] \u8fdc\u7a0b\u4e3b\u673a\u5f3a\u8feb\u5173\u95ed\u4e86\u4e00\u4e2a\u73b0\u6709\u7684\u8fde\u63a5\u3002>"
+  },
+  {
+    "name": "xlrd-release",
+    "url": "https://api.github.com/repos/python-excel/xlrd/releases/latest",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "libreoffice-help",
+    "url": "https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html",
+    "final_url": "https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html",
+    "status": 200,
+    "bytes": 49756,
+    "sha256": "11fc737038d80432d01e8fe60938ba800d787955b58431010526d2c25d95978f"
+  },
+  {
+    "name": "libreoffice-license",
+    "url": "https://www.libreoffice.org/about-us/licenses/",
+    "final_url": "https://www.libreoffice.org/licenses/",
+    "status": 200,
+    "bytes": 27267,
+    "sha256": "8e4a8fc2509d6de381eb40ef049fbef2f692ae40d9e211dd97c074074b7ba147"
+  },
+  {
+    "name": "libreoffice-uno-load",
+    "url": "https://api.libreoffice.org/docs/idl/ref/structcom_1_1sun_1_1star_1_1document_1_1MediaDescriptor.html",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "libreoffice-macro-mode",
+    "url": "https://api.libreoffice.org/docs/idl/ref/namespacecom_1_1sun_1_1star_1_1document_1_1MacroExecMode.html",
+    "final_url": "https://api.libreoffice.org/docs/idl/ref/namespacecom_1_1sun_1_1star_1_1document_1_1MacroExecMode.html",
+    "status": 200,
+    "bytes": 17397,
+    "sha256": "620989e194ef6b8603b22f63ada3710089cb622bdde797b6c6a4abda746318c1"
+  },
+  {
+    "name": "libreoffice-download",
+    "url": "https://www.libreoffice.org/download/download-libreoffice/",
+    "final_url": "https://www.libreoffice.org/download/",
+    "status": 200,
+    "bytes": 47909,
+    "sha256": "8943f6178143840df16db741ef2325305ebb534cf44e9db423a6d7c534482820"
+  },
+  {
+    "name": "antiword-upstream",
+    "url": "https://www.winfield.demon.nl/",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.winfield.demon.nl'. (_ssl.c:1077)>"
+  },
+  {
+    "name": "antiword-debian",
+    "url": "https://packages.debian.org/bookworm/antiword",
+    "final_url": "https://packages.debian.org/bookworm/antiword",
+    "status": 200,
+    "bytes": 13772,
+    "sha256": "136df68dad40810de9af779a29987b896af6b1c412f04654a791af37fc269c1d"
+  },
+  {
+    "name": "openpyxl-install",
+    "url": "https://openpyxl.readthedocs.io/en/stable/tutorial.html",
+    "final_url": "https://openpyxl.readthedocs.io/en/stable/tutorial.html",
+    "status": 200,
+    "bytes": 40273,
+    "sha256": "beb38543c67e4302448eeaf61e2aa679fc1acccf52fa7f62e93bc5da09007fe9"
+  },
+  {
+    "name": "openpyxl-repo",
+    "url": "https://foss.heptapod.net/openpyxl/openpyxl",
+    "final_url": "https://foss.heptapod.net/openpyxl/openpyxl",
+    "status": 200,
+    "bytes": 48821,
+    "sha256": "438b211040e0ebb1dea3847d96fcf4e7f2cacf59d46e6690642eb3a5a5ad7b13"
+  },
+  {
+    "name": "odf-spec",
+    "url": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.html",
+    "error": "<urlopen error [WinError 10054] \u8fdc\u7a0b\u4e3b\u673a\u5f3a\u8feb\u5173\u95ed\u4e86\u4e00\u4e2a\u73b0\u6709\u7684\u8fde\u63a5\u3002>"
+  },
+  {
+    "name": "rtf-spec",
+    "url": "https://learn.microsoft.com/en-us/openspecs/office_standards/ms-doc/02740fb4-90fb-446b-9f6d-266b83c18b50",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "xlsxwriter-vba-docs",
+    "url": "https://xlsxwriter.readthedocs.io/working_with_macros.html",
+    "final_url": "https://xlsxwriter.readthedocs.io/working_with_macros.html",
+    "status": 200,
+    "bytes": 41911,
+    "sha256": "d27cd600845897c6e2b0d951717f5a875f3a9e6aa41dd1c7e71a234ce5ad4f5a"
+  },
+  {
+    "name": "xlsxwriter-vba",
+    "url": "https://raw.githubusercontent.com/jmcnamara/XlsxWriter/main/examples/vbaProject.bin",
+    "error": "<urlopen error [WinError 10054] \u8fdc\u7a0b\u4e3b\u673a\u5f3a\u8feb\u5173\u95ed\u4e86\u4e00\u4e2a\u73b0\u6709\u7684\u8fde\u63a5\u3002>"
+  },
+  {
+    "name": "xlsxwriter-license",
+    "url": "https://raw.githubusercontent.com/jmcnamara/XlsxWriter/main/LICENSE.txt",
+    "error": "<urlopen error [WinError 10054] \u8fdc\u7a0b\u4e3b\u673a\u5f3a\u8feb\u5173\u95ed\u4e86\u4e00\u4e2a\u73b0\u6709\u7684\u8fde\u63a5\u3002>"
+  }
+]

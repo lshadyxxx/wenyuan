@@ -1,0 +1,308 @@
+[
+  {
+    "path": "derived/doc-reference.docx",
+    "bytes": 4685,
+    "sha256": "a7633021c8bcd20a78927af71e65386c7592e19d9dd7a47114a4f48eb236b4b7",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "derived/minimal.doc.docx",
+    "bytes": 4684,
+    "sha256": "7e7d611a753ef7d8763b76e09eb2e41fd46d0c897276014c843924306b04511b",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "derived/minimal.docm.reading.docx",
+    "bytes": 4555,
+    "sha256": "a22a5ebe9f70fbe76d3a7310497f42aea977a072f6263bf5de3ef68920a3e4b1",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "derived/minimal.ppt.pptx",
+    "bytes": 34103,
+    "sha256": "92a422204f9576f71d1eafecddf6f8812c6148d909a326f3ef5db9721c3d1526",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "derived/minimal.rtf.docx",
+    "bytes": 4671,
+    "sha256": "f909d45a0d2f04366029667ef1a11cbca452b4a89d370c90e316b7530723b7a7",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "derived/ppt-reference.pptx",
+    "bytes": 30616,
+    "sha256": "f1e636a7462964adc3285d89fbcc93c52cd25e15f23faf160a1932b2294d5e06",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "derived/xls-reference.xlsx",
+    "bytes": 6025,
+    "sha256": "39a56934fad3b5d2e2db45d447e38be7c0759862fcdf9160d92d2c7cc20f3b6b",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/encrypted.odt",
+    "bytes": 13124,
+    "sha256": "9c3a7e88d9b3b503206d9cbee39ebc49090e1fa54011b001e0e53aeffb109ea2",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/password-option-not-encrypted.xls",
+    "bytes": 6144,
+    "sha256": "46e74817345dbdad5dfdf7337dc973179e52ad1ccc130d7020c0e5dc844b2869",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/spoof.doc",
+    "bytes": 22,
+    "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/spoof.docm",
+    "bytes": 22,
+    "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/spoof.odp",
+    "bytes": 22,
+    "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/spoof.ods",
+    "bytes": 22,
+    "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/spoof.odt",
+    "bytes": 22,
+    "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/spoof.ppt",
+    "bytes": 22,
+    "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/spoof.pptm",
+    "bytes": 22,
+    "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/spoof.rtf",
+    "bytes": 22,
+    "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/spoof.xls",
+    "bytes": 22,
+    "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/spoof.xlsm",
+    "bytes": 22,
+    "sha256": "06388a825be3a7e9a89ae6412addc3cc1b8d5a8df041a42b1e8a0bcd22d636e9",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/truncated.doc",
+    "bytes": 32,
+    "sha256": "8902f70c140b49c4a9682e402e409d82d97299bb716d7f00b735889d63748621",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/truncated.docm",
+    "bytes": 32,
+    "sha256": "e92feec40153ca196b65ac3dd21938000b4b5287f859f77eab90913dc01c944b",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/truncated.odp",
+    "bytes": 32,
+    "sha256": "4004137032c36f7910d3a0a0d30b1d5dcf3e129e8553eafc2b3f95403f1cbfc6",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/truncated.ods",
+    "bytes": 32,
+    "sha256": "a178b15f355607e6a6979828de2b085789c883740e380804015b9166177c7802",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/truncated.odt",
+    "bytes": 32,
+    "sha256": "1f45442968127657723a6292134588feba309bc7f9de7ecfd13e8197e55e21ba",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/truncated.ppt",
+    "bytes": 32,
+    "sha256": "8902f70c140b49c4a9682e402e409d82d97299bb716d7f00b735889d63748621",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/truncated.pptm",
+    "bytes": 32,
+    "sha256": "2026ca7685f54807ee705a83b0fdfc45e78d1595bd4d69d456bdff35543c6bba",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/truncated.rtf",
+    "bytes": 32,
+    "sha256": "8ac554acf6ef474ce97b3278e947a043725d4c5f7c3009eb4fb317949f374726",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/truncated.xls",
+    "bytes": 32,
+    "sha256": "8902f70c140b49c4a9682e402e409d82d97299bb716d7f00b735889d63748621",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/truncated.xlsm",
+    "bytes": 32,
+    "sha256": "8fff7a2444507e1fba23e9d6b5631b51e24b5ff0c5b3f49296c11506b8e0ae5a",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/upstream-encrypted.doc",
+    "bytes": 23040,
+    "sha256": "9c5217bea80fb1a7811ad7709dd9bb35f6c639bac7154580dd4c99d54e1fc0e0",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/upstream-encrypted.docm",
+    "bytes": 18432,
+    "sha256": "0605624697328060fdc75ca9929ea20b9d63ebed9387ff1a97aaf9979757234a",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/upstream-encrypted.ppt",
+    "bytes": 43008,
+    "sha256": "17a57bcbe7cb517c088410fed763ccc58b9b10d23258571c1ab67830d2591a49",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "negative/upstream-encrypted.xls",
+    "bytes": 25600,
+    "sha256": "b804cba40c27ea88f2ea994b6b7d75145661532f9356e7246d2499f63d58abfe",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/empty-cache.xls",
+    "bytes": 6144,
+    "sha256": "154c5ab233385b142bd6601e530ea356ba163857f243fa66478c56d8db906ed1",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/external-link.xlsm",
+    "bytes": 10331,
+    "sha256": "b8ebd4ab44b1b03aa3dbd6b499550cad132df38c0714bc7dd7c6adf5023ab289",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/minimal.doc",
+    "bytes": 10240,
+    "sha256": "e02ed054898732a6f5782407b8951d7b201c6664cc467cb1e862697fe36ce6ce",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/minimal.docm",
+    "bytes": 4563,
+    "sha256": "f9f1f9f035a079b3d1498a6bb8dcab79bd7385a6dc1a7714a0ec837a426b2347",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/minimal.odp",
+    "bytes": 10767,
+    "sha256": "6c5838459421228c9a98374a0b5bca76d52a78d8f5a932b3ef8c8146fa649397",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/minimal.ods",
+    "bytes": 8759,
+    "sha256": "919c741f845d1fb3c9376d60e8915d5d7c149ca1cebad4112a6e217aac54a507",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/minimal.odt",
+    "bytes": 10055,
+    "sha256": "ba4970fc3d50b21ea7c2bae849391b2ef06b14f68efa4d53a95a9aa53b8560ca",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/minimal.ppt",
+    "bytes": 461824,
+    "sha256": "96a75c74040b2d8456d45051fbe53c5f01b9ee936dea25d365114f69a095eb83",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/minimal.pptm",
+    "bytes": 30068,
+    "sha256": "89665e22d433f1443da2bf7045f4945fade7e52e3cc0de57b4357fb099328716",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/minimal.rtf",
+    "bytes": 3922,
+    "sha256": "86f90020062ce99decb614aef3b4ec284b08cd5852e9927e1db30695b019f0bb",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/minimal.xls",
+    "bytes": 6144,
+    "sha256": "badb1b75b26ef0e9fd604400ab3b8e7f74a707b559d41f6a35ec55a0a885e757",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/minimal.xlsm",
+    "bytes": 10401,
+    "sha256": "8fb1c035e9dee9d83d260ee58c64c2e58cb4d42363e0daa597373257a4492f28",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/missing-cache.ods",
+    "bytes": 7775,
+    "sha256": "1e72dd9b73da5cb96e4105284377c2ecd37b61489d940c69c7bbbcb21afb0df8",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/missing-cache.xlsm",
+    "bytes": 10271,
+    "sha256": "2502f43cafcfe73556672b9b7fb3ce1a2ce5aa4d81323a862b351e187c098c67",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/stale-cache.ods",
+    "bytes": 7782,
+    "sha256": "962cad0537d4bdfc93390c745e2e13870073b8f3d9763fa5969552cd236e6794",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/stale-cache.xls",
+    "bytes": 6144,
+    "sha256": "56171112d712bdd93bd779cacec7c3a6dfae6c6345fbf6aea66127fc5a0c7701",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/stale-cache.xlsm",
+    "bytes": 10275,
+    "sha256": "36fdef750a199c4a725f5afbe751480294f2ac0d902288a5c0f31bbdb252453a",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  },
+  {
+    "path": "samples/unicode.rtf",
+    "bytes": 32,
+    "sha256": "ca19eac758ea0ca7482f786bfd131204943d12c12a8dede6578cc4382bb825e0",
+    "origin": "synthetic LibreOffice/package authoring, except upstream-encrypted samples; see generation and upstream encryption-index"
+  }
+]

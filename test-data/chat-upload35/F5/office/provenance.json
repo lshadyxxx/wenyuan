@@ -1,0 +1,44 @@
+{
+  "description": "Approved synthetic F6 originals and actual saved MinerU ZIPs; downloaded by GET only; no new provider calls or record mutations.",
+  "state_path": "docs/implementation/chat-upload-35/evidence/F6/mineru-recovery/state.json",
+  "cases": {
+    "docx": {
+      "case_id": "positive-docx-mineru_cloud",
+      "document_id": "bc87140e-16e0-4dc5-a956-7ec8c1f3dd6e",
+      "attempt_id": "21f358c1-06b6-4aff-987c-6235eb4ca05d",
+      "files": [
+        {
+          "file": "original.docx",
+          "bytes": 141284,
+          "sha256": "2f63a1f00629e25b388debd4660c35e9459d2a3d414190e2bec9a171a55686d4",
+          "read_path": "/files/a7a9ed1a-b35f-4177-98ee-e219d32582e3?version=2f63a1f00629e25b388debd4660c35e9459d2a3d414190e2bec9a171a55686d4"
+        },
+        {
+          "file": "docx-mineru.zip",
+          "bytes": 223628,
+          "sha256": "a2eaa6452c0e642180093eb9264e953d637512e79b04e6de35988c655ec1c6db",
+          "read_path": "/documents/bc87140e-16e0-4dc5-a956-7ec8c1f3dd6e/artifacts/36f64235-04ad-4481-b714-2b38d4184b01"
+        }
+      ]
+    },
+    "pptx": {
+      "case_id": "positive-pptx-mineru_cloud",
+      "document_id": "aae432a7-7317-4713-b8f2-31bfbf6d7cea",
+      "attempt_id": "be6a85f5-49e7-4a0d-a569-16539c74fed5",
+      "files": [
+        {
+          "file": "original.pptx",
+          "bytes": 130602,
+          "sha256": "a3999d94937969598ec3c46d04854ffba41f9e36f4c11631efc6f25b36f6fc18",
+          "read_path": "/files/edbb5344-870e-4664-8a09-6cf5f0d63186?version=a3999d94937969598ec3c46d04854ffba41f9e36f4c11631efc6f25b36f6fc18"
+        },
+        {
+          "file": "pptx-mineru.zip",
+          "bytes": 255004,
+          "sha256": "61c5daad76f510cc600e3e3494532d36b089b346b4b19b0404dc173d15727414",
+          "read_path": "/documents/aae432a7-7317-4713-b8f2-31bfbf6d7cea/artifacts/0eb9c764-de7b-4fcb-a221-e5daa542d89f"
+        }
+      ]
+    }
+  }
+}
