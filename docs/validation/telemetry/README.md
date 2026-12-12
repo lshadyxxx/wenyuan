@@ -280,3 +280,104 @@ tests/unit/test_architecture.py::test_tests_never_import_other_test_implementati
 tests/unit/test_memory_extraction_contracts.py::test_contract_is_strict_and_bounds_quotes
 tests/unit/test_memory_transport_contract.py::test_sync_partial_write_timeout_has_no_completion_or_retry
 ```
+
+## 第二期：任务 8–11
+
+提交：`0a16034`（任务 8）、`39b3ec1`（任务 9）、`687a598`（任务 10）、`56c075d`（任务 11 的浏览器测试和两处修复）、`7c31deb`（把额度保存和已知悉的 `commit` 从路由移到服务层）。
+
+### 自动化测试
+
+| 范围 | 版本 | 结果 |
+| --- | --- | --- |
+| `tests/telemetry`、`tests/api/test_telemetry_quota.py`、`tests/api/test_telemetry.py`、`tests/unit/test_architecture.py` | 7c31deb | 4 failed, 89 passed, 1 skipped；4 个失败是基线里的架构测试 |
+| `node --experimental-strip-types --test src/utils/telemetry.test.ts` | 7c31deb | 6 pass, 0 fail |
+| `npm run build` | 7c31deb | 成功（`✓ built in 22.25s`），只有原有的包体积提示 |
+| 浏览器测试 `frontend/tests/telemetry.browser.ts`（ego 浏览器，Vite 开发服务器，内存假接口） | 56c075d | 行为检查 52 项、布局检查 10 项、夹具核对 2 项，全部通过 |
+
+浏览器测试的行为检查：标签栏 11 项、红点和条数 10 项、额度表单 11 项、“查看运行”筛选 10 项、调用明细抽屉 10 项。布局检查覆盖 1440px 和 375px 下的能力、链路追踪、用量额度三个标签和抽屉，均无横向溢出。
+
+架构测试 `test_http_routers_delegate_database_operations` 遇到第一个违规文件就停止，基线里停在 `accounts/router.py`，因此掩盖了任务 8 在 `telemetry/router.py` 加的 3 处 `commit`。`7c31deb` 已修正。逐个检查全部路由后，仍违规的是 `accounts`（基线已有）、`capabilities` 的 `scalars` 和 `qa` 的 `commit`，后两处在遥测工作之前就存在，同样被这个测试掩盖。
+
+### 全量回归
+
+版本 56c075d，命令和 6 组分法与“第二期基线”相同，最慢的一组（`tests/api`）用时 0:58:08。
+
+| 分组 | 结果 |
+| --- | --- |
+| `tests/unit`（不含 `chat_upload35`） | 7 failed, 781 passed |
+| `chat_upload35` | 911 passed, 34 skipped, 58 subtests passed |
+| `tests/api`（不含 `chat_upload35`） | 1 failed, 665 passed, 1 skipped |
+| `tests/integration` | 2 passed, 377 skipped |
+| `tests/skill_runtime` | 270 passed, 23 skipped |
+| 其余 | 4 failed, 558 passed, 4 skipped, 2 xfailed |
+| 合计 | 12 failed, 3187 passed, 439 skipped, 2 xfailed, 58 subtests passed |
+
+12 个失败与第二期基线名单逐条相同。通过数比基线多 27，对应任务 8 新增的 23 个判定测试和 4 个接口测试。`7c31deb` 只改了路由、`quota.py` 和 `tests/telemetry/test_quota.py`，没有重跑全量回归，由上表第一行的受控测试覆盖。
+
+### 真实验证
+
+环境：
+
+- worktree `wenyuan-telemetry-dev` 快进到 56c075d，用根 `.env` 启动 Docker（`--env-file ../wenyuan-public/.env`）。
+- 迁移从 `0028_memory_job_trace` 执行到 `0029_usage_quota`，迁移前用 `pg_dump` 做了备份。
+- 执行器循环在 API 进程中运行（`QA_EXECUTOR_ENABLED=true`）。浏览器经 Vite 5187 代理访问 API。
+- 询报价比价 Skill 第一次运行时报“所需工具 demo-erp.list_suppliers 不可用”，原因是没有启动 `demo` profile。启动 `demo-erp`、`demo-hub` 后，管理员重新扫描来源（22 项更新，无缺失），Skill 恢复可执行。
+
+账号：重置了 `telemetry_member_1210` 的密码，新建了 `telemetry_member_1212`，并给两者开通 `supplier-quote-compare` 的授权。两个账号都按首次登录要求改了密码。
+
+两个账号各跑一次问答和一次 Skill，时间为 2026-12-12 18:12（北京时间），全部成功：
+
+| 账号 | 类型 | 运行 id | 状态 |
+| --- | --- | --- | --- |
+| telemetry_member_1210 | 问答 | `6fb4c926-01c9-4f14-87b6-019a36fd16c3` | succeeded |
+| telemetry_member_1210 | Skill | `eeb76ed6-eaf4-4eeb-8beb-854be9795b9c` | succeeded |
+| telemetry_member_1212 | 问答 | `24ac6891-414f-4f41-9567-64ffac755a50` | succeeded |
+| telemetry_member_1212 | Skill | `6b94b73a-b454-4e81-bbae-30221a3fc512` | succeeded |
+
+前两次尝试在 Skill 步骤失败，失败前 `telemetry_member_1210` 已各完成一次问答，所以该账号当天比计划多 2 次问答。
+
+额度与红点（18:12:59–18:13:28）：
+
+1. 原额度全部为空，比例 80%。当时 `telemetry_member_1212` 当天已用 4,585 token。
+2. 管理员把每账户日额度设为 4,586、预警比例设为 99%，再把已有条目全部标记为已知悉，未处理条数为 0。打开能力中心，侧栏没有红点。
+3. `telemetry_member_1212` 另开会话跑一次问答（运行 `5fa08332-07b7-4cb6-b82a-0afea62a4f2c`，succeeded）。该会话用独立 cookie 发起，管理员页面保持登录。
+4. 运行结束后 7.2 秒，`/alerts/summary` 的未处理条数变为 1；11.3 秒，侧栏出现红点。设计要求不超过 1 分钟。
+5. 告警条目：每账户日额度，告警级别，`limit_tokens` 4,586，`used_tokens` 8,968，触线时间 18:13:04。
+
+核对（`telemetry_member_1212`，2026-12-12 北京时间）：
+
+| 来源 | token |
+| --- | --- |
+| 告警条目 `used_tokens` | 8,968 |
+| 链路追踪运行列表（3 次运行）的输入加输出合计 | 8,968 |
+| `/telemetry/usage` 的账户合计 | 8,968 |
+| 数据库 `trace_spans` 中 5 条 `kind='chat'` 的 `input_tokens + output_tokens` | 8,968，5 条都返回了 token |
+
+在用量额度标签上点击条目的“已知悉”后，红点消失，未处理条数为 0。最后把额度恢复为全部为空、比例 80%，额度设置记录为 admin 修改。
+
+以上在 56c075d 上运行。`7c31deb` 改了额度保存和已知悉的提交方式，因此把 worktree 快进到 7c31deb、重启 api 和 worker 后（代码以只读卷挂载），19:14 重跑了额度与红点这一段：
+
+| 项目 | 结果 |
+| --- | --- |
+| 调低后的每账户日额度 | 8,969（`telemetry_member_1212` 当时已用 8,968），比例 99%，已知悉后未处理条数为 0，没有红点 |
+| 成员问答 | 运行 `037c85ad-6734-449b-ad5e-9aed5d54db15`，succeeded |
+| 延迟 | 服务端 20 毫秒（判定循环恰好在运行结束时触发），侧栏红点 11.2 秒 |
+| 告警条目 `used_tokens` / 运行列表（4 次运行）/ 用量接口 / 数据库 7 条 chat span | 都是 13,628，没有缺 token 的 span |
+| 已知悉 | 点击后红点消失，未处理条数为 0 |
+| 恢复 | 额度恢复为全部为空、比例 80% |
+
+### 与技术设计不一致的地方
+
+| 设计 | 实现 | 理由 |
+| --- | --- | --- |
+| 链路追踪的时间范围为今天、近 7 天 | 另加“本月”；月度告警的“查看运行”跳到本月（从月初开始） | 用户确认的调整，月度告警才能跳到对应周期 |
+| 侧栏每 30 秒轮询一次 | 每 20 秒一次 | 用户确认的调整；加上判定循环的 30 秒，红点最多晚约 50 秒，仍在 1 分钟以内 |
+| 未写同一额度多级条目怎么显示 | 同一额度、同一账户、同一周期只显示级别最高的一条 | 与原型一致，避免预警和告警重复出现 |
+| 告警条目记录 `used_tokens` | 表里保存触线时的用量，接口返回的是当前实时用量 | 管理员看到的是现在用了多少，与用量卡和链路追踪的数字一致 |
+
+### 未完成或未验证
+
+- 未设置 `WENYUAN_TEST_POSTGRES`，PostgreSQL 专用的自动化用例仍跳过。窗口累计求和和 BigInteger 绑定只在真实验证的 PostgreSQL 上跑过。
+- 7c31deb 没有重跑全量回归，只跑了受控测试和额度这一段的真实验证。
+- 月度额度和工作空间额度的告警，以及月度告警“查看运行”跳到本月，只有自动化测试和浏览器测试覆盖，没有在真实环境里触发。
+- 基线里的 12 个失败没有处理。其中 `test_token_budget.py`（超预算的回答仍发出请求）可能是真实的行为偏差，不在遥测范围内。
