@@ -47,8 +47,10 @@ onBeforeUnmount(() => { disposed = true })
         <div><span>费用 · 耗时</span><strong>{{ formatCost(run.cost_micro, run.currency) }} · {{ formatDuration(run.duration_ms) }}</strong></div>
       </div>
       <div class="tm-drawer-body" role="region" aria-label="调用记录列表，可滚动" tabindex="0">
+        <p v-if="run.error_code" class="tm-reason">失败原因：{{ run.error_message }} <code>{{ run.error_code }}</code></p>
         <div v-if="error" class="tm-error" role="alert"><p>{{ error }}</p><button type="button" class="sc-inline-action" @click="load">重试读取</button></div>
         <p v-else-if="loading" role="status">正在读取调用明细…</p>
+        <p v-else-if="!spans.length" class="tm-note">这次运行没有调用记录，可能发生在链路追踪启用之前。</p>
         <table v-else class="tm-table">
           <caption>按开始时间排列 · {{ spans.length }} 条调用记录</caption>
           <thead><tr><th scope="col" class="tm-num">#</th><th scope="col" class="tm-num">开始</th><th scope="col">用途</th><th scope="col">模型 / 工具</th><th scope="col" class="tm-num">输入</th><th scope="col" class="tm-num">输出</th><th scope="col" class="tm-num">耗时</th><th scope="col">状态</th></tr></thead>

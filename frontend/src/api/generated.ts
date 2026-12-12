@@ -1,5 +1,5 @@
 // Generated from contracts/openapi.json. Do not edit by hand.
-// schema-sha256: b1a9a870309cbc22ad6c218d7a85aca8137a10c12dc2271d8188bdd249d199f4
+// schema-sha256: 984a1ea244ea68ba22303dee648a7e22a847535941c6938ec724b8af8cd0e769
 export interface ApiSchemas {
   "AccountPage": { "items": Array<ApiSchemas["AccountView"]> }
   "AccountUsage": { "account_id": string; "username": string; "tokens": number; "missing_usage": number }
@@ -131,7 +131,7 @@ export interface ApiSchemas {
   "TaskTimeline": { "task": ApiSchemas["TaskResponse"]; "current_draft_set_id": string | null; "active_generation_id": string | null; "executions": Array<ApiSchemas["ExecutionResponse"]>; "total": number; "limit": number; "offset": number; "history_incomplete": boolean; "observed_at": string }
   "TierRejection": { "strategy": string; "reason": string }
   "ToolTest": { "args"?: { [key: string]: unknown } }
-  "TraceRun": { "id": string; "account_id": string | null; "username": string | null; "started_at": string; "kind": "qa" | "skill"; "skill_name": string | null; "model_calls": number; "tool_calls": number; "input_tokens": number | null; "output_tokens": number | null; "cost_micro": number | null; "currency": string | null; "duration_ms": number | null; "status": "running" | "succeeded" | "failed" | "cancelled" | "interrupted"; "missing_usage": number }
+  "TraceRun": { "id": string; "account_id": string | null; "username": string | null; "started_at": string; "kind": "qa" | "skill"; "skill_name": string | null; "model_calls": number; "tool_calls": number; "input_tokens": number | null; "output_tokens": number | null; "cost_micro": number | null; "currency": string | null; "duration_ms": number | null; "status": "running" | "succeeded" | "failed" | "cancelled" | "interrupted"; "error_code": string | null; "error_message": string | null; "missing_usage": number }
   "TraceRunPage": { "items": Array<ApiSchemas["TraceRun"]>; "next_cursor": string | null }
   "TraceRunSpans": { "run_id": string; "items": Array<ApiSchemas["TraceSpanView"]> }
   "TraceSpanView": { "id": string; "kind": "chat" | "tool"; "operation": string; "purpose": string; "method": string | null; "request_model": string | null; "response_model": string | null; "tool_name": string | null; "input_tokens": number | null; "output_tokens": number | null; "cost_micro": number | null; "currency": string | null; "started_at": string; "duration_ms": number; "first_token_ms": number | null; "status": "ok" | "error" | "cancelled"; "error_code": string | null; "finish_reason": string | null; "background": boolean }

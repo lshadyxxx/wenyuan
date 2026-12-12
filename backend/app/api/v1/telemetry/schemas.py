@@ -23,6 +23,8 @@ class TraceRun(BaseModel):
     currency: str | None
     duration_ms: int | None
     status: RunStatus
+    error_code: str | None
+    error_message: str | None
     missing_usage: int
 
 

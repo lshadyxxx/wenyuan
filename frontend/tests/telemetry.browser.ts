@@ -44,7 +44,7 @@ function makeState() {
     triggered_at: minutesAgo(30), acknowledged_by: null, acknowledged_at: null, ...values })
   const run = (id: string, account: AnyRecord, values: AnyRecord = {}) => ({ id, account_id: account.id, username: account.username,
     started_at: minutesAgo(20), kind: 'qa', skill_name: null, model_calls: 3, tool_calls: 0, input_tokens: 1200, output_tokens: 300,
-    cost_micro: 4800, currency: 'CNY', duration_ms: 5400, status: 'succeeded', missing_usage: 0, ...values })
+    cost_micro: 4800, currency: 'CNY', duration_ms: 5400, status: 'succeeded', error_code: null, error_message: null, missing_usage: 0, ...values })
   return {
     saveFails: false,
     requests: [] as AnyRecord[],
@@ -67,6 +67,9 @@ function makeState() {
       run('b0000000-0000-4000-8000-000000000001', ZHANG, { kind: 'skill', skill_name: '补货终审', model_calls: 4, tool_calls: 2 }),
       run('b0000000-0000-4000-8000-000000000002', LINA, { started_at: minutesAgo(40), status: 'interrupted', duration_ms: 1200, missing_usage: 1, output_tokens: null }),
       run('b0000000-0000-4000-8000-000000000003', ADMIN, { started_at: minutesAgo(60), status: 'running', duration_ms: null }),
+      run('b0000000-0000-4000-8000-000000000004', ADMIN, { started_at: minutesAgo(80), status: 'failed',
+        error_code: 'plan_invalid', error_message: '本轮任务规划未完成，请重试。', model_calls: 0,
+        input_tokens: null, output_tokens: null, cost_micro: null, currency: null }),
     ],
   }
 }
@@ -74,6 +77,7 @@ let state = makeState()
 
 function spansOf(runId: string) {
   const run = state.runs.find(item => item.id === runId)!
+  if (!run.model_calls && !run.tool_calls) return { run_id: runId, items: [] }
   const start = new Date(run.started_at).getTime()
   const at = (ms: number) => new Date(start + ms).toISOString()
   const base = { kind: 'chat', operation: 'chat', method: 'invoke', request_model: 'deepseek-chat', response_model: 'deepseek-chat', tool_name: null,
@@ -273,6 +277,7 @@ export async function viewRuns() {
   $$<HTMLButtonElement>('.tm-filters .tm-link').find(node => text(node) === '清除筛选')!.click()
   await until(() => !lastRunsQuery()?.missing_usage && !lastRunsQuery()?.account_id, 'cleared')
   check('clearing filters returns to today for all accounts', JSON.stringify(lastRunsQuery()) === JSON.stringify({ from: day, to: day, limit: '50' }))
+  await until(() => $('.tm-runs tbody tr'), 'unfiltered rows')
   const rows = $$('.tm-runs tbody tr').map(row => [...row.querySelectorAll('td')].map(text))
   check('runs show the new status names', rows.some(row => row.includes('已中断')) && rows.some(row => row.includes('进行中')), rows.map(row => row[8]))
   check('a running run has no duration', rows.find(row => row.includes('进行中'))?.[7] === '—')
@@ -300,6 +305,14 @@ export async function drawer() {
   await settle()
   check('Esc closes the drawer', !$('.tm-drawer'))
   check('focus returns to the opener', document.activeElement === opener, document.activeElement?.outerHTML.slice(0, 120))
+  const failed = $$('.tm-runs tbody tr').find(row => text(row.querySelector('.sc-pill')) === '出错')!
+  const reason = failed.querySelector('.tm-reason')
+  check('failed runs show the stored reason and code', text(reason) === '本轮任务规划未完成，请重试。' && reason?.getAttribute('title') === 'plan_invalid')
+  failed.querySelector<HTMLButtonElement>('[data-open]')!.click()
+  await until(() => $('.tm-drawer .tm-privacy'), 'failed run drawer loaded')
+  check('the drawer shows the failure reason and code', text($('.tm-drawer .tm-reason')).includes('失败原因：本轮任务规划未完成，请重试。') && text($('.tm-drawer .tm-reason code')) === 'plan_invalid')
+  check('a run with no calls explains the empty state instead of showing a table', !$('.tm-drawer table') && text($('.tm-drawer-body')).includes('这次运行没有调用记录，可能发生在链路追踪启用之前。'))
+  closeDrawer(); await settle()
   return report()
 }
 

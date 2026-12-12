@@ -6749,6 +6749,28 @@
             ],
             "title": "Duration Ms"
           },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -6850,6 +6872,8 @@
           "currency",
           "duration_ms",
           "status",
+          "error_code",
+          "error_message",
           "missing_usage"
         ],
         "title": "TraceRun",

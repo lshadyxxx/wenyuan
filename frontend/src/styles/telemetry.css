@@ -48,6 +48,7 @@
 .capability-center .tm-table-wrap:focus-visible { outline:2px solid var(--sc-primary); outline-offset:-2px; }
 :is(.capability-center, .tm-drawer) .tm-table { width:100%; border-collapse:collapse; font-size:13px; text-align:left; }
 .capability-center .tm-runs { min-width:980px; }
+.capability-center .tm-runs .tm-reason { min-width:10em; max-width:17em; overflow-wrap:anywhere; }
 :is(.capability-center, .tm-drawer) .tm-table caption { padding:11px 16px; border-bottom:1px solid var(--sc-line); background:#fbfaf6; color:var(--sc-soft); font-size:12px; text-align:left; }
 :is(.capability-center, .tm-drawer) .tm-table :is(th, td) { padding:10px 12px; border-bottom:1px solid var(--sc-line); vertical-align:top; }
 :is(.capability-center, .tm-drawer) .tm-table thead th { color:var(--sc-soft); font-size:12px; font-weight:600; background:#fdfbf5; white-space:nowrap; }
@@ -75,6 +76,8 @@
 .tm-drawer-body { position:relative; flex:1; min-height:0; overflow:auto; padding:14px 22px 22px; }
 .tm-drawer-body:focus-visible { outline:2px solid var(--sc-primary); outline-offset:-2px; }
 .tm-drawer-body .tm-table { min-width:640px; }
+.tm-drawer .tm-reason { margin:0 0 14px; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+.tm-drawer .tm-reason code { padding:2px 5px; border-radius:4px; background:var(--sc-neutral-pale); color:var(--sc-muted); }
 .tm-drawer .tm-error { padding:12px 14px; border-radius:8px; background:var(--sc-danger-pale); color:var(--sc-danger); }
 .tm-drawer .tm-privacy { margin-top:14px; padding:10px 12px; border-radius:7px; background:var(--sc-neutral-pale); color:var(--sc-muted); font-size:12px; line-height:1.7; }
 

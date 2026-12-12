@@ -66,7 +66,7 @@ async def runs(db, account, *, date_from: date | None, date_to: date | None, acc
             Message.execution_context, QASession.principal_id, Account.username,
             func.coalesce(totals.c.model_calls, 0), func.coalesce(totals.c.tool_calls, 0),
             totals.c.input_tokens, totals.c.output_tokens, totals.c.cost_micro,
-            func.coalesce(totals.c.missing_usage, 0))
+            func.coalesce(totals.c.missing_usage, 0), Message.error)
         .join(QASession, QASession.id == Message.session_id)
         .outerjoin(Account, Account.id == QASession.principal_id)
         .outerjoin(totals, totals.c.trace_id == Message.id)
@@ -98,6 +98,8 @@ async def runs(db, account, *, date_from: date | None, date_to: date | None, acc
         skill = context.get('skill') or {}
         is_skill = bool(context.get('skill_task') or skill)
         mapped = STATUS.get(row.run_state, 'running')
+        error = row.error or {}
+        error_code = error.get('code') or None
         created, updated = _utc(row.created_at), _utc(row.updated_at)
         items.append(dict(id=row.id, account_id=row.principal_id, username=row.username,
             started_at=created, kind='skill' if is_skill else 'qa',
@@ -106,7 +108,8 @@ async def runs(db, account, *, date_from: date | None, date_to: date | None, acc
             output_tokens=row.output_tokens, cost_micro=row.cost_micro,
             currency='CNY' if row.cost_micro is not None else None,
             duration_ms=None if mapped == 'running' else max(0, int((updated - created).total_seconds() * 1000)),
-            status=mapped, missing_usage=int(row[12])))
+            status=mapped, error_code=error_code, error_message=error.get('message') if error_code else None,
+            missing_usage=int(row[12])))
     next_cursor = page_cursor(_utc(page[-1].created_at), page[-1].id) if len(rows) > limit else None
     return dict(items=items, next_cursor=next_cursor)
 

@@ -121,7 +121,10 @@ onBeforeUnmount(() => { disposed = true; seq++ })
             <td class="tm-num">{{ formatNumber(tokens(run)) }}<span class="tm-sub">{{ formatNumber(run.input_tokens) }} / {{ formatNumber(run.output_tokens) }}<template v-if="run.missing_usage"> · {{ run.missing_usage }} 次未返回</template></span></td>
             <td class="tm-num">{{ formatCost(run.cost_micro, run.currency) }}</td>
             <td class="tm-num">{{ formatDuration(run.duration_ms) }}</td>
-            <td><span :class="['sc-pill', 'sc-pill-small', RUN_STATUS[run.status].tone]">{{ RUN_STATUS[run.status].label }}</span></td>
+            <td>
+              <span :class="['sc-pill', 'sc-pill-small', RUN_STATUS[run.status].tone]">{{ RUN_STATUS[run.status].label }}</span>
+              <span v-if="run.error_message" class="tm-sub tm-reason" :title="run.error_code || undefined">{{ run.error_message }}</span>
+            </td>
             <td><button type="button" class="tm-link" data-open :aria-label="`查看调用明细：${run.username || ''} ${formatWhen(run.started_at)} ${kindLabel(run)}`" @click.stop="openRun(run, $event)">调用明细</button></td>
           </tr>
         </tbody>

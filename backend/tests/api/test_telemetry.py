@@ -51,7 +51,7 @@ def as_admin(client, state):
     client.headers['X-CSRF-Token'] = state[1]
 
 
-def add_run(engine, owner, created_at, *, state='succeeded', spans=(), skill=None):
+def add_run(engine, owner, created_at, *, state='succeeded', spans=(), skill=None, error=None):
     with Session(engine) as db, db.begin():
         session = QASession(id=uuid4(), principal_id=owner, title='t')
         db.add(session)
@@ -64,7 +64,7 @@ def add_run(engine, owner, created_at, *, state='succeeded', spans=(), skill=Non
         if skill:
             context.update(skill={'entry_id': str(uuid4()), 'name': skill}, skill_task={'id': str(uuid4())})
         run = Message(id=uuid4(), session_id=session.id, request_id=user.request_id, role='assistant',
-            user_message_id=user.id, content=SECRET_ANSWER, run_state=state, execution_context=context,
+            user_message_id=user.id, content=SECRET_ANSWER, run_state=state, execution_context=context, error=error or {},
             created_at=created_at + timedelta(seconds=1), updated_at=created_at + timedelta(seconds=4))
         db.add(run)
         db.flush()
@@ -203,3 +203,22 @@ def test_cursor_paging_and_filters(env):
     assert detail['duration_ms'] is None
     assert client.get('/api/v1/telemetry/runs', params={'limit': 101}).status_code == 422
     assert client.get('/api/v1/telemetry/runs', params={'cursor': 'bad'}).json()['code'] == 'invalid_cursor'
+
+
+def test_runs_carry_the_stored_failure_reason(env):
+    client, engine, admin_id, _, _ = env
+    base = datetime(2026, 12, 9, 2, 0, tzinfo=UTC)
+    failed = add_run(engine, admin_id, base, state='failed',
+        error={'code': 'plan_invalid', 'message': '本轮任务规划未完成，请重试。'})
+    cancelled = add_run(engine, admin_id, base + timedelta(minutes=1), state='cancelled',
+        error={'code': 'user_cancelled', 'message': '回答已停止，已保存内容保留；可手动重试。'})
+    ok = add_run(engine, admin_id, base + timedelta(minutes=2))
+    no_code = add_run(engine, admin_id, base + timedelta(minutes=3), state='failed', error={'message': SECRET_ANSWER})
+    interrupted = add_run(engine, admin_id, base + timedelta(minutes=4), state='interrupted',
+        error={'code': 'execution_lost', 'message': '执行已中断。'})
+    response = client.get('/api/v1/telemetry/runs', params={'from': '2026-12-09', 'to': '2026-12-09'})
+    items = {item['id']: (item['error_code'], item['error_message']) for item in response.json()['items']}
+    assert items == {str(failed): ('plan_invalid', '本轮任务规划未完成，请重试。'),
+        str(cancelled): ('user_cancelled', '回答已停止，已保存内容保留；可手动重试。'),
+        str(interrupted): ('execution_lost', '执行已中断。'), str(ok): (None, None), str(no_code): (None, None)}
+    no_content(response)
