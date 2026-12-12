@@ -37,6 +37,8 @@ test('numbers, durations and cost', () => {
   assert.equal(formatDuration(125_000), '2 分 5 秒')
   assert.equal(formatDuration(null), '—')
   assert.equal(formatCost(1_234_000, 'CNY'), '¥1.23')
+  assert.equal(formatCost(4800, 'CNY'), '¥0.0048')
+  assert.equal(formatCost(0, 'CNY'), '¥0.00')
   assert.equal(formatCost(null, null), '—')
   assert.equal(percent(800, 1000), 80)
   assert.equal(percent(800, null), null)

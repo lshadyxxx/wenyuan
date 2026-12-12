@@ -58,7 +58,9 @@ export function formatDuration(ms: number | null | undefined) {
 
 export function formatCost(micro: number | null | undefined, currency: string | null | undefined) {
   if (micro === null || micro === undefined) return '—'
-  return `${currency === 'CNY' || !currency ? '¥' : `${currency} `}${(micro / 1e6).toFixed(2)}`
+  // Single runs usually cost well under one yuan; two decimals would read as ¥0.00.
+  const value = micro / 1e6
+  return `${currency === 'CNY' || !currency ? '¥' : `${currency} `}${value.toFixed(value > 0 && value < 1 ? 4 : 2)}`
 }
 
 export function beijingDate(value: Date) { return dateParts.format(value) }
