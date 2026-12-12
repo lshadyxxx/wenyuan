@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import AppIcon from './AppIcon.vue'
-import { ref } from 'vue'
+import { ref, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { identity, isAdmin, logout } from '../../api/auth'
+import { unreadAlerts } from '../../api/telemetry'
 
 /**
  * One rendered copy of the workspace navigation (brand, workspace, new chat,
@@ -20,12 +21,17 @@ async function exit() {
   try { await logout(); await router.replace('/login') }
   catch (cause) { exitError.value = cause instanceof Error ? cause.message : '退出失败，请重试。' }
 }
-const navigation = [
+type NavItem = { id: string; icon: string; text: string; to?: string; admin?: boolean; liveOnly?: boolean
+  badge?: { count: Ref<number>; label: string } }
+const navigation: NavItem[] = [
   { id: 'knowledge', icon: 'book', text: '知识库' },
   { id: 'memory', icon: 'spark', text: '个人记忆', to: '/memory' },
-  { id: 'capabilities', icon: 'box', text: '能力中心', to: '/capabilities', admin: true },
+  { id: 'capabilities', icon: 'box', text: '能力中心', to: '/capabilities', admin: true,
+    badge: { count: unreadAlerts, label: '条未处理的用量提示' } },
   { id: 'accounts', icon: 'accounts', text: '账号管理', to: '/accounts', admin: true, liveOnly: true },
 ]
+const badgeCount = (item: NavItem) => props.live && item.badge ? item.badge.count.value : 0
+const navLabel = (item: NavItem) => badgeCount(item) ? `${item.text}，${badgeCount(item)} ${item.badge!.label}` : item.text
 const active = (id: string) => props.activeId === id || props.page === id || (props.page === 'review' && id === 'knowledge')
 </script>
 
@@ -38,9 +44,9 @@ const active = (id: string) => props.activeId === id || props.page === id || (pr
     <button class="new-chat" aria-label="发起新对话" title="发起新对话" @click="$emit('navigate', 'new-chat')"><AppIcon name="plus" /><span class="new-chat-label">发起新对话</span><span class="new-chat-arrow" aria-hidden="true">↗</span></button>
     <nav class="main-nav" aria-label="主导航">
       <template v-for="item in navigation" :key="item.id"><button v-if="(!item.admin || isAdmin) && (!item.liveOnly || live)"
-        :class="{ active: active(item.id) }" :aria-label="item.text" :title="item.text"
+        :class="{ active: active(item.id) }" :aria-label="navLabel(item)" :title="navLabel(item)"
         :aria-current="active(item.id) ? 'page' : undefined" @click="item.to ? router.push(item.to) : $emit('navigate', item.id)">
-        <AppIcon :name="item.icon" />{{ item.text }}
+        <AppIcon :name="item.icon" />{{ item.text }}<span v-if="badgeCount(item)" class="nav-badge-dot" aria-hidden="true" />
       </button></template>
     </nav>
     <div class="sidebar-history"><slot name="history" /></div>
@@ -53,6 +59,8 @@ const active = (id: string) => props.activeId === id || props.page === id || (pr
 </template>
 
 <style scoped>
+.nav-badge-dot { width: 8px; height: 8px; margin-inline-start: auto; border-radius: 50%; background: #c73b2f; box-shadow: 0 0 0 3px #f5f7f5; flex-shrink: 0; }
+.main-nav button:has(.nav-badge-dot) { position: relative; }
 .sidebar-footer .profile { padding: 16px 8px 0; gap: 10px; }
 .profile-avatar, .online-dot { flex-shrink: 0; }
 .profile-identity { min-width: 0; line-height: 1.5; }
@@ -62,6 +70,8 @@ const active = (id: string) => props.activeId === id || props.page === id || (pr
 .account-profile-actions :is(a, button):focus-visible { outline: 2px solid #176b4a; outline-offset: 3px; border-radius: 3px; }
 .sidebar-footer > [role="alert"] { padding: 8px; font-size: 12px; line-height: 1.6; color: #a33d2d; }
 @media (max-width: 640px) {
+  .main-nav .nav-badge-dot { position: absolute; top: 6px; right: 6px; margin: 0; }
+  .navigation-drawer-body .main-nav .nav-badge-dot { position: static; margin-inline-start: auto; }
   .sidebar-footer .account-profile-actions { padding: 8px 0 0; }
   .navigation-drawer-body .sidebar-content { height: 100%; min-height: 0; }
   .navigation-drawer-body :is(.brand, .workspace-badge, .new-chat, .main-nav, .sidebar-footer) { flex-shrink: 0; }

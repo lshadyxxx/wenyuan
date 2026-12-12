@@ -17,6 +17,8 @@ import './styles/services-capabilities.css'
 import './styles/telemetry.css'
 import { router } from './router'
 import { watchIdentity } from './api/auth'
+import { watchAlerts } from './api/telemetry'
 
 createApp(RouterView).use(createPinia()).use(router).component('t-button', Button).component('t-dialog', Dialog).component('t-switch', Switch).mount('#app')
 watchIdentity()
+watchAlerts()

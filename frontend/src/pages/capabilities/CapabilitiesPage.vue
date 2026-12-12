@@ -5,6 +5,8 @@ import McpServiceDirectory from './McpServiceDirectory.vue'
 import { nextTick, onBeforeUnmount, onMounted, ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import TraceRuns from '../../components/telemetry/TraceRuns.vue'
+import UsageQuota from '../../components/telemetry/UsageQuota.vue'
+import { unreadAlerts } from '../../api/telemetry'
 import { DEFAULT_FILTER, periodRange, type TraceFilter } from '../../utils/telemetry'
 import WorkspaceShell from '../../components/shared/WorkspaceShell.vue'
 import ModalSurface from '../../components/shared/ModalSurface.vue'
@@ -15,9 +17,9 @@ const router = useRouter()
 const route = useRoute()
 
 // Tabs: the existing capability list, run traces and usage quota; ?tab= keeps the choice.
-type CenterTab = 'capabilities' | 'trace'
-const TABS: CenterTab[] = ['capabilities', 'trace']
-const TAB_LABELS: Record<CenterTab, string> = { capabilities: '能力', trace: '链路追踪' }
+type CenterTab = 'capabilities' | 'trace' | 'quota'
+const TABS: CenterTab[] = ['capabilities', 'trace', 'quota']
+const TAB_LABELS: Record<CenterTab, string> = { capabilities: '能力', trace: '链路追踪', quota: '用量额度' }
 const parseTab = (value: unknown): CenterTab => TABS.includes(value as CenterTab) ? value as CenterTab : 'capabilities'
 const tab = ref<CenterTab>(parseTab(route.query.tab))
 const tabButtons = ref<Partial<Record<CenterTab, HTMLButtonElement>>>({})
@@ -278,7 +280,7 @@ onBeforeUnmount(() => {
         <div class="sc-page-head-copy">
           <p class="sc-eyebrow">CAPABILITY CENTER</p>
           <h1 ref="heading" tabindex="-1">能力中心</h1>
-          <p class="sc-lead">管理 Skill、MCP 与内置工具，维护账号授权与默认知识库；查看每次运行的模型和工具调用。</p>
+          <p class="sc-lead">管理 Skill、MCP 与内置工具，维护账号授权与默认知识库；查看每次运行的模型和工具调用，设置用量额度。</p>
         </div>
         <t-button v-if="tab === 'capabilities'" ref="scanButton" class="sc-action sc-primary" :loading="busy === 'scan'" :disabled="loading || !!busy" @click="scan">
           <template #icon><AppIcon name="refresh" :size="16" /></template>{{ busy === 'scan' ? '扫描中…' : '重新扫描来源' }}
@@ -288,11 +290,16 @@ onBeforeUnmount(() => {
       <div class="tm-tabs" role="tablist" aria-label="能力中心分区">
         <button v-for="name in TABS" :id="`cap-tab-${name}`" :key="name" :ref="element => { if (element) tabButtons[name] = element as HTMLButtonElement }"
           type="button" role="tab" :aria-selected="tab === name" :aria-controls="`cap-panel-${name}`" :tabindex="tab === name ? 0 : -1"
-          @click="changeTab(name)" @keydown="onTabKeydown($event, name)">{{ TAB_LABELS[name] }}</button>
+          @click="changeTab(name)" @keydown="onTabKeydown($event, name)">{{ TAB_LABELS[name] }}<template v-if="name === 'quota' && unreadAlerts"><span
+            class="tm-badge" aria-hidden="true">{{ unreadAlerts }}</span><span class="tm-hidden">，{{ unreadAlerts }} 条未处理</span></template></button>
       </div>
 
       <div v-if="tab === 'trace'" id="cap-panel-trace" role="tabpanel" aria-labelledby="cap-tab-trace">
         <TraceRuns v-model:filter="traceFilter" />
+      </div>
+
+      <div v-if="tab === 'quota'" id="cap-panel-quota" role="tabpanel" aria-labelledby="cap-tab-quota">
+        <UsageQuota @view-runs="viewRuns" />
       </div>
 
       <div v-show="tab === 'capabilities'" id="cap-panel-capabilities" role="tabpanel" aria-labelledby="cap-tab-capabilities">
