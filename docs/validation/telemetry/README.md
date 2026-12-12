@@ -251,3 +251,32 @@ tests/unit/test_memory_transport_contract.py::test_sync_partial_write_timeout_ha
 | `tests/api/chat_context`、`tests/qa_routing`、`tests/integration` | d96eb3a | 5 failed, 505 passed, 379 skipped；5 个失败都在基线中，`test_token_budget` 的断言与基线相同 |
 
 修复只改动后端的执行器和 telemetry 上下文，没有在 d96eb3a 上重跑全量回归。
+
+## 第二期基线
+
+- 版本：`a391684`，包含回答标签修复 `d96eb3a`、补齐 Office 测试样本的 `f518004` 和文档对齐 `a391684`。这一轮也补上了 `d96eb3a` 之后的全量回归。
+- 日期：2026-12-12，环境与任务 0 相同，未设置 `WENYUAN_TEST_POSTGRES`。
+- 命令：与任务 0 相同，但把测试树按目录分成 6 组并行运行，每组一个 pytest 进程：`tests/unit`（不含 `chat_upload35`）、`tests/unit/chat_upload35` 与 `tests/api/chat_upload35`、`tests/api`（不含 `chat_upload35`）、`tests/integration`、`tests/skill_runtime`、`tests/qa_routing` 与 `tests/telemetry` 与 `tests/agent_runtime` 与 `tests/fixtures`。最慢的一组用时 1:01:04。
+
+| 项目 | 结果 |
+| --- | --- |
+| 后端（6 组合计） | 12 failed, 3160 passed, 439 skipped, 2 xfailed, 58 subtests passed |
+
+12 个失败与任务 0 名单中除 `chat_upload35` 以外的 12 条逐条相同。任务 0 中因缺少样本文件失败的 114 条，在 `f518004` 补齐样本后全部通过。用例总数比任务 7 的全量回归多 1 条，来自 `d96eb3a` 新增的测试。
+
+第二期各任务的全量回归失败数不得超过 12，且不得出现下列以外的失败用例：
+
+```text
+tests/api/chat_context/test_token_budget.py::test_answer_exact_count_overflow_does_not_send_a_stream_request
+tests/qa_routing/test_catalog.py::test_audit_detects_tampering_with_raw_http
+tests/qa_routing/test_catalog.py::test_catalog_covers_all_ids_and_pins_provenance
+tests/qa_routing/test_catalog.py::test_retained_postgres_baseline_has_consistent_raw_evidence
+tests/qa_routing/test_review_integration.py::test_mixed_plan_keeps_independent_plain_result_without_generating_evidence_claim
+tests/unit/chat_context/test_prompt_locations.py::test_structural_metadata_participates_in_evidence_budget
+tests/unit/test_architecture.py::test_business_and_processing_do_not_depend_on_entry_points
+tests/unit/test_architecture.py::test_business_code_does_not_import_http_routes
+tests/unit/test_architecture.py::test_http_routers_delegate_database_operations
+tests/unit/test_architecture.py::test_tests_never_import_other_test_implementations
+tests/unit/test_memory_extraction_contracts.py::test_contract_is_strict_and_bounds_quotes
+tests/unit/test_memory_transport_contract.py::test_sync_partial_write_timeout_has_no_completion_or_retry
+```
