@@ -47,7 +47,12 @@ export function messageContext(message: ChatMessage): TurnContext | null {
   return { selected_knowledge_base_ids: [], selected_attachment_ids: [], retrieved: [], included: [], skipped: [], prompt_messages: [], cited_ref_nos: [], coverage: {}, frozen_at: null, ...value } as unknown as TurnContext
 }
 export const getRunContext = (id: string) => request<TurnContext>(`/api/v1/runs/${encodeURIComponent(id)}/context`)
-export const listSessions = (cursor?: string) => request<ApiSchemas['SessionPage']>(`/api/v1/sessions?limit=30${cursor ? '&cursor=' + encodeURIComponent(cursor) : ''}`)
+export function listSessions(cursor?: string, options: { limit?: number; title?: string; signal?: AbortSignal } = {}) {
+  const params = new URLSearchParams({ limit: String(options.limit ?? 30) })
+  if (cursor) params.set('cursor', cursor)
+  if (options.title) params.set('title', options.title)
+  return request<ApiSchemas['SessionPage']>(`/api/v1/sessions?${params}`, { signal: options.signal })
+}
 export const createSession = () => request<ChatSession>('/api/v1/sessions', { method: 'POST', body: '{}' })
 export const getSession = (id: string) => request<ChatSession>(`/api/v1/sessions/${id}`)
 export const getRun = (id: string) => request<ChatMessage>(`/api/v1/runs/${id}`)

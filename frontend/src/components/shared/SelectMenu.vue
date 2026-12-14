@@ -104,13 +104,15 @@ watch(() => props.options, () => {
       <span>{{ options[selected]?.label }}</span><AppIcon name="down" :size="16" />
     </button>
     <Teleport to="body">
-      <div v-show="expanded" :id="`${id}-list`" ref="list" role="listbox" :aria-labelledby="`${id}-label`"
+      <Transition name="wb-menu">
+      <div v-show="expanded" :inert="!expanded" :id="`${id}-list`" ref="list" role="listbox" :aria-labelledby="`${id}-label`"
         class="select-menu-list" :style="placement" @mousedown.prevent>
         <div v-for="(option, index) in options" :id="`${id}-${index}`" :key="option.value" role="option"
           :aria-selected="index === selected" :class="{ active: index === active }" @click="choose(index)">
           <span>{{ option.label }}</span><AppIcon v-if="index === selected" name="check" :size="16" />
         </div>
       </div>
+      </Transition>
     </Teleport>
   </div>
 </template>

@@ -118,6 +118,25 @@ def test_bootstrap_forced_password_csrf_and_30_day_login(env):
     assert client.get('/api/v1/auth/me').status_code == 401
 
 
+def test_history_title_search_is_private_literal_and_paginated(env):
+    client = env[0]
+    signin(client, change=PASSWORD)
+    member = create(client, 'history_member')
+    endpoint = '/api/v1/sessions'
+    client.post(endpoint, json={'title': 'SKU 10%_报价 管理员'})
+    signin(client, 'history_member', member['temporary_password'], 'history-member-password')
+    for title in ['SKU 10%_报价 一', 'SKU 10%_报价 二', 'SKU 100 报价']:
+        assert client.post(endpoint, json={'title': title}).status_code == 201
+    params = {'title': '  sku 10%_报价 ', 'limit': 1}
+    first = client.get(endpoint, params=params).json()
+    assert len(first['items']) == 1 and first['next_cursor']
+    second = client.get(endpoint, params={**params, 'cursor': first['next_cursor']}).json()
+    assert second['next_cursor'] is None
+    assert {row['title'] for row in first['items'] + second['items']} == {'SKU 10%_报价 一', 'SKU 10%_报价 二'}
+    assert client.get(endpoint, params={'title': '管理员'}).json()['items'] == []
+    assert client.get(endpoint, params={'title': ' '}).json() == client.get(endpoint).json()
+
+
 def test_shared_read_only_knowledge_private_chats_and_attachments(env):
     client, app, engine, settings, old_id = env
     signin(client, change=PASSWORD)

@@ -31,6 +31,10 @@ import {
   type EvidenceOrigin, type EvidenceSelection, type ReturnTargetEntry,
 } from '../../components/chat/evidenceSelection'
 import ChatComposer from '../../components/chat/ChatComposer.vue'
+import ChatStarters from '../../components/chat/ChatStarters.vue'
+import WorkspaceTopbar from '../../components/shared/WorkspaceTopbar.vue'
+import { isAdmin } from '../../api/auth'
+import { useServiceReadiness } from '../../composables/useServiceReadiness'
 import RelatedQuestions from '../../components/chat/RelatedQuestions.vue'
 import { relatedQuestions, offerQuestion, continuationKey, taskResults, taskAnswerText, taskAnswerNotes, clarificationQuestion, skillSuggestions, type RelatedQuestion, type Continuation, type SkillSuggestion } from '../../components/chat/relatedQuestions'
 import AttachmentTray from '../../components/chat/AttachmentTray.vue'
@@ -327,6 +331,18 @@ async function retryAnswer(item: ChatMessage) {
 }
 const uploads = useChatUploadAttachments(() => session.value?.id)
 const { drafts, notice: attachmentNotice, now: attachmentNow } = uploads
+const welcome = computed(() => !items.value.length && !loading.value && !activeSkillTask.value && (!route.params.id || !!session.value))
+const { status, refreshStatus } = useServiceReadiness()
+watch(welcome, visible => { if (visible && isAdmin.value) void refreshStatus() }, { immediate: true })
+const hour = new Date().getHours()
+const greeting = hour < 6 || hour >= 18 ? '晚上好' : hour < 12 ? '早上好' : hour < 14 ? '中午好' : '下午好'
+function startQuestion(text: string, skill: string) {
+  if (sending.value || loading.value || !welcome.value) return
+  if (skill && (drafts.value.length || !skills.value.some(item => item.id === skill && item.executable))) return
+  if (skill && skill !== skillId.value) changeSkill(skill)
+  question.value = text
+  void nextTick(() => composer.value?.focus())
+}
 const canSend = computed(() => !!question.value.trim() && !missingKbIds.value.length && !uploads.blocked.value && (!skillId.value || !!selectedSkill.value?.executable && !drafts.value.length) && !active.value && !sending.value && !loading.value)
 function messageAttachments(item: ChatMessage): DraftAttachment[] {
   return (item.attachments || []).map((value, index) => {
@@ -1227,14 +1243,25 @@ onBeforeUnmount(() => { epoch++; historyEpoch++; disconnect(); resetEvidenceStat
     @navigate="navigateTo" @nav-toggle="toggleNavigation">
     <template #history><ChatHistory :sessions="sessions" :active-id="session?.id" :more="!!sessionCursor" :busy="historyBusy" :error="historyError" @open="openSession" @load-more="refreshSessions(true)" @refresh="refreshSessions()"/></template>
     <div class="chat-content">
-    <div class="chat-layout reading-ui1"><main class="chat-page live-chat"><section class="chat-workspace" :class="{ 'chat-upload-empty': !items.length }">
+    <WorkspaceTopbar v-if="welcome && isWide" class="start-topbar" crumb="新对话" home-to="/chat" :status="status" />
+    <div class="chat-layout reading-ui1"><main class="chat-page live-chat"><section class="chat-workspace" :class="{ 'chat-upload-empty': !items.length, 'chat-start': welcome }">
       <h2 id="chat-title" class="visually-hidden" tabindex="-1">{{ title }}</h2>
       <button v-if="selection && (isWide ? !evidenceVisible : overlay !== 'evidence')" type="button" class="text-button evidence-reopen" @click="reopenEvidence">查看证据 {{ formatRefNo(selection.refNo) }}</button>
       <div v-if="missingKbIds.length" role="alert" class="live-chat-notice error">当前范围含不可用知识库，请重新选择；历史引用保持原样。</div>
       <div v-if="error" role="alert" class="live-chat-notice error">{{ error }}</div><div v-if="connection" role="status" class="live-chat-notice">{{ connection }} <button v-if="recoveryRun" class="text-button" aria-label="恢复连接" @click="recoverSubscription(recoveryRun)">恢复连接</button></div>
       <div ref="body" class="chat-messages" :aria-busy="loading" @scroll.passive="onMessagesScroll"><p class="visually-hidden" aria-live="polite">{{ evidenceAnnouncement }}</p><p v-if="loading">正在读取对话…</p>
         <button v-if="messageCursor" class="older-messages text-button" :disabled="olderBusy" @click="loadOlder">{{ olderBusy ? '正在读取…' : '加载较早消息' }}</button>
-        <div v-else-if="!items.length" class="chat-welcome"><span class="welcome-mark"><AppIcon name="spark" :size="34"/></span><h1>你想了解什么？</h1><p>直接聊聊，也可以添加文件、选择知识库。</p><p class="welcome-note">本轮资料由你选择，发送时固定。</p></div>
+        <div v-else-if="welcome" class="start-heading">
+          <h1><AppIcon name="spark" :size="34" />{{ greeting }}，今天想了解什么？</h1>
+          <p>直接聊聊，或结合知识库和文件提问。</p>
+          <svg class="start-wave" viewBox="0 0 360 100" fill="none" aria-hidden="true">
+            <path v-for="line in 13" :key="line" class="wave-line" :style="{ '--line': line }"
+              :d="`M0 ${44 + line * 2} C75 ${100 - line * 3}, 95 ${10 + line * 6}, 170 ${50 + line * 2} S270 ${-49 + line * 7}, 360 ${38 + line * 3}`" />
+            <path class="wave-glint" pathLength="100" d="M0 50 C75 91 95 28 170 56 S270 -28 360 47" />
+            <path class="wave-star" d="M263 11q1.5 13 13 14-11.5 1-13 14-1.5-13-13-14 11.5-1 13-14Z" />
+            <path class="wave-star small" d="M127 33q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Z" />
+          </svg>
+        </div>
         <article v-for="item in visibleItems" :key="item.id" class="chat-turn" :class="`chat-turn-${item.role}`">
           <div v-if="item.role === 'user'" class="user-message"><span>{{ item.content }}</span><div v-if="item.attachments?.length" class="chat-upload-history"><p>本轮文件 · 当前可用状态不代表本轮已采用</p><AttachmentTray :items="messageAttachments(item)" :now="attachmentNow" history :disabled="sending" @reuse="uploads.reuse"/></div></div>
           <div v-else class="assistant-message"><span class="assistant-avatar"><AppIcon name="spark" :size="20"/></span><div :id="answerContainerId(item.id)" :ref="containerEntry(item.id)" class="answer-content" tabindex="-1"><div class="answer-meta"><strong>问源</strong><span class="status-pill" :class="skillIncomplete(item) || needsUserInput(item) || item.run_state === 'failed' ? 'amber' : item.run_state === 'succeeded' ? 'good' : 'blue'">{{ needsUserInput(item) ? '等待补充或确认' : skillIncomplete(item) ? '本次未完成' : labels[item.run_state || ''] || item.run_state }}</span></div><div v-if="item.attempt_no > 1" class="run-stage">第 {{ item.attempt_no }} 次尝试</div>
@@ -1313,13 +1340,15 @@ onBeforeUnmount(() => { epoch++; historyEpoch++; disconnect(); resetEvidenceStat
       </div>
       <div v-if="offered" class="live-chat-notice" role="status">当前草稿已保留。是否改用相关问题？<button type="button" class="text-button" @click="chooseRelated(offered.runId, offered.item, true)">替换为此问题</button><button type="button" class="text-button" @click="offered = null">保留草稿</button></div>
       <div v-if="continuation" class="live-chat-notice" role="status">{{ 'clarification_of' in continuation ? '本次发送将补充所选任务条件；主题改变时请取消关联。' : '相关问题草稿；可以编辑、换库，发送时重新核验资料。' }}<button type="button" class="text-button" @click="continuation = null">取消关联，作为新问题</button></div>
-      <ChatComposer ref="composer" v-model="question" v-model:kb-ids="kbIds" :knowledge-bases="kbs" :attachments="drafts" :now="attachmentNow" :can-send="canSend" :busy="sending || loading" :active="active" :stopping="!!actionBusy" :notice="attachmentNotice || (uploads.blocked.value ? '请重试或移除不可用附件后发送；解析中的附件可直接提交。' : '')"
+      <ChatComposer ref="composer" :welcome="welcome" v-model="question" v-model:kb-ids="kbIds" :knowledge-bases="kbs" :attachments="drafts" :now="attachmentNow" :can-send="canSend" :busy="sending || loading" :active="active" :stopping="!!actionBusy" :notice="attachmentNotice || (uploads.blocked.value ? '请重试或移除不可用附件后发送；解析中的附件可直接提交。' : '')"
         :skill-id="skillId" :skills="skills" :skills-loading="skillCatalogLoading" :skills-error="skillCatalogError" @update:skill-id="changeSkill" @refresh-skills="refreshSkillCatalog"
         @files="uploads.add" @remove="uploads.remove" @retry="uploads.retry" @send="send" @stop="items.find(isActive) && stopAnswer(items.find(isActive)!)">
         <template #notice>
           <p v-if="skillId && selectedSkill?.executable && drafts.length" class="chat-upload-notice" role="status">请移除附件后发送技能任务。</p>
         </template>
       </ChatComposer>
+      <ChatStarters v-if="welcome" :skills="skills" :skill-id="skillId" :unavailable="!!skillCatalogError" :loading="skillCatalogLoading"
+        :has-files="!!drafts.length" :has-knowledge="!!kbIds.length" :draft="question" :busy="sending" @choose="startQuestion" />
     </section></main>
     <CitationEvidenceRail ref="evidenceRail" v-if="isWide && evidenceVisible && selectedEvidence && selectedMessage" :owner="railOwner" :message="selectedMessage" :evidence="selectedEvidence"
       :references="selectedReferences" :cited-references="selectedCitedReferences" :selected-ref-no="selection?.refNo ?? undefined"
@@ -1466,8 +1495,6 @@ onBeforeUnmount(() => { epoch++; historyEpoch++; disconnect(); resetEvidenceStat
 .reading-ui1 .assistant-avatar { flex-shrink: 0; margin-top: 2px; }
 .reading-ui1 .answer-content { flex: 1; min-width: 0; }
 .reading-ui1 .answer-meta { margin-bottom: 8px; }
-.reading-ui1 .chat-welcome > p { color: #536159; font-size: 14px; line-height: 1.7; }
-.reading-ui1 .chat-welcome > .welcome-note { color: #536159; font-size: 12px; margin-top: 0; }
 .reading-ui1 :deep(.chat-upload-composer) { padding: 8px max(24px, calc((100% - 1120px) / 2)) 12px; }
 .reading-ui1 :deep(.composer) { padding: 14px 16px 12px; border-color: #cbded2; box-shadow: none; }
 .reading-ui1 :deep(.composer:focus-within) { border-color: #176b4a; }
@@ -1489,5 +1516,77 @@ onBeforeUnmount(() => { epoch++; historyEpoch++; disconnect(); resetEvidenceStat
   .reading-ui1 .user-message > span { max-width: 92%; font-size: 14px; }
   .reading-ui1 :deep(.chat-upload-composer) { padding: 8px 12px 12px; }
   .reading-ui1 :deep(.composer) { padding: 12px; }
+}
+.chat-content .start-topbar { min-height:64px; height:64px; padding:0 40px; background:#fffdf7; border-bottom:1px solid #d8ded8; }
+.start-topbar :deep(.breadcrumbs) { font-size:13px; color:#536159; }
+.live-chat .chat-workspace.chat-start {
+  --start-width: min(900px, 100% - 80px);
+  overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:#b6ccbe transparent;
+  background:#f7f8f3; padding:clamp(32px, 7vh, 100px) 0 clamp(42px, 12vh, 172px);
+}
+.reading-ui1 .chat-start .chat-messages { flex:none; width:var(--start-width); margin: auto auto 0; padding:0 0 26px; }
+.start-heading { position:relative; }
+.start-heading h1 { display:flex; align-items:center; gap:13px; margin:0; color:#18392b; font-size:clamp(28px,2.25vw,38px); line-height:1.4; font-weight:600; letter-spacing:-.025em; }
+.start-heading h1 svg { color:#148258; fill:#d9efe2; flex:none; }
+.start-wave { position:absolute; right:0; bottom:-10px; width:40%; pointer-events:none; mask-image:linear-gradient(to right,transparent,#000 30%,#000 80%,transparent); }
+.start-wave path { stroke:#368b64; stroke-opacity:.32; stroke-width:.9; }
+.start-wave .wave-glint { stroke:#16915f; stroke-width:1.6; stroke-linecap:round; stroke-dasharray:15 110; stroke-dashoffset:16; stroke-opacity:.8; }
+.start-wave .wave-star { fill:#2a9167; stroke:none; }
+.start-wave .small { fill:#70ac89; }
+@media (max-width:840px) { .start-wave { display:none; } }
+.start-heading p { margin:10px 0 0; color:#53685d; font-size:15px; line-height:1.7; }
+.reading-ui1 .chat-start :deep(.chat-upload-composer) { width:var(--start-width); margin:0 auto; padding:0; background:transparent; }
+.reading-ui1 .chat-start:not(:has(.chat-starters)) :deep(.chat-upload-composer) { margin-bottom:auto; }
+.reading-ui1 .chat-start :deep(.composer) { padding:20px 20px 16px; border-radius:16px; background:white; border-color:#c2d4c8; box-shadow:0 6px 20px #244a3510; }
+.reading-ui1 .chat-start :deep(.composer:focus-within) { border-color:#378463; box-shadow:0 7px 22px #17472b16; }
+.reading-ui1 .chat-start :deep(.composer textarea) { min-height:78px; font-size:16px; }
+.reading-ui1 .chat-start :deep(.composer textarea::placeholder) { color:#63766b; }
+.reading-ui1 .chat-start :deep(.send-button) { width:40px; height:40px; border-radius:11px; }
+.reading-ui1 .chat-start :deep(.send-button:enabled:hover) { background:#0f563a; }
+.reading-ui1 .chat-start :deep(.chat-upload-tools) { align-items:flex-end; }
+.reading-ui1 .chat-start :deep(.chat-upload-controls) { flex-direction:column-reverse; align-items:flex-start; }
+.reading-ui1 .chat-start :deep(.composer-tags) { flex:auto; max-width:100%; }
+.chat-start .live-chat-notice { width:var(--start-width); margin:0 auto 12px; flex:none; border-radius:8px; }
+@media (max-width:640px) {
+  .live-chat .chat-workspace.chat-start { --start-width:calc(100% - 32px); padding:28px 0 36px; }
+  .reading-ui1 .chat-start .chat-messages { padding-bottom:20px; }
+  .start-heading h1 { font-size:clamp(20px, 6vw, 26px); gap:7px; }
+  .start-heading svg { width:25px; height:25px; }
+  .start-heading p { font-size:13px; margin-top:8px; }
+  .reading-ui1 .chat-start :deep(.composer) { padding:14px 12px 12px; }
+  .reading-ui1 .chat-start :deep(.composer textarea) { min-height:72px; }
+  .reading-ui1 .chat-start :deep(.chat-upload-tools) { gap:4px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .chat-start :deep(.composer) { transition:border-color .16s, box-shadow .16s; }
+  .start-heading h1 svg { animation:start-spark .42s ease-out; }
+  @keyframes start-spark { from { transform:rotate(-18deg) scale(.8); opacity:.55; } }
+  .start-wave .wave-line {
+    transform-origin:50% 56%;
+    animation:wave-arrival 2400ms cubic-bezier(.36,0,.22,1) calc(var(--line) * 45ms) both;
+  }
+  @keyframes wave-arrival {
+    from { transform:translate(-12px, 6px) scaleY(.48); opacity:.45; }
+    42% { transform:translate(5px, -3px) scaleY(1.22); opacity:1; }
+    72% { transform:translate(-2px, 1px) scaleY(.94); }
+    to { transform:none; }
+  }
+  .start-wave .wave-star { transform-box:fill-box; transform-origin:center; animation:wave-twinkle 940ms ease-out 640ms; }
+  .start-wave .wave-star.small { animation-delay:310ms; }
+  @keyframes wave-twinkle {
+    25% { transform:scale(.7) rotate(-12deg); opacity:.65; }
+    55% { transform:scale(1.16) rotate(6deg); }
+  }
+  .chat-start:has(textarea:focus) .wave-glint { animation:wave-trace 1150ms cubic-bezier(.2,.55,.4,1); }
+  @keyframes wave-trace { to { stroke-dashoffset:-101; } }
+  .chat-start :deep(.send-button) { transition:background-color .16s, color .16s, transform .12s; }
+  .chat-start :deep(.send-button:enabled:active) { transform:scale(.93); }
+  .chat-start :deep(.send-button:enabled svg) { animation:send-ready 220ms ease-out; }
+  @keyframes send-ready { from { transform:translate(-3px, 2px) scale(.84); } }
+  .chat-start :deep(.composer-tag) { animation:select-source 170ms ease-out; transform-origin:left center; }
+  @keyframes select-source { from { opacity:.55; transform:translateY(3px) scale(.97); } }
+}
+@media (prefers-reduced-motion:reduce) {
+  .chat-start :deep(*), .chat-start :deep(*::before), .chat-start :deep(*::after) { transition:none !important; animation:none !important; }
 }
 </style>

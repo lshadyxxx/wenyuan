@@ -6,6 +6,15 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class MemoryOverview(BaseModel):
+    total_items: int = Field(ge=0)
+    active_items: int = Field(ge=0)
+    disabled_items: int = Field(ge=0)
+    total_topics: int = Field(ge=0)
+    active_topics: int = Field(ge=0)
+    pending_conflicts: int = Field(ge=0)
+
+
 class MemorySettings(BaseModel):
     enabled: bool
     consent_generation: int

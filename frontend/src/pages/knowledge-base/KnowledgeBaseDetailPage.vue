@@ -198,10 +198,6 @@ onBeforeUnmount(() => {
 
 <template>
   <KnowledgeWorkspaceShell :business-modal-active="businessModalActive" :ui2="true" @navigate="navigate">
-    <template #history>
-      <div class="history-heading">最近对话</div>
-      <button class="history-unavailable" @click="router.push('/chat')">查看已保存的对话</button>
-    </template>
     <WorkspaceTopbar crumb="知识库" home-to="/" :status="status" :detail-name="selected?.name" />
 
     <p v-if="uploadNotice" class="kb-upload-notice" role="status">{{ uploadNotice }}<button type="button" class="kb-text-button" aria-label="关闭上传通知" @click="uploadNotice = ''">关闭</button></p>

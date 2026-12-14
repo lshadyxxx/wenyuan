@@ -9,6 +9,7 @@ from app.api.dependencies import get_session as database
 from app.api.v1.memory.schemas import (
     MemoryConflictResolve,
     MemoryItemToggle,
+    MemoryOverview,
     MemoryRunDetail,
     MemorySettings,
     MemorySettingsPatch,
@@ -58,13 +59,19 @@ async def delete_topic(topic_id: UUID, expected_version: int = Query(ge=1),
     return await service.delete_topic(db, owner(db), topic_id, expected_version)
 
 
+@router.get('/overview', response_model=MemoryOverview)
+async def overview(db: AsyncSession = Depends(database)):
+    return await service.overview(db, owner(db))
+
+
 @router.get('/items')
 async def items(topic_id: UUID | None = None,
+                match_status: Literal['display'] | None = None,
                 status: Literal['active', 'disabled', 'conflict', 'deleted'] | None = None,
                 limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0),
                 db: AsyncSession = Depends(database)):
     return await service.list_items(db, owner(db), topic_id=topic_id, status=status,
-        limit=limit, offset=offset)
+        match_status=match_status, limit=limit, offset=offset)
 
 
 @router.get('/items/{item_id}')

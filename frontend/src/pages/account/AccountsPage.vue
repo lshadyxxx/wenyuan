@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import WorkspaceShell from '../../components/shared/WorkspaceShell.vue'
+import WorkbenchFrame from '../../components/shared/WorkbenchFrame.vue'
 import ModalSurface from '../../components/shared/ModalSurface.vue'
 import AppIcon from '../../components/shared/AppIcon.vue'
 import { createAccount, identity, listAccounts, resetPassword, setAccountEnabled, type Account } from '../../api/auth'
@@ -15,7 +14,6 @@ interface Credential {
   refreshFailed: boolean
 }
 
-const router = useRouter()
 const items = ref<Account[]>([])
 const username = ref('')
 const loading = ref(true)
@@ -242,9 +240,6 @@ async function applyAction() {
   }
 }
 
-function navigate(page: string) {
-  void router.push(page === 'new-chat' ? '/chat' : page === 'models' ? '/services' : page === 'tasks' ? '/tasks' : '/')
-}
 
 onMounted(() => void load())
 onBeforeUnmount(() => {
@@ -260,13 +255,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <WorkspaceShell page="accounts" live ui2 @navigate="navigate">
+  <WorkbenchFrame page="accounts" :business-modal-active="!!(action || credential)">
     <main class="page account-admin">
-      <header class="account-page-head">
+      <header class="account-page-head wb-head">
         <div class="account-page-head-copy">
-          <p class="account-eyebrow">ACCOUNT DIRECTORY</p>
+          <p class="account-eyebrow wb-eyebrow">ACCOUNT DIRECTORY</p>
           <h1 ref="heading" tabindex="-1">账号管理</h1>
-          <p class="account-lead">管理登录账号；每个人的聊天和附件仅本人可见。账号只能由管理员创建，密码由使用者首次登录时自行修改。</p>
+          <p class="account-lead wb-lead">创建和管理普通账号。每个人的聊天和附件仅本人可见。</p>
         </div>
         <button ref="refreshButton" type="button" class="account-refresh" :disabled="loading || refreshing || !!busy" @click="retryLoad">
           <AppIcon name="refresh" :size="16" />{{ refreshing ? '正在刷新…' : '刷新列表' }}
@@ -283,7 +278,7 @@ onBeforeUnmount(() => {
           <div class="account-field">
             <label for="account-username">用户名</label>
             <input id="account-username" v-model="username" required minlength="3" maxlength="64"
-              pattern="[a-zA-Z0-9][a-zA-Z0-9_.-]{2,63}" autocomplete="off" spellcheck="false"
+              pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{2,63}" autocomplete="off" spellcheck="false"
               aria-describedby="username-hint" :disabled="!!busy || loading" />
             <p id="username-hint" class="account-field-hint">3～64 位英文字母、数字、下划线、点或短横线；服务端会转为小写。</p>
           </div>
@@ -303,7 +298,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <p v-if="loading" class="account-loading" role="status">正在读取账号列表…</p>
+        <p v-if="loading" class="account-loading wb-skeleton" role="status">正在读取账号列表…</p>
 
         <div v-else-if="loadError && !items.length" class="account-empty" role="alert">
           <AppIcon name="warning" :size="26" />
@@ -408,5 +403,26 @@ onBeforeUnmount(() => {
         </section>
       </ModalSurface>
     </main>
-  </WorkspaceShell>
+  </WorkbenchFrame>
 </template>
+
+<style scoped>
+.workbench .account-admin { --aa-surface: var(--wb-surface); --aa-line: var(--wb-line); }
+.account-admin .account-create { display: grid; gap: 18px; padding: 18px; }
+.account-admin .account-create-form { margin: 0; }
+.account-admin .account-list-section { padding: 0; border: none; background: transparent; }
+.account-admin .account-table-wrap { background: var(--wb-surface); max-width: 100%; }
+.account-admin .account-table :is(th,td) { overflow-wrap: anywhere; }
+.account-admin .account-section-kicker { display: none; }
+.account-admin .account-refresh { min-height: 44px; }
+@media (min-width: 920px) {
+  .account-admin .account-create { grid-template-columns: minmax(210px, 1fr) minmax(430px, 1.75fr); align-items: center; }
+  .account-admin .account-create-form { flex-wrap: nowrap; }
+  .account-create > .account-error { grid-column: 2; }
+}
+@media (max-width: 640px) {
+  .account-admin .account-create-form { flex-direction: column; align-items: stretch; }
+  .account-create-form .account-field { flex: auto; }
+  .account-admin .account-create-form .account-primary { margin: 0; }
+}
+</style>

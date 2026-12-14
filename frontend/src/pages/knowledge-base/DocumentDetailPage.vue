@@ -205,7 +205,6 @@ onBeforeUnmount(() => { document.removeEventListener('pointerdown', closeMoreOut
 </script>
 <template>
   <WorkspaceShell page="knowledge" live ui2 @navigate="navigate">
-    <template #history><div class="history-heading">最近对话</div><button class="history-unavailable" @click="router.push('/chat')">查看已保存的对话</button></template>
     <WorkspaceTopbar crumb="知识库" home-to="/" :status="status" :detail-name="kb?.name || '当前知识库'" :detail-to="kbPath" current-name="文档详情" />
     <main ref="pageRoot" class="page document-detail-page">
       <router-link class="back-link" :to="kbPath">返回当前知识库</router-link>

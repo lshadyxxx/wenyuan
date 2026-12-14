@@ -49,6 +49,10 @@ export async function installChat35ComposerFixture() {
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
     calls.push({ path, method, body })
     if (path === '/api/v1/knowledge-bases') return json(kbs)
+    if (path === '/api/v1/skills') return json({ items: [
+      { id: 'demo-profit', name: 'new-product-profit', display_name: '新品利润核算', executable: true },
+      { id: 'demo-compare', name: 'supplier-quote-compare', display_name: '询报价比价', executable: false },
+    ] })
     if (path.startsWith('/api/v1/sessions?')) return json({ items: createCount ? [session] : [], next_cursor: null })
     if (path === '/api/v1/sessions' && method === 'POST') { createCount++; return json(session, 201) }
     if (path.endsWith('/attachments') && method === 'POST') {
@@ -123,7 +127,30 @@ export async function runChat35ComposerRegression() {
     check(!root.querySelector('input[type=checkbox]') && root.textContent?.includes('直接聊聊'), '新会话默认空知识库，显示普通对话')
     check(root.querySelector('.chat-upload-empty .chat-upload-composer'), '首问使用居中共享输入组件')
     check(document.documentElement.scrollWidth <= innerWidth + 1 && root.querySelector('.composer')!.getBoundingClientRect().right <= innerWidth + 1, '当前视口输入区无横向溢出')
+    const starters = () => Array.from(root.querySelectorAll<HTMLButtonElement>('.starter'))
+    await ready(() => starters()[0]?.textContent?.includes('新品利润核算'))
+    check(starters().length === 3 && !root.querySelector('.chat-starters')?.textContent?.includes('询报价比价') && !root.querySelector('.chat-starters')?.textContent?.includes('翻单终审'), '首屏仅显示可用且获授权的技能示例')
+    const example = starters()[0]!.querySelector('.starter-text')!.textContent
+    await type('我的草稿')
+    starters()[0]!.click(); await nextTick()
+    check(input().value === '我的草稿' && !root.querySelector('.composer-tag.skill'), '替换草稿前保留原文和技能选择')
+    root.querySelector<HTMLButtonElement>('.draft-confirm button')!.click(); await nextTick()
+    check(input().value === '我的草稿' && !root.querySelector('.draft-confirm'), '可取消替换草稿')
+    starters()[0]!.click(); await nextTick()
+    root.querySelector<HTMLButtonElement>('.draft-confirm button:last-child')!.click(); await nextTick(); await nextTick()
+    check(input().value === example && document.activeElement === input() && !!root.querySelector('.composer-tag.skill'), '采用示例选中对应技能并聚焦输入框')
+    check(!fixture.createCount && !questionCalls().length && root.querySelector<HTMLInputElement>('input[type=file]')?.disabled, '采用示例不自动发送，技能和附件保持互斥')
+    button('清除技能选择').click(); await nextTick()
+    root.querySelector<HTMLButtonElement>('.rotate')!.click(); await nextTick()
+    check(starters()[0]?.querySelector('.starter-text')?.textContent !== example && input().value === example, '换一换只更新示例')
+    const shortcut = root.querySelector<HTMLButtonElement>('.start-action:nth-of-type(2)')!
+    shortcut.click(); await nextTick(); await nextTick()
+    check(document.activeElement?.getAttribute('aria-label') === '搜索知识库' && !root.querySelector('[role=menu]'), '知识库快捷入口直接聚焦搜索框')
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true }))
+    await nextTick()
+    check(document.activeElement === shortcut && !root.querySelector('.kb-panel'), '快捷入口 Escape 直接返回对应按钮')
     await type('比较这两个文件'); await add(['good.txt', 'bad.txt'])
+    check(root.querySelector('.chat-starters h2')?.textContent === '围绕文件提问', '已选附件展示文件分析示例')
     check(fixture.createCount === 0 && uploadCalls().length === 0, '本地选文件不提前创建会话或上传')
     button('发送问题').click(); button('发送问题').click()
     await ready(() => root.textContent?.includes('文件结构校验失败'))

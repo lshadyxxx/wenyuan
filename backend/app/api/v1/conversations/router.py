@@ -16,8 +16,9 @@ async def create(payload: SessionCreate, db: AsyncSession = Depends(database)):
 
 
 @router.get('/sessions', response_model=SessionPage)
-async def sessions(limit: int = Query(30, ge=1, le=100), cursor: str | None = None, db: AsyncSession = Depends(database)):
-    return await conversations.sessions(db, limit, cursor)
+async def sessions(limit: int = Query(30, ge=1, le=100), cursor: str | None = None,
+                   title: str = Query('', max_length=100), db: AsyncSession = Depends(database)):
+    return await conversations.sessions(db, limit, cursor, title.strip())
 
 
 @router.get('/sessions/{sid}', response_model=SessionResponse)

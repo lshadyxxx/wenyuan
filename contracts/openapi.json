@@ -3172,6 +3172,50 @@
         "title": "MemoryItemToggle",
         "type": "object"
       },
+      "MemoryOverview": {
+        "properties": {
+          "active_items": {
+            "minimum": 0.0,
+            "title": "Active Items",
+            "type": "integer"
+          },
+          "active_topics": {
+            "minimum": 0.0,
+            "title": "Active Topics",
+            "type": "integer"
+          },
+          "disabled_items": {
+            "minimum": 0.0,
+            "title": "Disabled Items",
+            "type": "integer"
+          },
+          "pending_conflicts": {
+            "minimum": 0.0,
+            "title": "Pending Conflicts",
+            "type": "integer"
+          },
+          "total_items": {
+            "minimum": 0.0,
+            "title": "Total Items",
+            "type": "integer"
+          },
+          "total_topics": {
+            "minimum": 0.0,
+            "title": "Total Topics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_items",
+          "active_items",
+          "disabled_items",
+          "total_topics",
+          "active_topics",
+          "pending_conflicts"
+        ],
+        "title": "MemoryOverview",
+        "type": "object"
+      },
       "MemoryReceiptView": {
         "properties": {
           "created_at": {
@@ -12354,6 +12398,23 @@
           },
           {
             "in": "query",
+            "name": "match_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "display",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Match Status"
+            }
+          },
+          {
+            "in": "query",
             "name": "status",
             "required": false,
             "schema": {
@@ -12638,6 +12699,57 @@
           }
         },
         "summary": "Toggle Item",
+        "tags": [
+          "memory"
+        ]
+      }
+    },
+    "/api/v1/memory/overview": {
+      "get": {
+        "operationId": "overview_api_v1_memory_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "资源不存在"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "请求校验失败"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "服务内部错误"
+          }
+        },
+        "summary": "Overview",
         "tags": [
           "memory"
         ]
@@ -13525,6 +13637,17 @@
                 }
               ],
               "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Title",
+              "type": "string"
             }
           }
         ],

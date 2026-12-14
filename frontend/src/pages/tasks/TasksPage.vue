@@ -44,10 +44,6 @@ onMounted(() => void refreshStatus())
 
 <template>
   <WorkspaceShell page="knowledge" live ui2 @navigate="navigate">
-    <template #history>
-      <div class="history-heading">最近对话</div>
-      <button class="history-unavailable" @click="router.push('/chat')">查看已保存的对话</button>
-    </template>
     <WorkspaceTopbar crumb="知识库" home-to="/" :status="status" :detail-name="selected?.name" :detail-to="selected ? backTo : undefined" current-name="文档处理" />
 
     <p v-if="uploadNotice" class="upload-success-notice" role="status">{{ uploadNotice }}<button class="text-button" aria-label="关闭上传通知" @click="uploadNotice = ''">关闭</button></p>

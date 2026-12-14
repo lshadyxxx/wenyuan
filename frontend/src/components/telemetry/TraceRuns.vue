@@ -12,6 +12,8 @@ const accounts = ref<Account[]>([])
 const cursor = ref<string | null>(null)
 const loading = ref(true), more = ref(false), error = ref('')
 const open = ref<TraceRun>()
+const emit = defineEmits<{ modal: [active: boolean] }>()
+watch(open, value => emit('modal', !!value))
 const rangeSelect = ref<InstanceType<typeof SelectMenu>>()
 let opener: HTMLElement | null = null
 let seq = 0, disposed = false
@@ -86,7 +88,7 @@ onMounted(() => {
   void load()
   void listAccounts().then(page => { if (!disposed) accounts.value = page.items }).catch(() => {})
 })
-onBeforeUnmount(() => { disposed = true; seq++ })
+onBeforeUnmount(() => { disposed = true; seq++; emit('modal', false) })
 </script>
 
 <template>

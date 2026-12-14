@@ -3,18 +3,15 @@ import '../../styles/knowledge-workbench.css'
 import { isAdmin } from '../../api/auth'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import WorkspaceTopbar from '../../components/shared/WorkspaceTopbar.vue'
-import KnowledgeWorkspaceShell from '../../components/knowledge-base/KnowledgeWorkspaceShell.vue'
+import WorkbenchFrame from '../../components/shared/WorkbenchFrame.vue'
 import ChunkConfigFields from '../../components/knowledge-base/ChunkConfigFields.vue'
 import AppIcon from '../../components/shared/AppIcon.vue'
 import { getChunkCapabilities, type ChunkCapabilities, type ChunkOverrides } from '../../api/chunking'
 import { ApiError } from '../../api/client'
 import { createKnowledgeBase, listKnowledgeBases, getKnowledgeOverview, type KnowledgeOverview, type KnowledgeBase } from '../../api/knowledgeBases'
 import { formatDate } from '../../utils/datetime'
-import { useServiceReadiness } from '../../composables/useServiceReadiness'
 
 const router = useRouter()
-const { status, refreshStatus } = useServiceReadiness()
 const knowledgeBases = ref<KnowledgeBase[]>([])
 const loading = ref(true), loadedList = ref(false)
 const pageError = ref(''), search = ref(''), view = ref<'list' | 'cards'>('list')
@@ -42,7 +39,7 @@ const overviewLoading = ref(true), overviewError = ref('')
 let latestOverviewLoad = 0
 
 function overviewValue(key: keyof KnowledgeOverview) {
-  if (overviewLoading.value) return '—'
+  if (overviewLoading.value) return '…'
   if (overviewError.value || !overview.value) return '读取失败'
   return overview.value[key].toLocaleString('zh-CN')
 }
@@ -65,9 +62,6 @@ async function loadOverview() {
 async function refreshKnowledge() { await Promise.all([loadList(), loadOverview()]) }
 let latestLoad = 0
 
-function navigate(page: string) {
-  void router.push(page === 'chat' || page === 'new-chat' ? '/chat' : page === 'models' ? '/services' : page === 'tasks' ? '/tasks' : '/')
-}
 async function loadList() {
   const load = ++latestLoad
   pageError.value = ''
@@ -100,7 +94,10 @@ function cancelCreate() {
   createClosing.value = true
   showCreate.value = false; formError.value = ''; form.value = { name: '', description: '' }
 }
-function onCreateClosed() { createClosing.value = false }
+function onCreateClosed() {
+  createClosing.value = false
+  document.querySelector<HTMLElement>('.kb-head-actions .t-button')?.focus({ preventScroll: true })
+}
 async function submitCreate() {
   if (!canCreate.value || !createConfigValid.value || !chunkCapabilities.value || submitting.value) return
   submitting.value = true; formError.value = ''
@@ -115,21 +112,16 @@ async function submitCreate() {
       : error instanceof Error ? error.message : '创建失败，请检查输入后重试。'
   } finally { submitting.value = false }
 }
-onMounted(() => { void refreshKnowledge(); void refreshStatus() })
+onMounted(() => { void refreshKnowledge() })
 </script>
 
 <template>
-  <KnowledgeWorkspaceShell :business-modal-active="businessModalActive" :ui2="true" @navigate="navigate">
-    <template #history>
-      <div class="history-heading">最近对话</div>
-      <button class="history-unavailable" @click="router.push('/chat')">查看已保存的对话</button>
-    </template>
-    <WorkspaceTopbar crumb="知识库" home-to="/" :status="status" />
+  <WorkbenchFrame page="knowledge" :business-modal-active="businessModalActive">
 
     <main class="kb-page kb-home-page">
-      <header class="kb-page-head">
+      <header class="kb-page-head wb-head">
         <div class="kb-page-head-copy">
-          <p class="kb-eyebrow">KNOWLEDGE WORKBENCH</p>
+          <p class="kb-eyebrow wb-eyebrow">KNOWLEDGE WORKBENCH</p>
           <h1>知识库工作台</h1>
           <p class="kb-lead">{{ isAdmin ? '浏览共享资料，维护知识库，并从选定资料开始问答。' : '浏览共享资料，并从选定资料开始问答。' }}</p>
         </div>
@@ -232,5 +224,5 @@ onMounted(() => { void refreshKnowledge(); void refreshStatus() })
         <footer class="modal-footer"><span>共享工作空间 · 仅管理员维护</span><t-button type="button" variant="outline" theme="default" :disabled="submitting" @click="cancelCreate">取消</t-button><t-button type="submit" :disabled="!canCreate || !createConfigValid || !chunkCapabilities || submitting" :loading="submitting">创建知识库</t-button></footer>
       </form>
     </t-dialog>
-  </KnowledgeWorkspaceShell>
+  </WorkbenchFrame>
 </template>

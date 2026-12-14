@@ -5,7 +5,6 @@
 .live-workspace .new-chat:disabled { color: #426f52; background: #e6f4eb; box-shadow: none; }
 .live-workspace .new-chat:disabled > span { color: #507c5f; font-size: 9px; }
 .live-workspace .main-nav button:disabled:hover { background: transparent; }
-.live-workspace .history-unavailable { padding: 0 13px; color: #667d6e; font-size: 11px; }
 .live-workspace .history-heading, .live-workspace .brand small, .live-workspace .workspace-badge small, .live-workspace .profile small { color: #667d6e; }
 .live-workspace .main-nav button, .live-workspace .sidebar-footer > button { color: #597362; }
 .live-workspace .main-nav button.active, .live-workspace .sidebar-footer > button.active { color: #087f46; }

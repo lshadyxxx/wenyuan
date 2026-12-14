@@ -2,6 +2,8 @@ import { request } from './client'
 import type { ApiSchemas } from './generated'
 
 export type MemorySettings = ApiSchemas['MemorySettings']
+export type MemoryOverview = ApiSchemas['MemoryOverview']
+export const getMemoryOverview = () => request<MemoryOverview>('/api/v1/memory/overview')
 export type MemoryTopic = ApiSchemas['MemoryTopic']
 export type MemoryReceipt = ApiSchemas['MemoryReceiptView']
 
@@ -138,10 +140,11 @@ export const patchMemoryTopic = (id: string, value: { name?: string; status?: 'a
   request<MemoryTopic>(`/api/v1/memory/topics/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(value) })
 export const deleteMemoryTopic = (id: string, expectedVersion: number) =>
   request<{ id: string; status: string }>(`/api/v1/memory/topics/${encodeURIComponent(id)}?expected_version=${expectedVersion}`, { method: 'DELETE' })
-export const listMemoryItems = (params: { topicId?: string; status?: string; limit?: number; offset?: number } = {}) => {
+export const listMemoryItems = (params: { topicId?: string; status?: string; matchStatus?: 'display'; limit?: number; offset?: number } = {}) => {
   const query = new URLSearchParams()
   if (params.topicId) query.set('topic_id', params.topicId)
   if (params.status) query.set('status', params.status)
+  if (params.matchStatus) query.set('match_status', params.matchStatus)
   query.set('limit', String(params.limit ?? 50))
   query.set('offset', String(params.offset ?? 0))
   return request<MemoryItemPage>(`/api/v1/memory/items?${query}`)

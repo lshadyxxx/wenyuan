@@ -5,7 +5,7 @@ import asyncio
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import case, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -202,7 +202,7 @@ async def delete_topic(db: AsyncSession, owner_id: UUID, topic_id: UUID, expecte
     return dict(id=row.id, status=row.status)
 
 
-def item_status(item: MemoryItem, revision: MemoryRevision | None) -> str:
+def item_status(item: MemoryItem, revision: MemoryRevision | None, reference: datetime | None = None) -> str:
     if item.deleted_at is not None:
         return 'deleted'
     if item.conflict_pending:
@@ -211,13 +211,13 @@ def item_status(item: MemoryItem, revision: MemoryRevision | None) -> str:
         return 'disabled'
     if item.invalidated_at is not None:
         return 'invalidated'
-    if revision and policy.is_expired(_utc(revision.valid_to), now()):
+    if revision and policy.is_expired(_utc(revision.valid_to), reference or now()):
         return 'expired'
     return 'active'
 
 
 async def item_payload(db: AsyncSession, item: MemoryItem, *, include_history: bool = False,
-                       include_sources: bool = True) -> dict:
+                       include_sources: bool = True, reference: datetime | None = None) -> dict:
     topic_row = await db.get(MemoryTopic, item.topic_id) if item.topic_id else None
     current = await db.get(MemoryRevision, item.current_revision_id) if item.current_revision_id else None
     revisions = []
@@ -260,7 +260,7 @@ async def item_payload(db: AsyncSession, item: MemoryItem, *, include_history: b
         attribute_key=item.attribute_key, attribute_name=policy.title_for_attribute(item.attribute_key),
         assertion_kind=item.assertion_kind,
         identity_key=None if item.deleted_at is not None else item.identity_key,
-        status=item_status(item, current), enabled=item.enabled,
+        status=item_status(item, current, reference), enabled=item.enabled,
         conflict_pending=item.conflict_pending, version=item.version,
         current_revision=current_view,
         revisions=revision_views,
@@ -268,12 +268,44 @@ async def item_payload(db: AsyncSession, item: MemoryItem, *, include_history: b
         deletion_id=item.deletion_id)
 
 
+def _display_status(reference: datetime):
+    return case(
+        (MemoryItem.deleted_at.is_not(None), 'deleted'),
+        (MemoryItem.conflict_pending, 'conflict'),
+        (~MemoryItem.enabled, 'disabled'),
+        (MemoryItem.invalidated_at.is_not(None), 'invalidated'),
+        (MemoryRevision.valid_to <= reference, 'expired'),
+        else_='active',
+    )
+
+
+async def overview(db: AsyncSession, owner_id: UUID) -> dict:
+    status = _display_status(now())
+    items = select(func.count().label('total_items'),
+                   func.count().filter(status == 'active').label('active_items'),
+                   func.count().filter(status == 'disabled').label('disabled_items')).select_from(
+        MemoryItem).outerjoin(MemoryRevision, MemoryRevision.id == MemoryItem.current_revision_id).where(
+        MemoryItem.owner_id == owner_id, MemoryItem.deleted_at.is_(None))
+    topics = select(func.count().label('total_topics'),
+                    func.count().filter(MemoryTopic.status == 'active').label('active_topics')).where(
+        MemoryTopic.owner_id == owner_id, MemoryTopic.deleted_at.is_(None))
+    conflicts = select(func.count()).select_from(MemoryConflict).join(
+        MemoryItem, MemoryItem.id == MemoryConflict.item_id).where(
+        MemoryConflict.owner_id == owner_id, MemoryItem.owner_id == owner_id, MemoryConflict.status == 'pending')
+    return {**(await db.execute(items)).mappings().one(), **(await db.execute(topics)).mappings().one(),
+            'pending_conflicts': await db.scalar(conflicts)}
+
+
 async def list_items(db: AsyncSession, owner_id: UUID, *, topic_id: UUID | None, status: str | None,
-                     limit: int, offset: int) -> dict:
+                     limit: int, offset: int, match_status: str | None = None) -> dict:
+    reference = now() if match_status == 'display' else None
     query = select(MemoryItem).where(MemoryItem.owner_id == owner_id)
     if topic_id is not None:
         query = query.where(MemoryItem.topic_id == topic_id)
-    if status == 'deleted':
+    if reference and status:
+        query = query.outerjoin(MemoryRevision, MemoryRevision.id == MemoryItem.current_revision_id).where(
+            _display_status(reference) == status)
+    elif status == 'deleted':
         query = query.where(MemoryItem.deleted_at.is_not(None))
     else:
         query = query.where(MemoryItem.deleted_at.is_(None))
@@ -287,7 +319,8 @@ async def list_items(db: AsyncSession, owner_id: UUID, *, topic_id: UUID | None,
     rows = list((await db.scalars(query.order_by(MemoryItem.updated_at.desc(), MemoryItem.id.desc())
         .offset(offset).limit(limit + 1))).all())
     selected = rows[:limit]
-    return dict(items=[await item_payload(db, row) for row in selected], next_offset=offset + limit if len(rows) > limit else None)
+    return dict(items=[await item_payload(db, row, reference=reference) for row in selected],
+                next_offset=offset + limit if len(rows) > limit else None)
 
 
 async def get_item(db: AsyncSession, owner_id: UUID, item_id: UUID) -> dict:

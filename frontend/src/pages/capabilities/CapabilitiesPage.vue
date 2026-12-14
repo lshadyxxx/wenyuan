@@ -8,7 +8,8 @@ import TraceRuns from '../../components/telemetry/TraceRuns.vue'
 import UsageQuota from '../../components/telemetry/UsageQuota.vue'
 import { unreadAlerts } from '../../api/telemetry'
 import { DEFAULT_FILTER, periodRange, type TraceFilter } from '../../utils/telemetry'
-import WorkspaceShell from '../../components/shared/WorkspaceShell.vue'
+import WorkbenchFrame from '../../components/shared/WorkbenchFrame.vue'
+import { vTabMotion } from '../../composables/useWorkbenchMotion'
 import ModalSurface from '../../components/shared/ModalSurface.vue'
 import AppIcon from '../../components/shared/AppIcon.vue'
 import { listCapabilities, scanCapabilities, setCapabilityEnabled, testCapability, type CapabilityEntry, type CapabilityTestResult, type McpServer } from '../../api/capabilities'
@@ -25,6 +26,15 @@ const tab = ref<CenterTab>(parseTab(route.query.tab))
 const tabButtons = ref<Partial<Record<CenterTab, HTMLButtonElement>>>({})
 const traceFilter = ref<TraceFilter>({ ...DEFAULT_FILTER })
 const detailId = ref('')
+let detailOpener: HTMLElement | null = null
+watch(detailId, id => {
+  if (id) detailOpener = document.activeElement as HTMLElement | null
+  else void nextTick(() => {
+    const target = detailOpener?.isConnected ? detailOpener : heading.value
+    target?.focus({ preventScroll: true })
+    detailOpener = null
+  })
+})
 const items = ref<CapabilityEntry[]>([])
 const servers = ref<McpServer[]>([])
 const disableTarget = ref<CapabilityEntry>()
@@ -260,9 +270,7 @@ function viewRuns(target: { account?: string; period?: 'day' | 'month'; missing?
 }
 watch(() => route.query.tab, value => { tab.value = parseTab(value) })
 
-function navigate(page: string) {
-  void router.push(page === 'new-chat' ? '/chat' : page === 'models' ? '/services' : page === 'tasks' ? '/tasks' : '/')
-}
+const traceOpen = ref(false)
 
 onMounted(() => void load())
 onBeforeUnmount(() => {
@@ -274,20 +282,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <WorkspaceShell page="capabilities" live ui2 @navigate="navigate">
+  <WorkbenchFrame page="capabilities" :business-modal-active="!!(detailId || disableTarget || result || traceOpen)">
     <main class="page capability-center">
-      <header class="sc-page-head">
+      <header class="sc-page-head wb-head">
         <div class="sc-page-head-copy">
-          <p class="sc-eyebrow">CAPABILITY CENTER</p>
+          <p class="sc-eyebrow wb-eyebrow">CAPABILITY CENTER</p>
           <h1 ref="heading" tabindex="-1">能力中心</h1>
-          <p class="sc-lead">管理 Skill、MCP 与内置工具，维护账号授权与默认知识库；查看每次运行的模型和工具调用，设置用量额度。</p>
+          <p class="sc-lead wb-lead">管理工具与授权，查看运行记录和用量额度。</p>
         </div>
-        <t-button v-if="tab === 'capabilities'" ref="scanButton" class="sc-action sc-primary" :loading="busy === 'scan'" :disabled="loading || !!busy" @click="scan">
+        <div class="scan-slot"><t-button v-if="tab === 'capabilities'" ref="scanButton" class="sc-action sc-primary" :loading="busy === 'scan'" :disabled="loading || !!busy" @click="scan">
           <template #icon><AppIcon name="refresh" :size="16" /></template>{{ busy === 'scan' ? '扫描中…' : '重新扫描来源' }}
-        </t-button>
+        </t-button></div>
       </header>
 
-      <div class="tm-tabs" role="tablist" aria-label="能力中心分区">
+      <div v-tab-motion="tab" class="tm-tabs wb-tabs" role="tablist" aria-label="能力中心分区">
         <button v-for="name in TABS" :id="`cap-tab-${name}`" :key="name" :ref="element => { if (element) tabButtons[name] = element as HTMLButtonElement }"
           type="button" role="tab" :aria-selected="tab === name" :aria-controls="`cap-panel-${name}`" :tabindex="tab === name ? 0 : -1"
           @click="changeTab(name)" @keydown="onTabKeydown($event, name)">{{ TAB_LABELS[name] }}<template v-if="name === 'quota' && unreadAlerts"><span
@@ -295,7 +303,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-if="tab === 'trace'" id="cap-panel-trace" role="tabpanel" aria-labelledby="cap-tab-trace">
-        <TraceRuns v-model:filter="traceFilter" />
+        <TraceRuns v-model:filter="traceFilter" @modal="traceOpen = $event" />
       </div>
 
       <div v-if="tab === 'quota'" id="cap-panel-quota" role="tabpanel" aria-labelledby="cap-tab-quota">
@@ -309,7 +317,7 @@ onBeforeUnmount(() => {
       </div>
       <p v-if="notice" class="sc-notice" role="status">{{ notice }}</p>
 
-      <p v-if="loading && !items.length" class="sc-loading" role="status">正在读取能力列表…</p>
+      <p v-if="loading && !items.length" class="sc-loading wb-skeleton" role="status">正在读取能力列表…</p>
 
       <template v-else-if="items.length || servers.length">
         <McpServiceDirectory :entries="mcpTools" :servers="servers" :busy="!!busy" :pending-id="togglePendingId" :feedback="toggleFeedback"
@@ -433,10 +441,15 @@ onBeforeUnmount(() => {
         </section>
       </ModalSurface>
     </main>
-  </WorkspaceShell>
+  </WorkbenchFrame>
 </template>
 
 <style scoped>
+.scan-slot { min-height: 44px; flex-shrink: 0; }
+.scan-slot .sc-action { height: 44px; }
+.workbench .capability-center .wb-tabs { margin: 14px 0 20px; }
+.workbench .capability-center .cap-name { overflow-wrap: anywhere; }
+.workbench .capability-center :deep(.tm-table-wrap) { max-width: 100%; background: var(--wb-surface); }
 .cap-skill-list { margin:0; padding:0 12px; list-style:none; border:1px solid #dce5de; border-radius:9px; background:#fff; }
 .cap-skill-row { display:grid; grid-template-columns:minmax(0,1fr) 100px 84px; gap:5px 10px; align-items:center; padding:9px 0; border-bottom:1px solid #dce5de; }
 .cap-skill-row:last-child { border-bottom:0; }

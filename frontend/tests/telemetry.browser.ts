@@ -102,6 +102,8 @@ function respond(status: number, body: unknown) {
 
 function route(method: string, url: URL, body: AnyRecord | null): Response {
   const path = url.pathname
+  if (path === '/api/v1/health/ready') return respond(200, { status: 'ready', components: {} })
+  if (path === '/api/v1/sessions') return respond(200, { items: [], next_cursor: null })
   if (path === '/api/v1/auth/me') return respond(200, { account: ADMIN, expires_at: '2099-01-01T00:00:00Z', csrf_token: 'csrf' })
   if (path === '/api/v1/accounts') return respond(200, { items: [ADMIN, ZHANG, LINA] })
   if (path === '/api/v1/capabilities') return respond(200, { items: [], servers: [] })

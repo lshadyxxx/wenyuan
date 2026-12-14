@@ -7,6 +7,7 @@ import AppIcon from '../shared/AppIcon.vue'
 import AttachmentTray from './AttachmentTray.vue'
 import ComposerAddMenu from './ComposerAddMenu.vue'
 const props = withDefaults(defineProps<{
+  welcome?: boolean
   modelValue: string; kbIds: string[]; knowledgeBases: KnowledgeBase[]; attachments: DraftAttachment[]; now: number
   canSend: boolean; busy: boolean; active: boolean; stopping: boolean; notice: string
   skillId?: string; skills?: CapabilityEntry[]; skillsLoading?: boolean; skillsError?: string
@@ -35,12 +36,12 @@ const removeKb = (id: string) => emit('update:kbIds', props.kbIds.filter(item =>
   <div class="composer-area chat-upload-composer">
     <form class="composer" @submit.prevent="emit('send')">
       <AttachmentTray :items="attachments" :now="now" :disabled="busy" @remove="emit('remove', $event)" @retry="emit('retry', $event)" />
-      <textarea ref="textarea" :value="modelValue" aria-label="输入问题" title="Enter 发送，Shift + Enter 换行" placeholder="输入问题…" rows="1" maxlength="4000"
+      <textarea ref="textarea" :value="modelValue" aria-label="输入问题" title="Enter 发送，Shift + Enter 换行" :placeholder="welcome ? '输入问题，或描述你想完成的任务…' : '输入问题…'" rows="1" maxlength="4000"
         @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)" @keydown.enter="enter" />
       <div class="chat-upload-tools">
         <div class="chat-upload-controls">
           <input ref="fileInput" type="file" multiple :accept="accept" aria-label="选择附件文件" class="chat-upload-input" :disabled="busy || !!fileReason" @change="files" />
-          <ComposerAddMenu :kb-ids="kbIds" :knowledge-bases="knowledgeBases" :skill-id="skillId" :skills="skills"
+          <ComposerAddMenu :shortcuts="welcome" :kb-ids="kbIds" :knowledge-bases="knowledgeBases" :skill-id="skillId" :skills="skills"
             :skills-loading="skillsLoading" :skills-error="skillsError" :skills-disabled="busy || active"
             :skill-blocked-reason="skillBlockedReason" :file-reason="fileReason" :file-disabled="busy"
             @pick-files="fileInput?.click()" @update:kb-ids="emit('update:kbIds', $event)"
@@ -58,6 +59,7 @@ const removeKb = (id: string) => emit('update:kbIds', props.kbIds.filter(item =>
             </li>
           </ul>
         </div>
+        <span v-if="welcome" class="send-hint">Enter 发送</span>
         <button v-if="active" type="button" class="send-button stop-button" aria-label="停止生成" :disabled="stopping" @click="emit('stop')"><AppIcon name="stop" :size="16" />{{ stopping ? '正在停止…' : '停止' }}</button>
         <button v-else type="submit" class="send-button" aria-label="发送问题" :disabled="!canSend"><AppIcon name="send" :size="19" /></button>
       </div>
@@ -72,6 +74,8 @@ const removeKb = (id: string) => emit('update:kbIds', props.kbIds.filter(item =>
 <style scoped>
 .composer-status { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .composer { position:relative; }
+.send-hint { font-size:12px; line-height:38px; color:#62766b; }
+@media (max-width:780px), (pointer:coarse) { .send-hint { display:none; } }
 .chat-upload-composer .chat-upload-controls { align-items:flex-start; gap:8px; }
 /* Tags sit beside "+" while there is room and move to their own row on narrow composers. */
 .composer-tags { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; flex:1 1 200px; min-height:34px; margin:0; padding:0; list-style:none; }

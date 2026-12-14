@@ -43,10 +43,12 @@ def decode_cursor(cursor):
         raise ApiError(422, 'invalid_cursor', '分页游标无效，请重新读取。') from None
 
 
-async def sessions(db, limit, cursor):
+async def sessions(db, limit, cursor, title=''):
     query = select(QASession).where(QASession.workspace_id == SHARED_WORKSPACE_ID, QASession.deleted_at.is_(None))
     if 'principal_id' in db.info:
         query = query.where(QASession.principal_id == db.info['principal_id'])
+    if title:
+        query = query.where(QASession.title.icontains(title, autoescape=True))
     if cursor:
         stamp, identifier = decode_cursor(cursor)
         query = query.where(or_(QASession.updated_at < stamp, and_(QASession.updated_at == stamp, QASession.id < identifier)))

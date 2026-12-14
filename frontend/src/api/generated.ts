@@ -1,5 +1,5 @@
 // Generated from contracts/openapi.json. Do not edit by hand.
-// schema-sha256: 984a1ea244ea68ba22303dee648a7e22a847535941c6938ec724b8af8cd0e769
+// schema-sha256: 8437498f6d9b3f9c44a5584baa24654040b873f155d835b036d0e2ee6e8d3998
 export interface ApiSchemas {
   "AccountPage": { "items": Array<ApiSchemas["AccountView"]> }
   "AccountUsage": { "account_id": string; "username": string; "tokens": number; "missing_usage": number }
@@ -68,6 +68,7 @@ export interface ApiSchemas {
   "LoginInput": { "username": string; "password": string }
   "MemoryConflictResolve": { "revision_id": string; "expected_version": number }
   "MemoryItemToggle": { "enabled": boolean; "expected_version": number }
+  "MemoryOverview": { "total_items": number; "active_items": number; "disabled_items": number; "total_topics": number; "active_topics": number; "pending_conflicts": number }
   "MemoryReceiptView": { "id": string; "message_id": string; "status": string; "error_code"?: string | null; "message": string; "created_at": string; "updated_at": string }
   "MemoryRunDetail": { "run_id": string; "status": string; "notice"?: string | null; "provided"?: Array<{ [key: string]: unknown }>; "not_provided_count"?: number; "candidate_count"?: number; "supplement_actions"?: Array<{ [key: string]: unknown }>; "budget"?: { [key: string]: unknown }; "manifests"?: Array<{ [key: string]: unknown }> }
   "MemorySettings": { "enabled": boolean; "consent_generation": number; "revocation_epoch": number; "updated_at"?: string | null }
@@ -865,6 +866,16 @@ export interface ApiPaths {
       body: ApiSchemas["MemoryItemToggle"]
       responses: {
         "200": unknown
+        "404": ApiSchemas["ErrorResponse"]
+        "422": ApiSchemas["ErrorResponse"]
+        "500": ApiSchemas["ErrorResponse"]
+      }
+    }
+  }
+  "/api/v1/memory/overview": {
+    "get": {
+      responses: {
+        "200": ApiSchemas["MemoryOverview"]
         "404": ApiSchemas["ErrorResponse"]
         "422": ApiSchemas["ErrorResponse"]
         "500": ApiSchemas["ErrorResponse"]

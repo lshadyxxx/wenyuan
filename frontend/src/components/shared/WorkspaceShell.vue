@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
 import WorkspaceSidebarContent from './WorkspaceSidebarContent.vue'
+import RecentConversations from '../chat/RecentConversations.vue'
+import { identity } from '../../api/auth'
 import { useWideRef } from '../../composables/useChatLayout'
 
 /**
@@ -42,7 +44,9 @@ function toggleNavigation() {
   <div class="shell variant-a" :class="{ 'live-workspace': live, 'ws-drawer-mode': drawer, 'ws-narrow': !isWide, 'ui2-frame': props.ui2 }">
     <aside v-if="desktopSidebar" class="sidebar">
       <WorkspaceSidebarContent :page="page" :active-id="activeId" :live="live" @navigate="emit('navigate', $event)">
-        <template #history><slot name="history" /></template>
+        <template #history>
+          <slot name="history"><RecentConversations v-if="live && identity" :key="identity.account.id" /></slot>
+        </template>
       </WorkspaceSidebarContent>
     </aside>
 
@@ -60,6 +64,9 @@ function toggleNavigation() {
    component's scope id) so the old brand→history→footer flow is preserved. */
 .sidebar-content { display: flex; flex-direction: column; width: 100%; min-width: 0; flex: 1; min-height: 0; }
 .sidebar-content :deep(.sidebar-history) { min-height: 0; overflow: auto; flex: 1; }
+.sidebar-content:has(.recent-conversations) { overflow-y: auto; }
+.sidebar-content:has(.recent-conversations) > :deep(*) { flex-shrink: 0; }
+.sidebar-content :deep(.sidebar-history:has(.recent-conversations)) { margin-top: 20px; min-height: 60px; }
 
 /* Drawer mode (<1180px): a slim trigger row above the chat main; wide reuses
    the desktop sidebar as usual. These rules are scoped to ws-drawer-mode only,

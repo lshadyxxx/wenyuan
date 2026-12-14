@@ -84,10 +84,6 @@ onMounted(() => void refresh())
 
 <template>
   <WorkspaceShell page="models" live ui2 @navigate="navigate">
-    <template #history>
-      <div class="history-heading">最近对话</div>
-      <button class="history-unavailable" @click="router.push('/chat')">查看已保存的对话</button>
-    </template>
     <WorkspaceTopbar crumb="模型与服务状态" home-to="/services" :status="status" />
 
     <main class="page services-page">
