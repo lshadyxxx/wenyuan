@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 724" width="1200" height="724" role="img" aria-labelledby="title desc">
+  <title id="title">问源的问答与业务技能两条路径</title>
+  <desc id="desc">Vue 工作台经过 FastAPI 校验，知识问答从 Milvus 召回并核对修订，技能执行通过 LangGraph 编排、只读工具取数和确定性程序核算。两者共享知识和证据基础。</desc>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#417e68"/></marker>
+    <style>text{font:22px 'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif;fill:#214738}.label{font-weight:700;font-size:26px}.hint{font-size:19px;fill:#4a685d}.light{fill:#f1fff8}.line{fill:none;stroke:#417e68;stroke-width:2.5;marker-end:url(#arr)}</style>
+  </defs>
+  <rect width="1200" height="724" rx="24" fill="#f6f8f3"/>
+  <rect x="32" y="30" width="1136" height="98" rx="16" fill="#103f34"/>
+  <text x="63" y="73" class="label light">问源工作台</text><text x="63" y="106" class="light">Vue 3 · TypeScript</text>
+  <path d="M354 79H436" stroke="#94d9b1" stroke-width="3"/><path d="M427 70L439 79L427 88" stroke="#94d9b1" stroke-width="3" fill="none"/>
+  <text x="492" y="73" class="label light">FastAPI · 会话与运行</text><text x="492" y="106" class="light">身份与授权检查　/　本轮资料范围　/　流式响应</text>
+  <path d="M600 128V155H306V183" class="line"/><path d="M600 155H894V183" class="line"/>
+  <rect x="32" y="185" width="548" height="330" rx="16" fill="#e1f1e6"/>
+  <rect x="620" y="185" width="548" height="330" rx="16" fill="#e5eff5"/>
+  <text x="60" y="231" class="label">01　查规则 · 知识问答</text><text x="650" y="231" class="label">02　核利润 · 业务技能</text>
+  <g fill="#fff">
+    <rect x="56" y="255" width="500" height="61" rx="9"/><rect x="56" y="341" width="500" height="61" rx="9"/><rect x="56" y="427" width="500" height="61" rx="9"/>
+    <rect x="644" y="255" width="500" height="61" rx="9"/><rect x="644" y="341" width="500" height="61" rx="9"/><rect x="644" y="427" width="500" height="61" rx="9"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="306" y="294">Milvus · 关键词与向量双路召回</text><text x="306" y="380">融合排名 · 核对当前可用修订</text><text x="306" y="466">模型生成回答 · 关联当轮证据</text>
+    <text x="894" y="294">LangGraph · 加载技能与澄清参数</text><text x="894" y="380">只读 MCP 取数 · 检索适用规则</text><text x="894" y="466">确定性计算 · 组织报告与结果校验</text>
+  </g>
+  <path d="M306 316V339" class="line"/><path d="M306 402V425" class="line"/><path d="M894 316V339" class="line"/><path d="M894 402V425" class="line"/>
+  <path d="M644 372H558" class="line" stroke-dasharray="6 5"/>
+  <text x="36" y="562" class="label">共享存储与后台处理</text><text x="341" y="561" class="hint">按任务使用，不是每轮问答都要重新建索引</text>
+  <g fill="#fff" stroke="#c6d9ce"><rect x="32" y="587" width="354" height="108" rx="13"/><rect x="402" y="587" width="375" height="108" rx="13"/><rect x="793" y="587" width="375" height="108" rx="13"/></g>
+  <g text-anchor="middle"><text x="209" y="631" class="label">PostgreSQL</text><text x="209" y="668" class="hint">修订、任务状态与证据</text><text x="590" y="631" class="label">MinIO</text><text x="590" y="668" class="hint">原始文档与对象</text><text x="981" y="631" class="label">Celery + Redis</text><text x="981" y="668" class="hint">解析、索引等异步任务</text></g>
+</svg>
